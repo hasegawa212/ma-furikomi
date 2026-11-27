@@ -114,6 +114,26 @@
   .warnbox{display:none;background:var(--danger-bg);border:2px solid var(--danger);border-radius:12px;padding:12px 14px;
     color:var(--danger);font-weight:700;font-size:13.5px;margin:-8px 0 16px}
   .warnbox.show{display:block}
+  /* 手付金立替・回収管理（v11） */
+  .deposit-box{background:#f7faff;border:1.5px solid #cddcf7;border-radius:12px;padding:14px 14px 2px;margin:0 0 16px}
+  .deposit-box .dep-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:var(--navy)}
+  .deposit-box .dep-h b{font-size:14px}
+  .deposit-box .hint{margin:0 0 8px}
+  .subtabs{display:flex;gap:8px;margin:0 0 14px}
+  .subtab{flex:1;padding:10px;border-radius:10px;border:1.5px solid #cfd8ea;background:#fff;color:var(--muted);
+    font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+  .subtab.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .dep-item{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 4px 14px rgba(20,40,80,.06);
+    border-left:5px solid #cfd8ea}
+  .dep-item.soon{border-left-color:#e8a33d}
+  .dep-item.over{border-left-color:var(--danger);background:#fffafa}
+  .dep-item h3{margin:0 0 2px;font-size:15px}
+  .dep-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:8px 0 10px}
+  .dep-grid div{font-size:12px;color:#33415c}
+  .dep-grid b{display:block;font-size:11px;color:var(--muted);font-weight:700}
+  .dep-grid .hot b{color:var(--danger)}
+  .dep-grid .hot{color:var(--danger);font-weight:700}
+  @media (max-width:420px){ .dep-grid{grid-template-columns:1fr} }
   @media (max-width:420px){ .row2,.row3{flex-direction:column} .choices.grid{grid-template-columns:1fr} }
 </style>
 </head>
@@ -227,6 +247,39 @@
           <p class="hint">例 10:00</p>
         </div>
       </div>
+
+      <!-- 手付金のときだけ表示（v11） -->
+      <div class="deposit-box" id="depositPanel" style="display:none">
+        <div class="dep-h"><span>💴</span><b>手付金の管理（4つの日付）</b></div>
+        <p class="hint">決済のあと、営業マンが手付金を回収し、社長へ受け渡して会社の口座に戻します。いつまでに回収・受け渡しするかを入れてください。</p>
+        <div class="row2">
+          <div class="field">
+            <label>① お客様との契約日<span class="req">必須</span></label>
+            <input type="date" id="contractDate">
+            <p class="hint">お客様と売買契約を結んだ日</p>
+          </div>
+          <div class="field">
+            <label>② 決済予定日<span class="req">必須</span></label>
+            <input type="date" id="settleDate">
+            <p class="hint">残代金を決済する予定の日</p>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>③ 営業マンの回収期限日<span class="req">必須</span></label>
+            <input type="date" id="collectDue">
+            <p class="hint">この日までに営業マンが手付金を回収します</p>
+          </div>
+          <div class="field">
+            <label>④ 長谷川社長への受け渡し期限日<span class="req">必須</span></label>
+            <input type="date" id="handoverDue">
+            <p class="hint">この日までに社長へ手付金を渡します</p>
+          </div>
+        </div>
+        <div class="banner info" style="display:block">
+          <b>手付金立替・回収管理書（PDF）</b>は送信時に自動で発行され、Slackの親投稿に添付されます（請求書PDFは無くてもかまいません）。
+        </div>
+      </div>
     </div>
 
     <div class="card">
@@ -320,14 +373,14 @@
       </div>
 
       <div class="field">
-        <label>請求書PDF・画像<span class="opt">任意</span></label>
+        <label id="pdfLabel">請求書PDF・画像<span class="opt">任意</span></label>
         <div class="drop" id="drop">
           <div><b>タップして選択</b> または ここにドラッグ</div>
           <div class="hint" style="margin-top:4px">PDF・画像（JPG/PNG）／1ファイル <span id="maxMb">20</span>MBまで</div>
           <input type="file" id="file" accept="application/pdf,image/*" style="display:none">
         </div>
         <div id="fileList"></div>
-        <p class="hint">選んだ請求書はGoogle Driveの「振込依頼_請求書」に保存され、台帳とSlackからワンクリックで開けます。</p>
+        <p class="hint" id="pdfHint">選んだ請求書はGoogle Driveの「振込依頼_請求書」に保存され、台帳とSlackからワンクリックで開けます。</p>
       </div>
 
       <div class="field">
@@ -346,8 +399,13 @@
 
   <!-- =================== ボード =================== -->
   <div id="viewBoard" style="display:none">
+    <div class="subtabs" id="boardTabs">
+      <button class="subtab on" type="button" data-tab="board">📋 未処理の依頼</button>
+      <button class="subtab" type="button" data-tab="deposit">💴 手付金回収</button>
+    </div>
     <div class="banner info" style="display:block" id="boardInfo"></div>
     <div id="boardList"></div>
+    <div id="depositList" style="display:none"></div>
   </div>
 
   <!-- =================== 成功 =================== -->
@@ -417,7 +475,7 @@
 var GAS_URL = 'https://script.google.com/macros/s/AKfycbw7eCY4acM_AMhh52Z-tgZJZp2gHkqR4PiNk5X3en_szWOgrOKR1VfmAY0c8p75RX5m/exec';
 
 /* ======== 起動データ（?api=boot で受け取る） ======== */
-var BOOT = { view: 'form', board: [], config: { band: 500000, maxMb: 20 } };
+var BOOT = { view: 'form', board: [], deposits: { items: [], doneCount: 0 }, config: { band: 500000, maxMb: 20 } };
 var BOOT_OK = false;
 var VIEW = 'form';
 
@@ -621,6 +679,15 @@ function slackPreviewText(p){
   L.push('💴 請求金額');
   L.push(yen(normDigits(p.amount)));
 
+  /* 手付金は決済後の回収・社長受け渡しまでを本文で見える化する（GAS の depositBlockLines_ と同じ） */
+  if(type === '手付金'){
+    L.push('🤝 手付金の管理');
+    L.push('お客様との契約日：' + (pvDateLine(p.contractDate, '') || '-'));
+    L.push('決済予定日：' + (pvDateLine(p.settleDate, '') || '-'));
+    L.push('営業マンの回収期限：' + (pvDateLine(p.collectDue, '') || '-'));
+    L.push('社長への受け渡し期限：' + (pvDateLine(p.handoverDue, '') || '-'));
+  }
+
   L.push('📅 支払期日');
   L.push(pvDateLine(p.due, p.dueTime) || '-');
 
@@ -658,12 +725,22 @@ function slackPreviewText(p){
   L.push('👤 担当者名（半角ｶﾀｶﾅ）');
   L.push(normKana(p.staff) || '-');
 
-  L.push('📎 請求書PDF');
-  if(pdfUrl){
-    L.push(pdfUrl);
-    L.push('（' + (p.pdfName || '請求書') + '）');
+  if(type === '手付金'){
+    /* 手付金は請求書が無くても「手付金立替・回収管理書」を自動発行して親投稿に添付する */
+    L.push('📎 手付金立替・回収管理書');
+    if(pdfUrl){
+      L.push(pdfUrl);
+      L.push('（' + (p.pdfName || '請求書') + '）');
+    }
+    L.push('（自動発行してこの投稿に添付します）');
   } else {
-    L.push('未添付（スレッドに添付してください）');
+    L.push('📎 請求書PDF');
+    if(pdfUrl){
+      L.push(pdfUrl);
+      L.push('（' + (p.pdfName || '請求書') + '）');
+    } else {
+      L.push('未添付（スレッドに添付してください）');
+    }
   }
 
   if(note){
@@ -769,10 +846,23 @@ function syncReport(){
   var n=document.querySelectorAll('input[name="report"]:checked').length;
   el('reportChoices').style.outline = n? 'none' : '2px solid #c0392b';
 }
+/* 手付金のときだけ、4つの日付（契約日・決済予定日・回収期限・受け渡し期限）を開く */
+function syncDeposit(){
+  var on = checkedVal('type') === '手付金';
+  var p = el('depositPanel');
+  if(p) p.style.display = on ? 'block' : 'none';
+  var lb = el('pdfLabel'), hint = el('pdfHint');
+  if(lb) lb.innerHTML = on
+    ? '請求書PDF・画像<span class="opt">任意（手付金は管理書を自動発行）</span>'
+    : '請求書PDF・画像<span class="opt">任意</span>';
+  if(hint) hint.textContent = on
+    ? '手付金の場合は請求書PDFが無くても、送信すると「手付金立替・回収管理書」PDFが自動発行され、Slackの親投稿に添付されます。'
+    : '選んだ請求書はGoogle Driveの「振込依頼_請求書」に保存され、台帳とSlackからワンクリックで開けます。';
+}
 
 document.addEventListener('change', function(e){
   if(e.target && (e.target.type==='radio'||e.target.type==='checkbox')){
-    markChoices(); syncMethod(); syncToyo(); checkDup(); syncReport();
+    markChoices(); syncMethod(); syncToyo(); checkDup(); syncReport(); syncDeposit();
   }
   refreshPreviewIfShown();
 });
@@ -935,7 +1025,11 @@ function collectPayload(){
     project: el('project').value,
     companion: el('companion').value,
     report: report.join('・'),
-    note: el('note').value
+    note: el('note').value,
+    contractDate: el('contractDate').value,
+    settleDate: el('settleDate').value,
+    collectDue: el('collectDue').value,
+    handoverDue: el('handoverDue').value
   };
 }
 
@@ -948,6 +1042,14 @@ el('submitBtn').addEventListener('click', function(){
   if(!data.due) errs.push('支払期日');
   if(!data.project.trim()) errs.push('案件名・内訳');
   if(!data.report) errs.push('報告先');
+  if(data.type==='手付金'){
+    var depMissing=[];
+    if(!data.contractDate) depMissing.push('お客様との契約日');
+    if(!data.settleDate) depMissing.push('決済予定日');
+    if(!data.collectDue) depMissing.push('営業マンの回収期限日');
+    if(!data.handoverDue) depMissing.push('長谷川社長への受け渡し期限日');
+    if(depMissing.length) errs.push('手付金の'+depMissing.join('・'));
+  }
   if(isEasy()){
     if(!/^\d{5}$/.test(normDigits(data.kanriNo))) errs.push('収納機関番号（5桁）');
     if(!/^\d{16}$/.test(normDigits(data.noufuNo))) errs.push('納付番号（16桁）');
@@ -991,7 +1093,9 @@ el('submitBtn').addEventListener('click', function(){
       el('doneId').textContent = res.id;
       el('doneMsg').innerHTML = 'Slackに共有しました（#23_請求書_振込依頼_共有チャンネル）。<br>次は <b>小久保さんの確認</b> です。' +
         (res.warnings && res.warnings.length ? '<br><span style="color:#b26a00">確認事項：'+esc(res.warnings.join(' / '))+'</span>' : '');
-      if(res.pdfUrl){ var a=el('donePdf'); a.href=res.pdfUrl; a.style.display='inline-flex'; }
+      if(data.type==='手付金'){
+        el('doneMsg').innerHTML += '<br><span style="color:#1e7d45">手付金立替・回収管理書（PDF）を発行し、Slackの親投稿に添付しました。振込完了後はボードの「💴 手付金回収」で回収〜口座戻しを管理できます。</span>';
+      }     if(res.pdfUrl){ var a=el('donePdf'); a.href=res.pdfUrl; a.style.display='inline-flex'; }
       window.scrollTo({top:0,behavior:'smooth'});
     }).catch(function(err){
       btn.disabled=false; btn.textContent='この内容で送信する';
@@ -1014,7 +1118,7 @@ el('submitBtn').addEventListener('click', function(){
 
 function todayStr(){ var d=new Date(); var m=('0'+(d.getMonth()+1)).slice(-2); var dd=('0'+d.getDate()).slice(-2); return d.getFullYear()+'-'+m+'-'+dd; }
 function resetForm(){
-  ['staff','vendor','amount','bank','branch','accNo','accName','project','companion','note','due','want','dueTime','wantTime','kanriNo','noufuNo','kakuninNo'].forEach(function(id){ el(id).value=''; });
+  ['staff','vendor','amount','bank','branch','accNo','accName','project','companion','note','due','want','dueTime','wantTime','kanriNo','noufuNo','kakuninNo','contractDate','settleDate','collectDue','handoverDue'].forEach(function(id){ el(id).value=''; });
   selectedFile=null; el('fileList').innerHTML=''; el('file').value='';
   el('amountYen').textContent='-';
   el('dueJa').textContent='曜日は自動で付きます'; el('wantJa').textContent='期日より前の日を指定';
@@ -1027,7 +1131,7 @@ function resetForm(){
   document.querySelectorAll('input[name="report"]').forEach(function(x){ x.checked = (x.value==='CEO'); });
   syncBand();
   el('viewDone').style.display='none'; el('viewForm').style.display='block'; el('footbar').style.display='flex';
-  markChoices(); syncMethod(); syncToyo(); syncReport(); window.scrollTo({top:0,behavior:'smooth'});
+  markChoices(); syncMethod(); syncToyo(); syncReport(); syncDeposit(); window.scrollTo({top:0,behavior:'smooth'});
 }
 function setRadio(name, value){
   document.querySelectorAll('input[name="'+name+'"]').forEach(function(x){ x.checked = (x.value===value); });
@@ -1092,10 +1196,87 @@ function refreshBoard(showErr){
   return gasBoot().then(function(d){
     applyBoot(d);
     renderBoard();
+    renderDeposits();
   }).catch(function(err){
     if(showErr) toast('読み込みできませんでした：'+err.message);
     BOOT_OK = false;
     renderBoard();
+    renderDeposits();
+  });
+}
+
+/* ---- 手付金回収（v11）：振込完了 → 営業回収 → 社長受領 → 口座戻し ---- */
+var BOARD_TAB = 'board';
+function showBoardTab(tab){
+  BOARD_TAB = (tab==='deposit') ? 'deposit' : 'board';
+  document.querySelectorAll('#boardTabs .subtab').forEach(function(b){
+    b.classList.toggle('on', b.dataset.tab === BOARD_TAB);
+  });
+  el('boardList').style.display = (BOARD_TAB==='board') ? 'block' : 'none';
+  el('boardInfo').style.display = (BOARD_TAB==='board') ? 'block' : 'none';
+  el('depositList').style.display = (BOARD_TAB==='deposit') ? 'block' : 'none';
+}
+function depChip(r){
+  var s = r.dueState || {state:'none'};
+  if(s.state==='overdue') return '<span class="chip ceo">⚠️ 期限超過 '+Math.abs(s.days)+'日</span>';
+  if(s.state==='today') return '<span class="chip ceo">⚠️ 本日期限</span>';
+  if(s.state==='soon') return '<span class="chip warn">⏳ 期限間近（あと'+s.days+'日）</span>';
+  if(s.state==='ok') return '<span class="chip">'+esc(r.dueLabel||'')+' あと'+s.days+'日</span>';
+  return '';
+}
+function renderDeposits(){
+  var d = (BOOT && BOOT.deposits) || {items:[], doneCount:0};
+  var items = d.items || [];
+  var box = el('depositList');
+  var head = '<div class="banner info" style="display:block"><b>手付金の回収待ち '+items.length+'件</b>　｜　口座戻し完了 '+(d.doneCount||0)+'件' +
+    '<br><span class="hint">振込完了 → 営業回収 → 社長受領 → 会社口座戻し完了。期限超過は赤、期限間近はオレンジで表示します。</span></div>';
+  if(!items.length){
+    box.innerHTML = head + '<div class="empty">回収待ちの手付金はありません ✅<br><span class="hint">手付金の振込が完了すると、ここに並びます</span></div>';
+    return;
+  }
+  box.innerHTML = head + items.map(function(r){
+    var s = r.dueState || {state:'none'};
+    var cls = (s.state==='overdue') ? 'over' : ((s.state==='today'||s.state==='soon') ? 'soon' : '');
+    var hotC = (r.dueLabel && r.dueLabel.indexOf('回収期限')>=0) ? 'hot' : '';
+    var hotH = (r.dueLabel && r.dueLabel.indexOf('受け渡し')>=0) ? 'hot' : '';
+    var acts = [];
+    if(r.pdfUrl) acts.push('<a class="btn small ghost" href="'+esc(r.pdfUrl)+'" target="_blank" rel="noopener">📄 管理書</a>');
+    if(r.step===0) acts.push('<button class="btn small paid" data-id="'+esc(r.id)+'" data-act="collect">💰 営業回収済みにする</button>');
+    if(r.step===1) acts.push('<button class="btn small gold" data-id="'+esc(r.id)+'" data-act="handover">🤝 社長へ受け渡し済みにする</button>');
+    if(r.step===2) acts.push('<button class="btn small ok" data-id="'+esc(r.id)+'" data-act="returned">🏦 会社口座に戻した（完了）</button>');
+    return '<div class="dep-item '+cls+'">' +
+      '<h3>'+esc(r.vendor)+' <span class="meta">'+esc(r.id)+'</span></h3>' +
+      '<div class="meta">'+esc(r.staff)+' ／ 振込完了 '+esc(r.paid||'-')+' ／ '+esc(r.payer||'-')+'</div>' +
+      '<div class="chips"><span class="chip amount">'+yen(r.amount)+'</span><span class="chip ok">'+esc(r.collectStatus)+'</span>'+depChip(r)+'</div>' +
+      '<div class="dep-grid">' +
+        '<div><b>① お客様との契約日</b>'+esc(r.contractDate||'-')+'</div>' +
+        '<div><b>② 決済予定日</b>'+esc(r.settleDate||'-')+'</div>' +
+        '<div class="'+hotC+'"><b>③ 営業マンの回収期限</b>'+esc(r.collectDue||'-')+'</div>' +
+        '<div class="'+hotH+'"><b>④ 社長への受け渡し期限</b>'+esc(r.handoverDue||'-')+'</div>' +
+      '</div>' +
+      '<p class="detail">'+esc(r.project)+'</p>' +
+      '<div class="acts">'+acts.join('')+'</div>' +
+    '</div>';
+  }).join('');
+  box.querySelectorAll('button[data-act]').forEach(function(b){
+    b.addEventListener('click', function(){ runDepositAction(b); });
+  });
+}
+function runDepositAction(btn){
+  var id = btn.dataset.id, act = btn.dataset.act;
+  var label = {collect:'営業回収済み（社長渡し待ち）',handover:'社長受領済み（口座戻し待ち）',returned:'会社口座戻し完了'}[act]||act;
+  if(!confirm(id+' を「'+label+'」にします。よろしいですか？\n\n台帳とSlackのスレッドに記録されます。')) return;
+  btn.disabled=true; var before=btn.textContent; btn.textContent='処理中…';
+  gasCall('depositAction', { id:id, act:act, note:'' }).then(function(res){
+    if(!res || !res.ok){
+      alert('処理できませんでした：'+((res&&res.message)||''));
+      btn.disabled=false; btn.textContent=before; return;
+    }
+    toast(res.message||'処理しました');
+    refreshBoard(false);
+  }).catch(function(err){
+    alert('通信エラー：'+err.message);
+    btn.disabled=false; btn.textContent=before;
   });
 }
 
@@ -1255,7 +1436,7 @@ function showBootError(msg){
 }
 function applyBoot(data){
   if(!data || data.ok === false) throw new Error('設定を取得できませんでした');
-  BOOT = { view: data.view || 'form', board: data.board || [], config: data.config || {} };
+  BOOT = { view: data.view || 'form', board: data.board || [], deposits: data.deposits || {items:[], doneCount:0}, config: data.config || {} };
   BOOT_OK = true;
   if(BOOT.config.maxMb){ MAX_MB = Number(BOOT.config.maxMb) || MAX_MB; }
   if(BOOT.config.band){ BAND = Number(BOOT.config.band) || BAND; }
@@ -1274,14 +1455,20 @@ function loadBoot(){
   VIEW = (q.p === 'board') ? 'board' : 'form';
   showView(VIEW);
   markChoices();
-  if(VIEW==='form'){ syncMethod(); syncToyo(); syncBand(); syncReport(); }
-  else { el('boardList').innerHTML = '<div class="empty">読み込み中…</div>'; }
+  if(VIEW==='form'){ syncMethod(); syncToyo(); syncBand(); syncReport(); syncDeposit(); }
+  else {
+    el('boardList').innerHTML = '<div class="empty">読み込み中…</div>';
+    showBoardTab(q.tab === 'deposit' ? 'deposit' : 'board');
+    document.querySelectorAll('#boardTabs .subtab').forEach(function(b){
+      b.addEventListener('click', function(){ showBoardTab(b.dataset.tab); });
+    });
+  }
 
   loadBoot().then(function(){
-    if(VIEW==='board') renderBoard();
+    if(VIEW==='board'){ renderBoard(); renderDeposits(); }
   }).catch(function(err){
     showBootError(err && err.message ? err.message : '通信エラー');
-    if(VIEW==='board' || (q.act && q.id && q.t)) renderBoard();
+    if(VIEW==='board' || (q.act && q.id && q.t)){ renderBoard(); renderDeposits(); }
   }).then(function(){
     if(q.act && q.id && q.t) openActModal(q);
   });
