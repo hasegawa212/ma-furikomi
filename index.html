@@ -1028,7 +1028,15 @@ function renderDueNotice(){
     return;
   }
   var nt = pvSettleNotice(v, todayStr());
-  box.textContent = nt.label ? nt.label.replace(/決済/g, '支払期日') : '';
+  if(!nt.label){
+    box.textContent = '支払期日を入れると、残りの営業日を出します';
+    box.style.color = ''; box.style.fontWeight = '';
+    return;
+  }
+  box.textContent = nt.label
+    .replace(/決済日を過ぎています/g, '支払期日を過ぎています')
+    .replace(/本日決済です/g, '本日が支払期日です')
+    .replace(/決済まであと/g, '支払期日まであと');
   box.style.color = (nt.state==='overdue'||nt.state==='today'||nt.state==='urgent') ? 'var(--danger)'
     : (nt.state==='soon' ? 'var(--warn)' : '');
   box.style.fontWeight = (nt.state==='urgent'||nt.state==='today'||nt.state==='overdue') ? '700' : '';
