@@ -1221,6 +1221,8 @@ function depChip(r){
   if(s.state==='overdue') return '<span class="chip ceo">⚠️ 期限超過 '+Math.abs(s.days)+'日</span>';
   if(s.state==='today') return '<span class="chip ceo">⚠️ 本日期限</span>';
   if(s.state==='soon') return '<span class="chip warn">⏳ 期限間近（あと'+s.days+'日）</span>';
+  if(s.state==='before_settle') return '<span class="chip">🗓 決済前'+(s.settleIn>0?'（あと'+s.settleIn+'日）':'')+'</span>';
+  if(s.settleMissing) return '<span class="chip">🗓 決済予定日 未入力</span>';
   if(s.state==='ok') return '<span class="chip">'+esc(r.dueLabel||'')+' あと'+s.days+'日</span>';
   return '';
 }
@@ -1229,7 +1231,7 @@ function renderDeposits(){
   var items = d.items || [];
   var box = el('depositList');
   var head = '<div class="banner info" style="display:block"><b>手付金の回収待ち '+items.length+'件</b>　｜　口座戻し完了 '+(d.doneCount||0)+'件' +
-    '<br><span class="hint">振込完了 → 営業回収 → 社長受領 → 会社口座戻し完了。期限超過は赤、期限間近はオレンジで表示します。</span></div>';
+    '<br><span class="hint">振込完了 → 営業回収 → 社長受領 → 会社口座戻し完了。期限超過は赤、期限間近はオレンジで表示します（物件の決済予定日を過ぎてから色が付きます）。</span></div>';
   if(!items.length){
     box.innerHTML = head + '<div class="empty">回収待ちの手付金はありません ✅<br><span class="hint">手付金の振込が完了すると、ここに並びます</span></div>';
     return;
@@ -1237,8 +1239,9 @@ function renderDeposits(){
   box.innerHTML = head + items.map(function(r){
     var s = r.dueState || {state:'none'};
     var cls = (s.state==='overdue') ? 'over' : ((s.state==='today'||s.state==='soon') ? 'soon' : '');
-    var hotC = (r.dueLabel && r.dueLabel.indexOf('回収期限')>=0) ? 'hot' : '';
-    var hotH = (r.dueLabel && r.dueLabel.indexOf('受け渡し')>=0) ? 'hot' : '';
+    var hot = (s.state==='overdue' || s.state==='today' || s.state==='soon');
+    var hotC = (hot && r.dueLabel && r.dueLabel.indexOf('回収期限')>=0) ? 'hot' : '';
+    var hotH = (hot && r.dueLabel && r.dueLabel.indexOf('受け渡し')>=0) ? 'hot' : '';
     var acts = [];
     if(r.pdfUrl) acts.push('<a class="btn small ghost" href="'+esc(r.pdfUrl)+'" target="_blank" rel="noopener">📄 管理書</a>');
     if(r.step===0) acts.push('<button class="btn small paid" data-id="'+esc(r.id)+'" data-act="collect">💰 営業回収済みにする</button>');
