@@ -119,9 +119,9 @@
   .deposit-box .dep-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:var(--navy)}
   .deposit-box .dep-h b{font-size:14px}
   .deposit-box .hint{margin:0 0 8px}
-  .subtabs{display:flex;gap:8px;margin:0 0 14px}
-  .subtab{flex:1;padding:10px;border-radius:10px;border:1.5px solid #cfd8ea;background:#fff;color:var(--muted);
-    font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+  .subtabs{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+  .subtab{flex:1;min-width:110px;padding:10px 8px;border-radius:10px;border:1.5px solid #cfd8ea;background:#fff;color:var(--muted);
+    font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
   .subtab.on{background:var(--navy);border-color:var(--navy);color:#fff}
   .dep-item{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 4px 14px rgba(20,40,80,.06);
     border-left:5px solid #cfd8ea}
@@ -133,6 +133,26 @@
   .dep-grid b{display:block;font-size:11px;color:var(--muted);font-weight:700}
   .dep-grid .hot b{color:var(--danger)}
   .dep-grid .hot{color:var(--danger);font-weight:700}
+  /* 物件売買の決済日・資金繰り（v13） */
+  .settle-box{background:#f7faff;border:1.5px solid #cddcf7;border-radius:12px;padding:14px 14px 2px;margin:0 0 16px}
+  .settle-box .dep-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;color:var(--navy)}
+  .settle-box .dep-h b{font-size:14px}
+  .settle-calc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 14px;
+    font-size:13px;line-height:1.8;color:#33415c}
+  .settle-calc b{font-size:14px}
+  .settle-calc .red{color:var(--danger)}
+  .settle-calc .green{color:var(--ok)}
+  .settle-calc .gray{color:var(--muted)}
+  .cf-day{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 4px 14px rgba(20,40,80,.06);
+    border-left:5px solid #cfd8ea}
+  .cf-day.over{border-left-color:var(--danger);background:#fffafa}
+  .cf-day h3{margin:0 0 4px;font-size:16px}
+  .cf-day h3 .meta{font-size:11.5px;color:var(--muted);font-weight:400;margin-left:6px}
+  .cf-day.over h3{color:var(--danger)}
+  .cf-items{margin:6px 0 0;border-top:1px dashed var(--line);padding-top:8px}
+  .cf-item{font-size:12px;color:#33415c;padding:5px 0;line-height:1.7}
+  .cf-item.over{color:var(--danger);font-weight:700}
+  .cf-item .meta{color:var(--muted);font-weight:400}
   @media (max-width:420px){ .dep-grid{grid-template-columns:1fr} }
   @media (max-width:420px){ .row2,.row3{flex-direction:column} .choices.grid{grid-template-columns:1fr} }
 </style>
@@ -179,6 +199,7 @@
           <label class="choice on"><input type="radio" name="type" value="その他" checked><span>その他<small>経費・管理費など</small></span></label>
         </div>
         <p class="hint">「手付金」「残代金」「キャッシュバック」は長谷川代表の承認OKまで振込できません（赤い行になります。承認できるのは長谷川CEOと小久保の2人です）。</p>
+        <label class="choice" style="margin-top:8px"><input type="checkbox" id="saleDeal"><span>売買案件（決済日・連件入金を管理する）<small>残代金・手付金以外でも、決済日の資金繰りを出したいとき</small></span></label>
       </div>
 
       <div class="field">
@@ -227,6 +248,7 @@
           <label>支払期日<span class="req">必須</span></label>
           <input type="date" id="due">
           <p class="hint" id="dueJa">曜日は自動で付きます</p>
+          <p class="hint" id="dueNotice">支払期日を入れると、残りの営業日を出します</p>
         </div>
         <div class="field">
           <label>支払期日の時刻<span class="opt">任意</span></label>
@@ -279,6 +301,41 @@
         <div class="banner info" style="display:block">
           <b>手付金立替・回収管理書（PDF）</b>は送信時に自動で発行され、Slackの親投稿に添付されます（請求書PDFは無くてもかまいません）。
         </div>
+      </div>
+
+      <!-- 物件売買の決済日・資金繰り（v13）：残代金・手付金、または売買案件チェックで表示 -->
+      <div class="settle-box" id="settlePanel" style="display:none">
+        <div class="dep-h"><span>🏦</span><b>決済日の資金繰り（物件売買）</b></div>
+        <p class="hint">決済日に<b>出るお金</b>と、同じ日に入る<b>連件入金</b>を入れてください。足りない分（自社の手出し＝先行出金）を自動で計算します。200万円以上は赤く警告します。</p>
+        <div class="row2">
+          <div class="field">
+            <label>① 決済日</label>
+            <input type="date" id="settlementDate">
+            <p class="hint" id="settleDateHint">決済日を入れると残りの営業日を出します</p>
+            <p class="hint" id="settleDateNote">手付金は上の「②決済予定日」を回収期限の基準に使います。資金繰りに出すときだけここも入れてください。</p>
+          </div>
+          <div class="field">
+            <label>② 決済種別<span class="req">必須</span></label>
+            <div class="choices" id="settleKindChoices" style="flex-direction:row;flex-wrap:wrap">
+              <label class="choice"><input type="radio" name="settleKind" value="同日連件決済"><span>同日連件決済（入金あり）</span></label>
+              <label class="choice"><input type="radio" name="settleKind" value="先行出金"><span>先行出金（立替）</span></label>
+            </div>
+            <p class="hint">買主からの入金と同時に決済する＝同日連件／先に自社が払う＝先行出金</p>
+          </div>
+        </div>
+        <div class="row2" id="incomingFields" style="display:none">
+          <div class="field">
+            <label>連件入金予定額（円）</label>
+            <input type="text" id="incomingAmount" inputmode="numeric" placeholder="30000000" autocomplete="off">
+            <p class="hint"><span id="incomingYen">-</span>（買主・金融機関からこの日に振り込まれる額）</p>
+          </div>
+          <div class="field">
+            <label>入金元（買主・金融機関など）</label>
+            <input type="text" id="incomingFrom" placeholder="〇〇銀行 買主 △△" autocomplete="off">
+          </div>
+        </div>
+        <div class="settle-calc" id="settleCalcBox"><span class="gray">決済種別を選ぶと、手出しの有無を自動で計算します</span></div>
+        <div class="banner alert" id="advanceWarn" style="display:none">🚨 200万円以上の先行出金（資金繰り要確認）</div>
       </div>
     </div>
 
@@ -402,10 +459,12 @@
     <div class="subtabs" id="boardTabs">
       <button class="subtab on" type="button" data-tab="board">📋 未処理の依頼</button>
       <button class="subtab" type="button" data-tab="deposit">💴 手付金回収</button>
+      <button class="subtab" type="button" data-tab="cashflow">📊 日別キャッシュフロー</button>
     </div>
     <div class="banner info" style="display:block" id="boardInfo"></div>
     <div id="boardList"></div>
     <div id="depositList" style="display:none"></div>
+    <div id="cashflowList" style="display:none"></div>
   </div>
 
   <!-- =================== 成功 =================== -->
@@ -475,7 +534,7 @@
 var GAS_URL = 'https://script.google.com/macros/s/AKfycbw7eCY4acM_AMhh52Z-tgZJZp2gHkqR4PiNk5X3en_szWOgrOKR1VfmAY0c8p75RX5m/exec';
 
 /* ======== 起動データ（?api=boot で受け取る） ======== */
-var BOOT = { view: 'form', board: [], deposits: { items: [], doneCount: 0 }, config: { band: 500000, maxMb: 20 } };
+var BOOT = { view: 'form', board: [], deposits: { items: [], doneCount: 0 }, cashflow: { days: [], totals: {} }, config: { band: 500000, maxMb: 20 } };
 var BOOT_OK = false;
 var VIEW = 'form';
 
@@ -630,6 +689,101 @@ function pvOneLine(s){
   return t.split(String.fromCharCode(10)).join(' / ');
 }
 
+/* =====================================================================
+ *  物件売買の決済日・同日連件決済／先行出金（v13）
+ *  GAS の settleKindOf / settlementNet_ / settleNotice_ / settlementBlockLines_ と同じ規則
+ * ===================================================================== */
+var PV_SETTLE_KIND = { SAME_DAY:'同日連件決済', ADVANCE:'先行出金' };
+var PV_SETTLE_LABEL = { '同日連件決済':'同日連件決済（入金あり）', '先行出金':'先行出金（立替）' };
+var PV_ADVANCE_WARN_YEN = 2000000;
+var PV_ADVANCE_WARN_TEXT = '🚨 200万円以上の先行出金（資金繰り要確認）';
+var PV_SETTLE_URGENT_DAYS = 3;
+var PV_SETTLE_SOON_DAYS = 5;
+
+function pvSettleKind(v){
+  var s = toHalfAscii(v).replace(/\s+/g,'');
+  if(!s) return '';
+  if(/先行|立替|立て替え|前払|前出し/.test(s)) return PV_SETTLE_KIND.ADVANCE;
+  if(/同日|連件|入金/.test(s)) return PV_SETTLE_KIND.SAME_DAY;
+  return '';
+}
+function pvSettleKindLabel(k){ var x = pvSettleKind(k); return x ? PV_SETTLE_LABEL[x] : ''; }
+function pvAmountOr0(s){
+  var d = normDigits(s);
+  if(!d) return 0;
+  var n = parseInt(d,10);
+  return (isFinite(n) && n>0) ? n : 0;
+}
+function pvYen0(n){ var v = Number(n); return (isFinite(v) && v>0) ? yen(v) : '0円'; }
+
+/** 決済日の手出し計算（GAS の settlementNet_ と同じ） */
+function pvSettleNet(amount, kind, incoming){
+  var k = pvSettleKind(kind);
+  var amt = (typeof amount==='number') ? amount : pvAmountOr0(amount);
+  if(!isFinite(amt)) amt = 0;
+  if(!k) return { amount:amt, incoming:0, net:amt, out:0, big:false, kind:'' };
+  var inc = pvAmountOr0(incoming);
+  if(k !== PV_SETTLE_KIND.SAME_DAY) inc = 0;
+  var net = amt - inc;
+  var out = net>0 ? net : 0;
+  return { amount:amt, incoming:inc, net:net, out:out, big:(out >= PV_ADVANCE_WARN_YEN), kind:k };
+}
+
+/** 営業日（土日を除く）の差。当日=0、過去は負 */
+function pvBusinessDays(fromYmd, toYmd){
+  var a = pvYmd(fromYmd), b = pvYmd(toYmd);
+  if(!a || !b) return null;
+  function utc(s){ var p=s.split('/'); return Date.UTC(Number(p[0]), Number(p[1])-1, Number(p[2])); }
+  var x = utc(a), y = utc(b);
+  var diff = Math.round((y-x)/86400000);
+  if(diff === 0) return 0;
+  var sign = diff>0 ? 1 : -1, n = 0;
+  for(var i=1;i<=Math.abs(diff);i++){
+    var d = new Date(x + sign*i*86400000);
+    var w = d.getUTCDay();
+    if(w!==0 && w!==6) n++;
+  }
+  return sign*n;
+}
+
+/** 決済日までの注意（3営業日以内＝直前注意／5営業日以内＝早めの申請推奨） */
+function pvSettleNotice(closing, today){
+  var c = pvYmd(closing), t = pvYmd(today);
+  if(!c || !t) return { state:'none', bdays:null, short:'', label:'' };
+  var b = pvBusinessDays(t, c);
+  if(b === null) return { state:'none', bdays:null, short:'', label:'' };
+  if(b < 0) return { state:'overdue', bdays:b, short:'決済日を過ぎています', label:'決済日を過ぎています（要確認）' };
+  if(b === 0) return { state:'today', bdays:0, short:'本日決済・直前注意', label:'本日決済です（直前注意）' };
+  if(b <= PV_SETTLE_URGENT_DAYS) return { state:'urgent', bdays:b, short:'あと'+b+'営業日・直前注意', label:'決済まであと'+b+'営業日（直前注意）' };
+  if(b <= PV_SETTLE_SOON_DAYS) return { state:'soon', bdays:b, short:'あと'+b+'営業日・早めの申請推奨', label:'決済まであと'+b+'営業日（早めの申請推奨）' };
+  return { state:'ok', bdays:b, short:'あと'+b+'営業日', label:'決済まであと'+b+'営業日' };
+}
+
+/** Slack本文の「🏦 決済日の資金繰り」ブロック（GAS の settlementBlockLines_ と同じ） */
+function pvSettlementBlockLines(p){
+  p = p || {};
+  var closing = pvYmd(p.closingDate || p.settlementDate || p.closing);
+  var kind = pvSettleKind(p.settleKind || p.settlementType || p.settleType);
+  if(!kind && !closing) return [];
+  var n = pvSettleNet(p.amount, kind, p.incoming || p.incomingAmount);
+  var label = pvSettleKindLabel(kind) || '-';
+  var from = String(p.incomingFrom==null?'':p.incomingFrom).replace(/\s+/g,' ').replace(/^\s+|\s+$/g,'').slice(0,80);
+  var L = [];
+  L.push('🏦 決済日の資金繰り');
+  L.push('決済日：' + (pvDateLine(closing,'') || '-'));
+  L.push('決済種別：' + label);
+  if(n.kind === PV_SETTLE_KIND.SAME_DAY){
+    L.push('連件入金予定：' + pvYen0(n.incoming) + '（入金元：' + (pvOneLine(from) || '未入力') + '）');
+    if(n.net > 0) L.push('差引：純出金 ' + yen(n.net) + '（自社の手出しあり）');
+    else if(n.net === 0) L.push('差引：入金で足りる（手出しなし）');
+    else L.push('差引：入金が上回る（手出しなし・差額 ' + yen(-n.net) + '）');
+  } else {
+    L.push('先行出金：' + pvYen0(n.out) + '（連件入金なし・全額が自社の手出し）');
+  }
+  if(n.big) L.push(PV_ADVANCE_WARN_TEXT);
+  return L;
+}
+
 /**
  * Slackに投稿される文面（プレビュー）。
  * GAS の buildSlackText(rec, {}) と同じ文字列を返す。
@@ -664,6 +818,9 @@ function slackPreviewText(p){
   }
   L.push('💰【振込依頼】💰※'+band);
   L.push('お振込のご対応の程、お願い致します！🙇‍♂️');
+  /* 物件売買の決済日（同日連件決済／先行出金）は上部に出す（v13・GASと同じ） */
+  var settleLines = pvSettlementBlockLines(p);
+  for(var si=0; si<settleLines.length; si++) L.push(settleLines[si]);
   L.push('📋【入力項目】');
   if(payer === PV_PAYER_TOYO){
     L.push('🚨⚠️ トウヨウケンセツホーム ⚠️🚨');
@@ -860,9 +1017,86 @@ function syncDeposit(){
     : '選んだ請求書はGoogle Driveの「振込依頼_請求書」に保存され、台帳とSlackからワンクリックで開けます。';
 }
 
+/* 支払期日までの残り営業日（早めの申請推奨／直前注意） */
+function renderDueNotice(){
+  var box = el('dueNotice');
+  if(!box) return;
+  var v = el('due') ? el('due').value : '';
+  if(!v){
+    box.textContent = '支払期日を入れると、残りの営業日を出します';
+    box.style.color = ''; box.style.fontWeight = '';
+    return;
+  }
+  var nt = pvSettleNotice(v, todayStr());
+  box.textContent = nt.label ? nt.label.replace(/決済/g, '支払期日') : '';
+  box.style.color = (nt.state==='overdue'||nt.state==='today'||nt.state==='urgent') ? 'var(--danger)'
+    : (nt.state==='soon' ? 'var(--warn)' : '');
+  box.style.fontWeight = (nt.state==='urgent'||nt.state==='today'||nt.state==='overdue') ? '700' : '';
+}
+
+/* 物件売買の決済日・資金繰り（v13）の表示切替と自動計算 */
+function syncSettle(){
+  var type = checkedVal('type');
+  var sale = !!(el('saleDeal') && el('saleDeal').checked);
+  var on = (type === '残代金' || type === '手付金' || sale);
+  var panel = el('settlePanel');
+  if(panel) panel.style.display = on ? 'block' : 'none';
+  if(!on) return;
+  var note = el('settleDateNote');
+  if(note) note.style.display = (type === '手付金') ? 'block' : 'none';
+  var kind = checkedVal('settleKind');
+  var inc = el('incomingFields');
+  if(inc) inc.style.display = (kind === '同日連件決済') ? 'flex' : 'none';
+  renderSettleCalc();
+}
+
+/* 差引（手出し）の自動計算と、200万円以上の先行出金の警告 */
+function renderSettleCalc(){
+  var amt = pvAmountOr0(el('amount') ? el('amount').value : '');
+  var kind = checkedVal('settleKind');
+  var incoming = el('incomingAmount') ? el('incomingAmount').value : '';
+  var inc = pvAmountOr0(incoming);
+  var n = pvSettleNet(amt, kind, inc);
+  var iy = el('incomingYen');
+  if(iy) iy.textContent = inc > 0 ? yen(inc) : '-';
+  var hint = el('settleDateHint');
+  if(hint){
+    var nt = pvSettleNotice(el('settlementDate') ? el('settlementDate').value : '', todayStr());
+    hint.textContent = nt.label || '決済日を入れると残りの営業日を出します';
+    hint.style.color = (nt.state==='overdue'||nt.state==='today'||nt.state==='urgent') ? 'var(--danger)'
+      : (nt.state==='soon' ? 'var(--warn)' : '');
+    hint.style.fontWeight = (nt.state==='urgent'||nt.state==='today'||nt.state==='overdue') ? '700' : '';
+  }
+  var box = el('settleCalcBox');
+  if(box){
+    if(!kind){
+      box.innerHTML = '<span class="gray">決済種別を選ぶと、手出しの有無を自動で計算します</span>';
+    } else if(kind === '同日連件決済'){
+      box.innerHTML = '出金予定 <b>' + yen(amt) + '</b>　／　連件入金予定 <b>' + (inc>0 ? yen(inc) : '未入力') + '</b><br>' +
+        (n.net > 0 ? '差引：<b class="red">純出金 ' + yen(n.out) + '（自社の手出しあり）</b>'
+          : n.net === 0 ? '差引：<b class="green">入金で足りる（手出しなし）</b>'
+          : '差引：<b class="green">入金が上回る（手出しなし・差額 ' + yen(-n.net) + '）</b>');
+    } else {
+      box.innerHTML = '先行出金（立替）：<b class="red">' + yen(amt) + '</b>　／　連件入金なし（全額が自社の手出し）';
+    }
+  }
+  var warn = el('advanceWarn');
+  if(warn){
+    if(n.big){
+      warn.style.display = 'block';
+      warn.innerHTML = PV_ADVANCE_WARN_TEXT + '<br>純出金 ' + yen(n.out) + '（決済日 ' +
+        (el('settlementDate') && el('settlementDate').value ? dateJa(el('settlementDate').value) : '未入力') +
+        '）。振込原資を先に確してください。';
+    } else {
+      warn.style.display = 'none';
+      warn.innerHTML = '';
+    }
+  }
+}
+
 document.addEventListener('change', function(e){
   if(e.target && (e.target.type==='radio'||e.target.type==='checkbox')){
-    markChoices(); syncMethod(); syncToyo(); checkDup(); syncReport(); syncDeposit();
+    markChoices(); syncMethod(); syncToyo(); checkDup(); syncReport(); syncDeposit(); syncSettle();
   }
   refreshPreviewIfShown();
 });
@@ -875,6 +1109,7 @@ document.addEventListener('input', function(){ refreshPreviewIfShown(); });
     var p = (id==='due') ? el('dueJa') : el('wantJa');
     var t = (id==='due') ? el('dueTime').value : el('wantTime').value;
     p.textContent = this.value ? (dateJa(this.value) + (t? ' '+t : '')) : '未選択';
+    if(id==='due') renderDueNotice();
     checkDup();
   });
 });
@@ -920,6 +1155,15 @@ function takeFile(f){
   d.querySelector('.x').onclick=function(ev){ ev.stopPropagation(); selectedFile=null; list.innerHTML=''; el('file').value=''; };
   list.appendChild(d);
 }
+
+/* 決済日の資金繰り：金額・入金予定額・決済日の変更で計算と警告を即時更新 */
+['amount','incomingAmount','settlementDate'].forEach(function(id){
+  var n = el(id);
+  if(!n) return;
+  n.addEventListener('input', function(){ renderSettleCalc(); });
+  n.addEventListener('change', function(){ renderSettleCalc(); });
+});
+el('incomingAmount') && el('incomingAmount').addEventListener('input', function(){ this.value = normDigits(this.value); });
 
 /* ======== 重複の事前チェック（送信前に警告） ======== */
 var dupTimer=null;
@@ -1029,7 +1273,12 @@ function collectPayload(){
     contractDate: el('contractDate').value,
     settleDate: el('settleDate').value,
     collectDue: el('collectDue').value,
-    handoverDue: el('handoverDue').value
+    handoverDue: el('handoverDue').value,
+    closingDate: el('settlementDate') ? el('settlementDate').value : '',
+    settleKind: checkedVal('settleKind'),
+    incoming: el('incomingAmount') ? el('incomingAmount').value : '',
+    incomingFrom: el('incomingFrom') ? el('incomingFrom').value : '',
+    saleDeal: !!(el('saleDeal') && el('saleDeal').checked)
   };
 }
 
@@ -1049,6 +1298,13 @@ el('submitBtn').addEventListener('click', function(){
     if(!data.collectDue) depMissing.push('営業マンの回収期限日');
     if(!data.handoverDue) depMissing.push('長谷川社長への受け渡し期限日');
     if(depMissing.length) errs.push('手付金の'+depMissing.join('・'));
+  }
+  /* 物件売買の決済日（v13）：種別を選んだら決済日は必須。先行出金でなく入金が未入力なら確認する */
+  if(data.settleKind){
+    if(!data.closingDate) errs.push('決済日（決済種別を選んだ場合）');
+  }
+  if(data.settleKind === '同日連件決済' && !normDigits(data.incoming)){
+    if(!confirm('同日連件決済ですが、連件入金予定額が未入力です。\n全額（'+yen(normDigits(data.amount))+'）が自社の先行出金（手出し）として扱われ、Slackに警告が出ます。このまま送信しますか?')) return;
   }
   if(isEasy()){
     if(!/^\d{5}$/.test(normDigits(data.kanriNo))) errs.push('収納機関番号（5桁）');
@@ -1074,6 +1330,9 @@ el('submitBtn').addEventListener('click', function(){
   if(data.type==='手付金' || data.type==='残代金' || data.type==='キャッシュバック'){
     if(!confirm('「'+data.type+'」は長谷川代表の承認が必要です。\n小久保さんの確認 → 代表承認 → 振込 の順で進みます。送信しますか?')) return;
   }
+  if(data.settleKind && pvSettleNet(data.amount, data.settleKind, data.incoming).big){
+    if(!confirm('200万円以上の先行出金（純出金 '+yen(pvSettleNet(data.amount, data.settleKind, data.incoming).out)+'）です。\n決済日の振込原資を確認してから送信してください。このまま送信しますか?')) return;
+  }
   eb.className='banner err';
 
   var btn=el('submitBtn'); btn.disabled=true; btn.textContent='送信中…';
@@ -1095,6 +1354,14 @@ el('submitBtn').addEventListener('click', function(){
         (res.warnings && res.warnings.length ? '<br><span style="color:#b26a00">確認事項：'+esc(res.warnings.join(' / '))+'</span>' : '');
       if(data.type==='手付金'){
         el('doneMsg').innerHTML += '<br><span style="color:#1e7d45">手付金立替・回収管理書（PDF）を発行し、Slackの親投稿に添付しました。振込完了後はボードの「💴 手付金回収」で回収〜口座戻しを管理できます。</span>';
+      }
+      if(data.settleKind){
+        var snetDone = pvSettleNet(data.amount, data.settleKind, data.incoming);
+        el('doneMsg').innerHTML += '<br><span style="color:' + (snetDone.big ? '#b82921' : '#1e7d45') + '">🏦 ' +
+          (data.closingDate ? '決済日 ' + dateJa(data.closingDate) : '決済日 未入力') + ' ／ ' +
+          (data.settleKind==='同日連件決済' ? '同日連件決済（入金あり）' : '先行出金（立替）') + ' ／ ' +
+          (snetDone.out > 0 ? '純出金 ' + yen(snetDone.out) : '手出しなし') +
+          (snetDone.big ? '　🚨 200万円以上の先行出金（資金繰り要確認）' : '') + '</span>';
       }     if(res.pdfUrl){ var a=el('donePdf'); a.href=res.pdfUrl; a.style.display='inline-flex'; }
       window.scrollTo({top:0,behavior:'smooth'});
     }).catch(function(err){
@@ -1118,7 +1385,8 @@ el('submitBtn').addEventListener('click', function(){
 
 function todayStr(){ var d=new Date(); var m=('0'+(d.getMonth()+1)).slice(-2); var dd=('0'+d.getDate()).slice(-2); return d.getFullYear()+'-'+m+'-'+dd; }
 function resetForm(){
-  ['staff','vendor','amount','bank','branch','accNo','accName','project','companion','note','due','want','dueTime','wantTime','kanriNo','noufuNo','kakuninNo','contractDate','settleDate','collectDue','handoverDue'].forEach(function(id){ el(id).value=''; });
+  ['staff','vendor','amount','bank','branch','accNo','accName','project','companion','note','due','want','dueTime','wantTime','kanriNo','noufuNo','kakuninNo','contractDate','settleDate','collectDue','handoverDue','settlementDate','incomingAmount','incomingFrom'].forEach(function(id){ if(el(id)) el(id).value=''; });
+  if(el('saleDeal')) el('saleDeal').checked = false;
   selectedFile=null; el('fileList').innerHTML=''; el('file').value='';
   el('amountYen').textContent='-';
   el('dueJa').textContent='曜日は自動で付きます'; el('wantJa').textContent='期日より前の日を指定';
@@ -1131,7 +1399,7 @@ function resetForm(){
   document.querySelectorAll('input[name="report"]').forEach(function(x){ x.checked = (x.value==='CEO'); });
   syncBand();
   el('viewDone').style.display='none'; el('viewForm').style.display='block'; el('footbar').style.display='flex';
-  markChoices(); syncMethod(); syncToyo(); syncReport(); syncDeposit(); window.scrollTo({top:0,behavior:'smooth'});
+  markChoices(); syncMethod(); syncToyo(); syncReport(); syncDeposit(); syncSettle(); renderDueNotice(); window.scrollTo({top:0,behavior:'smooth'});
 }
 function setRadio(name, value){
   document.querySelectorAll('input[name="'+name+'"]').forEach(function(x){ x.checked = (x.value===value); });
@@ -1169,7 +1437,11 @@ function renderBoard(){
       (easy ? '<span class="chip easy">ペイジー</span>' : '') +
       (r.dup>0 ? '<span class="chip ceo">⚠️重複疑い'+r.dup+'件</span>' : '') +
       (r.urgency && /^(緊急|至急)/.test(r.urgency) ? '<span class="chip ceo">'+esc(r.urgency)+'</span>' : '') +
-      (r.report ? '<span class="chip">📣 '+esc(r.report)+'</span>' : '');
+      (r.report ? '<span class="chip">📣 '+esc(r.report)+'</span>' : '') +
+      (r.closingDate ? '<span class="chip">🏦 決済 '+esc(dateJa(r.closingDate.replace(/\//g,'-')))+'</span>' : '') +
+      (r.settleKindLabel ? '<span class="chip '+(r.big?'ceo':'')+'">'+esc(r.settleKindLabel)+'</span>' : '') +
+      (r.big ? '<span class="chip ceo">🚨 200万円以上の先行出金</span>' : '') +
+      (r.settleNotice && (r.settleNotice.state==='urgent'||r.settleNotice.state==='today'||r.settleNotice.state==='overdue') ? '<span class="chip ceo">⏰ '+esc(r.settleNotice.short||'')+'</span>' : '');
     var dest = easy
       ? ('ペイジー 収納機関番号 '+esc(r.kanriNo||'-')+' ／ 納付番号 '+esc(r.noufuNo||'-')+' ／ 確認番号 '+esc(r.kakuninNo||'-'))
       : (esc(r.bank)+' '+esc(r.branch)+' '+esc(r.accType)+' '+esc(r.accNo));
@@ -1197,24 +1469,27 @@ function refreshBoard(showErr){
     applyBoot(d);
     renderBoard();
     renderDeposits();
+    renderCashflow();
   }).catch(function(err){
     if(showErr) toast('読み込みできませんでした：'+err.message);
     BOOT_OK = false;
     renderBoard();
     renderDeposits();
+    renderCashflow();
   });
 }
 
 /* ---- 手付金回収（v11）：振込完了 → 営業回収 → 社長受領 → 口座戻し ---- */
 var BOARD_TAB = 'board';
 function showBoardTab(tab){
-  BOARD_TAB = (tab==='deposit') ? 'deposit' : 'board';
+  BOARD_TAB = (tab==='deposit' || tab==='cashflow') ? tab : 'board';
   document.querySelectorAll('#boardTabs .subtab').forEach(function(b){
     b.classList.toggle('on', b.dataset.tab === BOARD_TAB);
   });
   el('boardList').style.display = (BOARD_TAB==='board') ? 'block' : 'none';
   el('boardInfo').style.display = (BOARD_TAB==='board') ? 'block' : 'none';
   el('depositList').style.display = (BOARD_TAB==='deposit') ? 'block' : 'none';
+  if(el('cashflowList')) el('cashflowList').style.display = (BOARD_TAB==='cashflow') ? 'block' : 'none';
 }
 function depChip(r){
   var s = r.dueState || {state:'none'};
@@ -1265,6 +1540,52 @@ function renderDeposits(){
     b.addEventListener('click', function(){ runDepositAction(b); });
   });
 }
+/* ---- 日別キャッシュフロー（v13）：決済日ごとの出金・連件入金・差引 ---- */
+function cfAmount(n){ var v = Number(n); return (isFinite(v) && v > 0) ? yen(v) : '0円'; }
+function renderCashflow(){
+  var cf = (BOOT && BOOT.cashflow) || { days: [], totals: {} };
+  var days = cf.days || [];
+  var t = cf.totals || {};
+  var box = el('cashflowList');
+  if(!box) return;
+  var head = '<div class="banner info" style="display:block"><b>決済日の資金繰り ' + days.length + '日分</b>' +
+    '　｜　出金予定 ' + cfAmount(t.outgoing) + '　｜　連件入金予定 ' + cfAmount(t.incoming) +
+    '　｜　差引 先行出金 ' + cfAmount(t.out) +
+    ((t.overDays||0) > 0 ? '<br><span style="color:var(--danger);font-weight:700">🚨 200万円以上の先行出金の日が ' + t.overDays + '日あります</span>' : '') +
+    '<br><span class="hint">決済日ごとに、出金予定・連件入金予定・差引（自社の手出し）をまとめています。振込完了・取消・差戻しは除きます。200万円以上の先行出金は赤で強調します。</span></div>';
+  if(!days.length){
+    box.innerHTML = head + '<div class="empty">決済予定はありません ✅<br><span class="hint">「決済日」と「決済種別」が入った依頼がここに並びます</span></div>';
+    return;
+  }
+  box.innerHTML = head + days.map(function(d){
+    var over = !!d.over;
+    var nt = d.notice || {state:'none',short:''};
+    var lead = d.past ? '<span class="chip ceo">⚠️ 決済日を過ぎています</span>'
+      : (nt.state==='urgent'||nt.state==='today') ? '<span class="chip ceo">⏰ ' + esc(nt.short||'') + '</span>'
+      : (nt.state==='soon') ? '<span class="chip warn">🗓 ' + esc(nt.short||'') + '</span>'
+      : '<span class="chip">🗓 ' + esc(nt.short||'決済日') + '</span>';
+    var chips = '<span class="chip amount">出金 ' + cfAmount(d.outgoing) + '</span>' +
+      '<span class="chip ok">入金 ' + cfAmount(d.incoming) + '</span>' +
+      '<span class="chip ' + (over ? 'ceo' : '') + '">差引 純出金 ' + cfAmount(d.out) + '</span>' +
+      (over ? '<span class="chip ceo">🚨 200万円以上の先行出金</span>' : '') +
+      (d.advanceCount > 0 ? '<span class="chip">先行出金 ' + d.advanceCount + '件</span>' : '');
+    var items = (d.items || []).map(function(it){
+      return '<div class="cf-item' + (it.big ? ' over' : '') + '">' +
+        '<b>' + esc(it.id) + '</b> ' + esc(it.vendor) + ' <span class="meta">' + esc(it.type) +
+        (it.settleKindLabel ? ' ／ ' + esc(it.settleKindLabel) : '') +
+        ' ／ ' + esc(it.staff||'') + '</span><br>' +
+        '出金 ' + cfAmount(it.amount) + ' ／ 入金 ' + cfAmount(it.incoming) + ' ／ 純出金 ' + cfAmount(it.out) +
+        (it.big ? ' <b>🚨 200万円以上</b>' : '') +
+        '</div>';
+    }).join('');
+    return '<div class="cf-day' + (over ? ' over' : '') + '">' +
+      '<h3>' + esc(dateJa(String(d.date||'').replace(/\//g,'-'))) + '<span class="meta">' + (d.count||0) + '件</span></h3>' +
+      '<div class="chips">' + lead + chips + '</div>' +
+      '<div class="cf-items">' + items + '</div>' +
+    '</div>';
+  }).join('');
+}
+
 function runDepositAction(btn){
   var id = btn.dataset.id, act = btn.dataset.act;
   var label = {collect:'営業回収済み（社長渡し待ち）',handover:'社長受領済み（口座戻し待ち）',returned:'会社口座戻し完了'}[act]||act;
@@ -1439,7 +1760,7 @@ function showBootError(msg){
 }
 function applyBoot(data){
   if(!data || data.ok === false) throw new Error('設定を取得できませんでした');
-  BOOT = { view: data.view || 'form', board: data.board || [], deposits: data.deposits || {items:[], doneCount:0}, config: data.config || {} };
+  BOOT = { view: data.view || 'form', board: data.board || [], deposits: data.deposits || {items:[], doneCount:0}, cashflow: data.cashflow || { days: [], totals: {} }, config: data.config || {} };
   BOOT_OK = true;
   if(BOOT.config.maxMb){ MAX_MB = Number(BOOT.config.maxMb) || MAX_MB; }
   if(BOOT.config.band){ BAND = Number(BOOT.config.band) || BAND; }
@@ -1458,20 +1779,20 @@ function loadBoot(){
   VIEW = (q.p === 'board') ? 'board' : 'form';
   showView(VIEW);
   markChoices();
-  if(VIEW==='form'){ syncMethod(); syncToyo(); syncBand(); syncReport(); syncDeposit(); }
+  if(VIEW==='form'){ syncMethod(); syncToyo(); syncBand(); syncReport(); syncDeposit(); syncSettle(); renderDueNotice(); }
   else {
     el('boardList').innerHTML = '<div class="empty">読み込み中…</div>';
-    showBoardTab(q.tab === 'deposit' ? 'deposit' : 'board');
+    showBoardTab(q.tab === 'deposit' ? 'deposit' : (q.tab === 'cashflow' ? 'cashflow' : 'board'));
     document.querySelectorAll('#boardTabs .subtab').forEach(function(b){
       b.addEventListener('click', function(){ showBoardTab(b.dataset.tab); });
     });
   }
 
   loadBoot().then(function(){
-    if(VIEW==='board'){ renderBoard(); renderDeposits(); }
+    if(VIEW==='board'){ renderBoard(); renderDeposits(); renderCashflow(); }
   }).catch(function(err){
     showBootError(err && err.message ? err.message : '通信エラー');
-    if(VIEW==='board' || (q.act && q.id && q.t)){ renderBoard(); renderDeposits(); }
+    if(VIEW==='board' || (q.act && q.id && q.t)){ renderBoard(); renderDeposits(); renderCashflow(); }
   }).then(function(){
     if(q.act && q.id && q.t) openActModal(q);
   });
