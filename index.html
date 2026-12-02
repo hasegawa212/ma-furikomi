@@ -153,6 +153,16 @@
   .cf-item{font-size:12px;color:#33415c;padding:5px 0;line-height:1.7}
   .cf-item.over{color:var(--danger);font-weight:700}
   .cf-item .meta{color:var(--muted);font-weight:400}
+  /* 複数明細・複数口座まとめ（v14） */
+  .multi-wrap{margin-top:14px;padding-top:14px;border-top:1.5px dashed #cfd8ea}
+  .multi-item{background:#f7faff;border:1.5px solid #cddcf7;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  .multi-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .multi-head b{font-size:13.5px;color:var(--navy)}
+  .multi-del{background:#fff;border:1px solid #e2b8b5;color:var(--danger);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+  .multi-same{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #cfd8ea;border-radius:10px;padding:9px 12px;margin-bottom:10px;font-size:13px;font-weight:700;color:var(--navy);cursor:pointer}
+  .multi-same input{width:17px;height:17px;accent-color:var(--navy);cursor:pointer}
+  .multi-sum{display:none;background:#eef5ff;border:1.5px solid #b9caea;border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:13px;color:var(--navy);line-height:1.6}
+  .multi-sum.show{display:block}
   @media (max-width:420px){ .dep-grid{grid-template-columns:1fr} }
   @media (max-width:420px){ .row2,.row3{flex-direction:column} .choices.grid{grid-template-columns:1fr} }
 </style>
@@ -379,6 +389,13 @@
             <label>口座名義（半角ｶﾀｶﾅ）<span class="req">必須</span></label>
             <input type="text" id="accName" placeholder="ｽﾄﾗｲﾌﾟｼﾞｬﾊﾟﾝ" autocomplete="off">
           </div>
+        </div>
+
+        <div class="multi-wrap" id="multiWrap">
+          <div class="multi-sum" id="multiSumBox"></div>
+          <div id="extraItemsList"></div>
+          <button class="btn small ghost" id="addExtraItemBtn" type="button">＋ 振込先・内訳を追加（同じ口座／別口座の複数まとめ）</button>
+          <p class="hint">同じ口座に複数案件を合算するときや、同じ取引先の別口座（例：JUNシリーズ等）を1件にまとめるときに追加できます。</p>
         </div>
       </div>
 
@@ -1256,17 +1273,184 @@ el('previewBtn').addEventListener('click', function(){
   });
 });
 
+/* ======== 複数明細・複数口座まとめ（v14） ======== */
+var extraItems = [];
+var CIRCLED_NUMS = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫','⑬','⑭','⑮','⑯','⑰','⑱','⑲','⑳'];
+function cNum(idx){ return CIRCLED_NUMS[idx] || ('(' + (idx + 1) + ')'); }
+
+function renderExtraItems(){
+  var list = el('extraItemsList');
+  if(!list) return;
+  if(!extraItems.length){
+    list.innerHTML = '';
+    syncMultiSummary();
+    return;
+  }
+  list.innerHTML = extraItems.map(function(it, idx){
+    var no = cNum(idx + 1);
+    var same = !!it.sameAccount;
+    return '<div class="multi-item" data-idx="'+idx+'">' +
+      '<div class="multi-head"><b>'+no+' 追加の振込明細</b><button type="button" class="multi-del" data-del="'+idx+'">削除</button></div>' +
+      '<div class="row2">' +
+        '<div class="field"><label>'+no+' 案件名・内訳<span class="req">必須</span></label>' +
+          '<input type="text" class="ex-proj" data-idx="'+idx+'" value="'+esc(it.project)+'" placeholder="例：JUN×メビウス国立_賃料">' +
+        '</div>' +
+        '<div class="field"><label>'+no+' 金額（円）<span class="req">必須</span></label>' +
+          '<input type="text" inputmode="numeric" class="ex-amt" data-idx="'+idx+'" value="'+esc(it.amount)+'" placeholder="10000">' +
+          '<p class="hint">'+(normDigits(it.amount) ? yen(normDigits(it.amount)) : '-')+'</p>' +
+        '</div>' +
+      '</div>' +
+      '<label class="multi-same"><input type="checkbox" class="ex-same" data-idx="'+idx+'" '+(same ? 'checked' : '')+'><span>1件目と同じ口座に振り込む</span></label>' +
+      '<div class="ex-bank-fields" style="display:'+(same ? 'none' : 'block')+'">' +
+        '<div class="row2">' +
+          '<div class="field"><label>銀行名<span class="req">必須</span></label><input type="text" class="ex-bank" data-idx="'+idx+'" value="'+esc(it.bank)+'" placeholder="きらぼし銀行"></div>' +
+          '<div class="field"><label>支店名<span class="req">必須</span></label><input type="text" class="ex-branch" data-idx="'+idx+'" value="'+esc(it.branch)+'" placeholder="秋津"></div>' +
+        '</div>' +
+        '<div class="field"><label>口座種別<span class="req">必須</span></label>' +
+          '<div class="choices" style="flex-direction:row;flex-wrap:wrap">' +
+            ['普通','当座','貯蓄'].map(function(t){
+              return '<label class="choice'+(it.accType===t?' on':'')+'"><input type="radio" name="exAccType_'+idx+'" class="ex-acctype" data-idx="'+idx+'" value="'+t+'" '+(it.accType===t?'checked':'')+'><span>'+t+'</span></label>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+        '<div class="row2">' +
+          '<div class="field"><label>口座番号<span class="req">必須</span></label><input type="text" inputmode="numeric" class="ex-accno" data-idx="'+idx+'" value="'+esc(it.accNo)+'" placeholder="4118931"></div>' +
+          '<div class="field"><label>口座名義（半角ｶﾀｶﾅ）<span class="req">必須</span></label><input type="text" class="ex-accname" data-idx="'+idx+'" value="'+esc(it.accName)+'" placeholder="'+esc(el('accName').value || 'ｶ)ﾌｸｴｲｴﾝﾀｰﾌﾟﾗｲｽﾞ')+'"></div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  list.querySelectorAll('.multi-del').forEach(function(b){
+    b.addEventListener('click', function(){
+      var i = parseInt(b.getAttribute('data-del'), 10);
+      extraItems.splice(i, 1);
+      renderExtraItems();
+      refreshPreviewIfShown();
+    });
+  });
+  list.querySelectorAll('.ex-proj').forEach(function(inp){
+    inp.addEventListener('input', function(){ extraItems[+inp.dataset.idx].project = inp.value; syncMultiSummary(); refreshPreviewIfShown(); });
+  });
+  list.querySelectorAll('.ex-amt').forEach(function(inp){
+    inp.addEventListener('input', function(){
+      extraItems[+inp.dataset.idx].amount = inp.value;
+      var h = inp.parentNode.querySelector('.hint');
+      if(h) h.textContent = normDigits(inp.value) ? yen(normDigits(inp.value)) : '-';
+      syncMultiSummary(); refreshPreviewIfShown();
+    });
+  });
+  list.querySelectorAll('.ex-same').forEach(function(chk){
+    chk.addEventListener('change', function(){
+      var i = +chk.dataset.idx;
+      extraItems[i].sameAccount = chk.checked;
+      if(!chk.checked && !extraItems[i].accName && el('accName').value){
+        extraItems[i].accName = el('accName').value;
+      }
+      renderExtraItems();
+      refreshPreviewIfShown();
+    });
+  });
+  list.querySelectorAll('.ex-bank').forEach(function(inp){ inp.addEventListener('input', function(){ extraItems[+inp.dataset.idx].bank = inp.value; refreshPreviewIfShown(); }); });
+  list.querySelectorAll('.ex-branch').forEach(function(inp){ inp.addEventListener('input', function(){ extraItems[+inp.dataset.idx].branch = inp.value; refreshPreviewIfShown(); }); });
+  list.querySelectorAll('.ex-accno').forEach(function(inp){ inp.addEventListener('input', function(){ extraItems[+inp.dataset.idx].accNo = inp.value; refreshPreviewIfShown(); }); });
+  list.querySelectorAll('.ex-accname').forEach(function(inp){ inp.addEventListener('input', function(){ extraItems[+inp.dataset.idx].accName = inp.value; refreshPreviewIfShown(); }); });
+  list.querySelectorAll('.ex-acctype').forEach(function(rad){
+    rad.addEventListener('change', function(){
+      var i = +rad.dataset.idx;
+      extraItems[i].accType = rad.value;
+      rad.closest('.choices').querySelectorAll('.choice').forEach(function(c){ c.classList.remove('on'); });
+      rad.closest('.choice').classList.add('on');
+      refreshPreviewIfShown();
+    });
+  });
+  syncMultiSummary();
+}
+
+function syncMultiSummary(){
+  var box = el('multiSumBox');
+  if(!box) return;
+  if(isEasy() || !extraItems.length){
+    box.className = 'multi-sum';
+    box.innerHTML = '';
+    return;
+  }
+  var baseAmt = parseInt(normDigits(el('amount').value) || '0', 10);
+  var sum = baseAmt;
+  extraItems.forEach(function(it){ sum += parseInt(normDigits(it.amount) || '0', 10); });
+  var totalCount = 1 + extraItems.length;
+  var diffBanks = extraItems.some(function(it){ return !it.sameAccount; });
+  box.className = 'multi-sum show';
+  box.innerHTML = '<b>複数まとめ中（' + totalCount + '件合計）：' + yen(String(sum)) + '</b><br>' +
+    '<span class="hint">1件目の金額・内訳と合算して送信します' +
+    (diffBanks ? '（別口座の内訳は備考・案件名へ自動記載されます）' : '（すべて1件目と同じ口座への合算です）') + '</span>';
+}
+
+if(el('addExtraItemBtn')){
+  el('addExtraItemBtn').addEventListener('click', function(){
+    extraItems.push({
+      project: '',
+      amount: '',
+      sameAccount: true,
+      bank: '',
+      branch: '',
+      accType: '普通',
+      accNo: '',
+      accName: el('accName') ? el('accName').value : ''
+    });
+    renderExtraItems();
+    refreshPreviewIfShown();
+  });
+}
+if(el('amount')){ el('amount').addEventListener('input', syncMultiSummary); }
+
 /* ======== 送信 ======== */
 function collectPayload(){
   var report = [];
   document.querySelectorAll('input[name="report"]:checked').forEach(function(x){ report.push(x.value); });
+  var baseAmount = el('amount').value;
+  var baseProject = el('project').value;
+  var baseNote = el('note').value;
+  var finalAmount = baseAmount;
+  var finalProject = baseProject;
+  var finalNote = baseNote;
+
+  if(!isEasy() && extraItems.length){
+    var sum = parseInt(normDigits(baseAmount) || '0', 10);
+    var projLines = ['【' + (1 + extraItems.length) + '件合計】'];
+    projLines.push(cNum(0) + ' ' + (baseProject.trim() || '1件目') + ' ' + yen(normDigits(baseAmount) || '0'));
+    var hasDiffBank = extraItems.some(function(it){ return !it.sameAccount; });
+    var bankLines = [];
+    if(hasDiffBank){
+      bankLines.push('【複数口座内訳（' + (1 + extraItems.length) + '件合計）】');
+      bankLines.push(cNum(0) + ' ' + (el('bank').value || '-') + '／' + (el('branch').value || '-') + '／' + (checkedVal('accType') || '普通') + ' 口座番号：' + (normDigits(el('accNo').value) || '-') + '（' + (normKana(el('accName').value) || '-') + '） ' + yen(normDigits(baseAmount) || '0'));
+    }
+    extraItems.forEach(function(it, idx){
+      var a = parseInt(normDigits(it.amount) || '0', 10);
+      sum += a;
+      projLines.push(cNum(idx + 1) + ' ' + ((it.project || '').trim() || ((idx + 2) + '件目')) + ' ' + yen(String(a)));
+      if(hasDiffBank){
+        if(it.sameAccount){
+          bankLines.push(cNum(idx + 1) + ' 1件目と同じ口座 ' + yen(String(a)));
+        } else {
+          bankLines.push(cNum(idx + 1) + ' ' + (it.bank || '-') + '／' + (it.branch || '-') + '／' + (it.accType || '普通') + ' 口座番号：' + (normDigits(it.accNo) || '-') + '（' + (normKana(it.accName) || '-') + '） ' + yen(String(a)));
+        }
+      }
+    });
+    finalAmount = String(sum);
+    finalProject = projLines.join('\n');
+    if(hasDiffBank){
+      finalNote = bankLines.join('\n') + (baseNote.trim() ? ('\n' + baseNote.trim()) : '');
+    }
+  }
+
   return {
     staff: el('staff').value,
     type: checkedVal('type'),
     urgency: checkedVal('urgency'),
     payer: checkedVal('payer'),
     vendor: el('vendor').value,
-    amount: el('amount').value,
+    amount: finalAmount,
     due: el('due').value, dueTime: el('dueTime').value,
     want: el('want').value || el('due').value,
     wantTime: el('wantTime').value || (el('want').value ? '' : el('dueTime').value),
@@ -1274,10 +1458,10 @@ function collectPayload(){
     bank: el('bank').value, branch: el('branch').value, accType: checkedVal('accType'),
     accNo: el('accNo').value, accName: el('accName').value,
     kanriNo: el('kanriNo').value, noufuNo: el('noufuNo').value, kakuninNo: el('kakuninNo').value,
-    project: el('project').value,
+    project: finalProject,
     companion: el('companion').value,
     report: report.join('・'),
-    note: el('note').value,
+    note: finalNote,
     contractDate: el('contractDate').value,
     settleDate: el('settleDate').value,
     collectDue: el('collectDue').value,
@@ -1323,6 +1507,19 @@ el('submitBtn').addEventListener('click', function(){
     if(!data.branch.trim()) errs.push('支店名');
     if(!normDigits(data.accNo)) errs.push('口座番号');
     if(!data.accName.trim()) errs.push('口座名義');
+    if(extraItems.length){
+      extraItems.forEach(function(it, idx){
+        var no = cNum(idx + 1);
+        if(!(it.project || '').trim()) errs.push(no + 'の案件名・内訳');
+        if(!normDigits(it.amount)) errs.push(no + 'の金額');
+        if(!it.sameAccount){
+          if(!(it.bank || '').trim()) errs.push(no + 'の銀行名');
+          if(!(it.branch || '').trim()) errs.push(no + 'の支店名');
+          if(!normDigits(it.accNo)) errs.push(no + 'の口座番号');
+          if(!(it.accName || '').trim()) errs.push(no + 'の口座名義');
+        }
+      });
+    }
   }
   var eb=el('errBanner');
   if(errs.length){
@@ -1394,6 +1591,8 @@ el('submitBtn').addEventListener('click', function(){
 function todayStr(){ var d=new Date(); var m=('0'+(d.getMonth()+1)).slice(-2); var dd=('0'+d.getDate()).slice(-2); return d.getFullYear()+'-'+m+'-'+dd; }
 function resetForm(){
   ['staff','vendor','amount','bank','branch','accNo','accName','project','companion','note','due','want','dueTime','wantTime','kanriNo','noufuNo','kakuninNo','contractDate','settleDate','collectDue','handoverDue','settlementDate','incomingAmount','incomingFrom'].forEach(function(id){ if(el(id)) el(id).value=''; });
+  extraItems = [];
+  renderExtraItems();
   if(el('saleDeal')) el('saleDeal').checked = false;
   selectedFile=null; el('fileList').innerHTML=''; el('file').value='';
   el('amountYen').textContent='-';
