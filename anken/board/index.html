@@ -176,7 +176,7 @@
   </div>
 
   <div class="card">
-    <h2><span>月別の提出件数</span><span class="hint">2026年8月以降</span></h2>
+    <h2><span>月別の提出件数</span><span class="hint">2026年8月以降・テスト除く</span></h2>
     <div class="bars" id="chart"></div>
     <div class="blabels" id="chartLabels"></div>
   </div>
@@ -363,6 +363,8 @@
 
   function countBy(filter){
     if (!state.model) return 0;
+    if (filter === 'test') return (state.model.tests || []).length;
+    if (filter === 'all') return state.model.items.length;
     return L.filterItems(state.model.items, { filter: filter }).length;
   }
   function countByOwner(owner){
@@ -425,14 +427,19 @@
       el('rowNote').textContent = '';
       return;
     }
-    var rows = L.filterItems(model.items, { filter: state.filter, owner: state.owner, query: state.query });
+    var rows = (state.filter === 'test')
+      ? L.filterItems(model.tests || [], { query: state.query })
+      : L.filterItems(model.items, { filter: state.filter, owner: state.owner, query: state.query });
     el('rowCount').textContent = String(rows.length);
     var note = [];
     if (model.outOfScope && model.outOfScope.count) note.push('2026年8月より前の' + model.outOfScope.count + '件は集計外');
+    if (model.stats && model.stats.tests) note.push('テスト' + model.stats.tests + '件は集計外');
     el('rowNote').textContent = note.join('／');
 
-    if (!model.items.length){
-      area.innerHTML = '<div class="empty">まだ提出がありません。<br>フォームから提出すると、ここに自動で並びます。</div>';
+    if (!model.items.length && state.filter !== 'test'){
+      area.innerHTML = model.stats && model.stats.tests
+        ? '<div class="empty">テスト以外の提出はまだありません。<br>検証で出したテスト' + model.stats.tests + '件は「テスト」で見られます。</div>'
+        : '<div class="empty">まだ提出がありません。<br>フォームから提出すると、ここに自動で並びます。</div>';
       return;
     }
     if (!rows.length){
@@ -448,7 +455,7 @@
       s.textContent = '2026年8月以降・自動集計（未接続）';
       return;
     }
-    var parts = ['2026年8月以降', '業務担当 未割当 ' + model.stats.unassigned + '件'];
+    var parts = ['2026年8月以降（テスト除く）', '業務担当 未割当 ' + model.stats.unassigned + '件'];
     parts.push('最終更新 ' + (model.generatedAt || '—'));
     s.textContent = parts.join(' ／ ');
   }

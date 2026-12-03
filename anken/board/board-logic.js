@@ -44,21 +44,38 @@
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
   /* ---- 日付：すべて文字列で扱い、new Date に依存しない ---- */
-  function parseDate(v) {
-    var s = str(v);
-    if (!s) return null;
-    var m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[T\s](\d{1,2}):(\d{2}))?/);
-    if (!m) return null;
-    var y = +m[1], mo = +m[2], d = +m[3];
-    if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
-    var hh = m[4] === undefined ? '00' : pad2(+m[4]);
-    var mi = m[5] === undefined ? '00' : pad2(+m[5]);
+  var MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+
+  function mkDate(y, mo, d, hh, mi) {
+    if (!(y >= 1900 && y <= 2200) || !(mo >= 1 && mo <= 12) || !(d >= 1 && d <= 31)) return null;
+    var H = (hh === undefined || hh === null || hh === '') ? 0 : +hh;
+    var M = (mi === undefined || mi === null || mi === '') ? 0 : +mi;
+    if (!(H >= 0 && H < 24) || !(M >= 0 && M < 60)) { H = 0; M = 0; }
     return {
       iso: y + '-' + pad2(mo) + '-' + pad2(d),
       month: y + '-' + pad2(mo),
       day: y + '-' + pad2(mo) + '-' + pad2(d),
-      sortKey: y + '-' + pad2(mo) + '-' + pad2(d) + ' ' + hh + ':' + mi
+      sortKey: y + '-' + pad2(mo) + '-' + pad2(d) + ' ' + pad2(H) + ':' + pad2(M)
     };
+  }
+
+  function parseDate(v) {
+    var s = str(v);
+    if (!s) return null;
+    var m;
+    // 2026/12/03 19:39 ・ 2026-12-03T10:00:00.000Z ・ 2026/7/5
+    m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[T\s]+(\d{1,2}):(\d{2}))?/);
+    if (m) return mkDate(+m[1], +m[2], +m[3], m[4], m[5]);
+    // 2026年12月3日(木) 19:39
+    m = s.match(/^(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日(?:[^\d]*(\d{1,2}):(\d{2}))?/);
+    if (m) return mkDate(+m[1], +m[2], +m[3], m[4], m[5]);
+    // Thu Dec 03 2026 03:56:00 GMT+0900 (Japan Standard Time) ＝ スプレッドシートの日付セル
+    m = s.match(/^(?:[A-Za-z]{2,9},?\s+)?([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
+    if (m) {
+      var mo = MONTHS[m[1].toLowerCase()];
+      if (mo) return mkDate(+m[3], mo, +m[2], m[4], m[5]);
+    }
+    return null;
   }
 
   function monthLabel(key) {
@@ -294,6 +311,7 @@
         detail: parsed.detail || '',
         version: parsed.version || '',
         items: [],
+        tests: [],
         months: [],
         stats: { total: 0, thisMonth: 0, lastMonth: 0, assigned: 0, unassigned: 0, tests: 0, byOwner: [], peak: 0 },
         outOfScope: { count: 0, oldest: '', newest: '' },
@@ -314,16 +332,22 @@
       inScope.push(it);
     });
     inScope = sortItems(inScope);
-    var months = monthlyCounts(inScope, periodStart, today);
+    /* テスト投稿（テスト完了・テスト（採番対象外））は集計から外し、別枠で数える */
+    var items = inScope.filter(function (it) { return !it.isTest; });
+    var tests = inScope.filter(function (it) { return it.isTest; });
+    var months = monthlyCounts(items, periodStart, today);
+    var stats = buildStats(items, months, today);
+    stats.tests = tests.length;
     return {
       state: 'ok',
       reason: '',
       message: '',
       detail: '',
       version: parsed.version || '',
-      items: inScope,
+      items: items,
+      tests: tests,
       months: months,
-      stats: buildStats(inScope, months, today),
+      stats: stats,
       outOfScope: { count: outCount, oldest: oldest, newest: newest },
       periodStart: periodStart,
       today: today,

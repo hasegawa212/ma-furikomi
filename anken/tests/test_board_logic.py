@@ -162,6 +162,10 @@ def test_parse_date():
         ("2026/7/5 9:05", "2026-07-05", "2026-07"),
         ("2026-08-01", "2026-08-01", "2026-08"),
         ("2026-08-01T10:00:00.000Z", "2026-08-01", "2026-08"),
+        ("Thu Dec 03 2026 03:56:00 GMT+0900 (Japan Standard Time)", "2026-12-03", "2026-12"),
+        ("Mon Aug 31 2026 00:00:00 GMT+0900 (Japan Standard Time)", "2026-08-31", "2026-08"),
+        ("Thu Dec 03 2026", "2026-12-03", "2026-12"),
+        ("2026年12月3日 19:39", "2026-12-03", "2026-12"),
         ("2026/12/03", "2026-12-03", "2026-12"),
         ("あとで", None, None),
         ("", None, None),
@@ -175,6 +179,14 @@ def test_parse_date():
             check("日付: %r → %s" % (src, iso), r and r["iso"] == iso and r["month"] == mo, r)
 
 
+def test_parse_date_gas_sheet():
+    # GAS の getBoardData は日付セルを Date.toString() で返すことがある
+    d = model()
+    first = d["items"][0]
+    check("日付: 一覧の先頭は 2026-12-03", first["date"] == "2026-12-03", first)
+    check("日付: 一覧の先頭は No.431", first["no"] == 431, first)
+
+
 def test_monthly_counts():
     m = model()["months"]
     got = {x["month"]: x["count"] for x in m}
@@ -184,7 +196,7 @@ def test_monthly_counts():
     check("月別: 9月=1", got.get("2026-09") == 1, got.get("2026-09"))
     check("月別: 10月=0（0件も出す）", got.get("2026-10") == 0, got.get("2026-10"))
     check("月別: 11月=2", got.get("2026-11") == 2, got.get("2026-11"))
-    check("月別: 12月=3", got.get("2026-12") == 3, got.get("2026-12"))
+    check("月別: 12月=2（テストは数えない）", got.get("2026-12") == 2, got.get("2026-12"))
     check("月別: 表示ラベル", m[0]["label"] == "2026年8月" and m[0]["short"] == "8月", m[0])
 
 
@@ -204,11 +216,12 @@ def test_out_of_scope_count():
 # ---------------------------------------------------------------- 4. まとめ
 def test_stats():
     s = model()["stats"]
-    check("集計: 合計=7", s["total"] == 7, s["total"])
-    check("集計: 今月=3", s["thisMonth"] == 3, s["thisMonth"])
+    check("集計: 合計=6（テストを除く）", s["total"] == 6, s["total"])
+    check("集計: 今月=2", s["thisMonth"] == 2, s["thisMonth"])
     check("集計: 先月=2", s["lastMonth"] == 2, s["lastMonth"])
     check("集計: 業務担当確定=4", s["assigned"] == 4, s["assigned"])
-    check("集計: 未割当=3", s["unassigned"] == 3, s["unassigned"])
+    check("集計: 未割当=2", s["unassigned"] == 2, s["unassigned"])
+    check("集計: テスト=1", s["tests"] == 1, s["tests"])
 
 
 def test_by_owner():
@@ -216,12 +229,12 @@ def test_by_owner():
     check("集計: 担当別 嶺田=1", by.get("嶺田") == 1, by)
     check("集計: 担当別 藪=2", by.get("藪") == 2, by)
     check("集計: 担当別 長谷川徹=1", by.get("長谷川徹") == 1, by)
-    check("集計: 担当別 未割当=3", by.get("未割当") == 3, by)
+    check("集計: 担当別 未割当=2", by.get("未割当") == 2, by)
 
 
 def test_sort():
     nos = [x["no"] for x in model()["items"]]
-    check("並び: 新しい順", nos == [431, 432, 430, 429, 428, 427, 426], nos)
+    check("並び: 新しい順（テストは別枠）", nos == [431, 430, 429, 428, 427, 426], nos)
 
 
 # ---------------------------------------------------------------- 5. フィルタ
@@ -286,7 +299,8 @@ def test_model_ok():
     d = model()
     check("モデル: 正常時 ok", d["state"] == "ok", d["state"])
     check("モデル: メッセージ空", d["message"] == "", d["message"])
-    check("モデル: 一覧は期間内7件", len(d["items"]) == 7, len(d["items"]))
+    check("モデル: 一覧は期間内6件（テスト除く）", len(d["items"]) == 6, len(d["items"]))
+    check("モデル: テストは別枠1件", len(d["tests"]) == 1 and d["tests"][0]["no"] == 432, d["tests"])
     check("モデル: 生成日時を持つ", bool(d.get("generatedAt")), d.get("generatedAt"))
 
 
@@ -295,6 +309,7 @@ def test_model_stale():
     d = model(old)
     check("モデル: 旧版なら stale", d["state"] == "stale", d["state"])
     check("モデル: 旧版でも一覧は空配列", d["items"] == [], d["items"])
+    check("モデル: 旧版でもテスト枠は空", d["tests"] == [], d["tests"])
     check("モデル: 旧版でも集計は0", d["stats"]["total"] == 0, d["stats"])
     check("モデル: 旧版の案内文", "GAS側を最新コードへ更新すると自動集計が表示されます" in d["message"], d["message"])
 
@@ -353,7 +368,8 @@ def main():
         sys.exit(1)
     for fn in (test_parse_ok, test_parse_empty_items, test_parse_old_gas, test_parse_html,
                test_parse_unknown_action, test_parse_broken, test_actions,
-               test_owner_label, test_owner_list, test_parse_date, test_monthly_counts,
+               test_owner_label, test_owner_list, test_parse_date, test_parse_date_gas_sheet,
+               test_monthly_counts,
                test_period_scope, test_out_of_scope_count, test_stats, test_by_owner,
                test_sort, test_filter_status, test_filter_owner, test_search,
                test_filter_combined, test_model_ok, test_model_stale,
