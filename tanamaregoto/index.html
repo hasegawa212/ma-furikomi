@@ -14,6 +14,12 @@
 <link rel="preload" as="image" href="assets/bg2.jpg">
 <link rel="preload" as="image" href="assets/bg3.jpg">
 <link rel="preload" as="image" href="assets/bg4.jpg">
+<link rel="prefetch" href="assets/narr-1.mp3">
+<link rel="prefetch" href="assets/narr-2.mp3">
+<link rel="prefetch" href="assets/narr-3.mp3">
+<link rel="prefetch" href="assets/narr-4.mp3">
+<link rel="prefetch" href="assets/narr-5.mp3">
+<link rel="prefetch" href="assets/narr-6.mp3">
 <style>
   :root{
     --bg:#05070b;
@@ -224,6 +230,7 @@
 </head>
 <body>
 <audio id="bgmAudio" src="assets/bgm.wav" loop playsinline preload="auto"></audio>
+<audio id="narrAudio" playsinline preload="auto"></audio>
 <div class="stage" id="stage">
   <div class="bgs" id="bgs">
     <div class="bg" id="bgA"></div>
@@ -406,7 +413,7 @@
   var flash   = document.getElementById('flash');
 
   /* ---------- scenario ---------- */
-  var DUR   = [5.0, 5.4, 6.8, 7.0, 5.8, 7.2];           // seconds per scene (standard)
+  var DUR   = [4.2, 7.3, 7.8, 8.1, 5.6, 8.8];           // seconds per scene (standard) — narr-*.mp3 の長さに合わせる
   var IMG   = ['assets/bg1.jpg','assets/bg2.jpg','assets/bg3.jpg','assets/bg2.jpg','assets/bg1.jpg','assets/bg4.jpg'];
   var POS   = ['center 55%','center 58%','center 50%','center 45%','center 62%','center 50%'];
   var KB    = ['kb-a','kb-b','kb-c','kb-d','kb-b','kb-a'];
@@ -537,113 +544,99 @@
   })();
 
   /* =========================================================
-     Narration — Web Speech API (speechSynthesis)
-     iOS Safari で鳴らない原因を潰す：
-       a) cancel() と speak() を同じティックで呼ばない
-       b) 最初の1つはクリックハンドラ内（同期）で speak する
-       c) Utterance を保持して GC されないようにする
-       d) getVoices() が空でも lang='ja-JP' を必ず設定する
+     Narration — 実ファイルMP3（edge-tts / ja-JP-NanamiNeural）
+     iOS Safari はシーンごとに new Audio() で要素を作ると再生が
+     ブロックされるため、<audio id="narrAudio"> 1つだけを使い回す。
+     最初の play() は「再生する」クリックハンドラ内の同期処理で
+     呼び、BGM と同時にメディアセッションを開いておく。
      ========================================================= */
+  var narrAudio = document.getElementById('narrAudio');
   var narr = (function(){
-    var synth = window.speechSynthesis;
-    var supported = !!synth && typeof window.SpeechSynthesisUtterance === 'function';
-    var enabled = true, voice = null, token = 0;
-    var TEXT = [
-      '株式会社マーシャルアーツのみなさんへ。',
-      '頼まれごとは、試されごと。その返事が、次の信頼をつくる。',
-      '小さなお願いも、急な相談も、すべて「あなたへの信頼」と「チャンス」のテスト。',
-      '言われたこと、プラスワンのスピードと丁寧さで応えた人が、次の大きな仕事を任される。',
-      '目の前の一つひとつの仕事を、自分の成長の舞台に。',
-      '今日もプロとして、最高の一日を。株式会社マーシャルアーツ代表、長谷川光。'
+    var el = narrAudio;
+    var enabled = true;
+    var SRC = [
+      'assets/narr-1.mp3','assets/narr-2.mp3','assets/narr-3.mp3',
+      'assets/narr-4.mp3','assets/narr-5.mp3','assets/narr-6.mp3'
     ];
+    var cur = -1;
 
-    window.__uttKeepAlive = window.__uttKeepAlive || [];
-
-    function pick(){
-      if(!supported) return null;
-      var vs = [], i;
-      try{ vs = synth.getVoices() || []; }catch(e){ vs = []; }
-      var ja = [];
-      for(i = 0; i < vs.length; i++){
-        if((vs[i].lang || '').toLowerCase().indexOf('ja') === 0) ja.push(vs[i]);
-      }
-      if(!ja.length) return null;
-      var prefer = ['kyoko', 'otoya', 'google 日本語', 'google', 'hattori', 'haruka', 'o-ren', 'sayaka', 'ayumi'];
-      for(var p = 0; p < prefer.length; p++){
-        for(i = 0; i < ja.length; i++){
-          if((ja[i].name || '').toLowerCase().indexOf(prefer[p]) >= 0) return ja[i];
-        }
-      }
-      for(i = 0; i < ja.length; i++){ if(ja[i].localService) return ja[i]; }
-      return ja[0];
+    if(el){
+      try{ el.preload = 'auto'; }catch(e){}
+      try{ el.setAttribute('playsinline',''); }catch(e){}
+      try{ el.setAttribute('webkit-playsinline',''); }catch(e){}
     }
 
-    function keep(u){
+    function rate(){
+      if(!el) return;
+      var r = (speed === 'slow') ? 0.82 : 1.0;
+      try{ el.defaultPlaybackRate = r; }catch(e){}
+      try{ el.playbackRate = r; }catch(e){}
+    }
+
+    function playEl(){
+      if(!el) return;
       try{
-        var box = window.__uttKeepAlive;
-        box.push(u);
-        while(box.length > 6) box.shift();
+        var p = el.play();
+        if(p && typeof p.then === 'function' && typeof p.catch === 'function'){ p.catch(function(){}); }
       }catch(e){}
     }
 
-    function build(txt, my){
-      var u = new SpeechSynthesisUtterance(txt);
-      u.lang = 'ja-JP';                       /* 声が取れなくても言語だけは必ず入れる */
-      if(voice) u.voice = voice;              /* 見つかったときだけ指定する */
-      u.rate = (speed === 'slow') ? 0.82 : 0.95;
-      u.pitch = 1;
-      u.volume = 1;
-      u.onstart = function(){ if(my === token) bgm.duck(); };
-      u.onend = function(){ if(my === token) bgm.unduck(); };
-      u.onerror = function(){ if(my === token) bgm.unduck(); };
-      keep(u);                                /* iOS で読み上げ途中に GC されないように保持 */
-      return u;
+    function playSrc(i){
+      if(!el) return;
+      try{ el.pause(); }catch(e){}
+      try{ el.src = SRC[i]; }catch(e){}
+      try{ el.currentTime = 0; }catch(e){}
+      rate();
+      playEl();
+      cur = i;
     }
 
-    function speak(arg){
-      if(!supported || !enabled) return false;
-      var txt = TEXT[arg];
-      if(!txt || typeof txt !== 'string') return false;
-      if(!voice) voice = pick();
-      var busy = false;
-      try{ busy = !!(synth.speaking || synth.pending); }catch(e){ busy = false; }
-      var my = ++token;
-      if(busy){
-        /* 読み上げ中だけ cancel。キャンセル直後の同ティック speak は iOS で消えるため次のティックへ */
-        try{ synth.cancel(); }catch(e){}
-        bgm.unduck();
-        window.setTimeout(function(){
-          if(my !== token) return;
-          try{ synth.speak(build(txt, my)); }catch(e){ bgm.unduck(); }
-        }, 130);
-      }else{
-        /* 初回はクリックハンドラ内のこのティックでそのまま話す */
-        try{ synth.speak(build(txt, my)); }catch(e){ bgm.unduck(); }
+    /* そのシーンのナレーションを鳴らす（同じシーンで鳴っていれば触らない） */
+    function playAt(i){
+      if(!el || !enabled) return false;
+      if(i == null || i < 0 || i >= SRC.length) return false;
+      try{ el.muted = false; }catch(e){}
+      if(cur === i){
+        rate();
+        if(el.paused) playEl();
+        return true;
       }
+      playSrc(i);
       return true;
     }
 
-    function cancel(){
-      token++;
-      if(supported){
-        try{ synth.cancel(); }catch(e){}
-        try{ if(synth.paused) synth.resume(); }catch(e){}
-      }
-      bgm.unduck();
+    function pause(){
+      if(!el) return;
+      try{ el.pause(); }catch(e){}
+      cur = -1;                       /* 再開したら今のシーンを頭から読み直す */
+    }
+
+    function stop(){
+      if(!el) return;
+      try{ el.pause(); }catch(e){}
+      try{ el.currentTime = 0; }catch(e){}
+      cur = -1;
     }
 
     function setEnabled(on){
       enabled = !!on;
-      if(!enabled) cancel();
-    }
-
-    if(supported && typeof synth.addEventListener === 'function'){
-      try{ synth.addEventListener('voiceschanged', function(){ voice = pick(); }); }catch(e){}
+      if(!el) return;
+      if(enabled){
+        try{ el.muted = false; }catch(e){}
+      }else{
+        try{ el.muted = true; }catch(e){}
+        try{ el.pause(); }catch(e){}
+        cur = -1;
+      }
     }
 
     return {
-      supported: supported, speak: speak, cancel: cancel,
+      available: !!el,
+      playAt: playAt,
+      pause: pause,
+      stop: stop,
       setEnabled: setEnabled,
+      rate: rate,
       isEnabled: function(){ return enabled; }
     };
   })();
@@ -680,7 +673,7 @@
     if(!keepBg) setBg(idx);
     elapsed = 0;
     updateProgress();
-    if(playing) narr.speak(idx);
+    if(playing) narr.playAt(idx);
     window.requestAnimationFrame(fitText);
   }
 
@@ -747,7 +740,7 @@
     stage.classList.remove('paused');
     last = performance.now();
     bgm.run();
-    narr.speak(idx);                      /* クリック直後の同期呼び出しでもそのまま話す */
+    narr.playAt(idx);                     /* クリック直後の同期呼び出しでそのまま鳴らす */
     icoPlay.classList.add('hidden');
     icoPause.classList.remove('hidden');
     playBtn.setAttribute('aria-label','一時停止');
@@ -761,7 +754,7 @@
     stage.classList.add('paused');
     if(raf) cancelAnimationFrame(raf);
     raf = null;
-    narr.cancel();
+    narr.pause();
     bgm.pause();
     icoPlay.classList.remove('hidden');
     icoPause.classList.add('hidden');
@@ -798,7 +791,7 @@
   function finish(){
     playing = false;
     ended = true;
-    narr.cancel();
+    narr.stop();
     bgm.finish();
     stage.classList.add('paused');
     showChrome(true);
@@ -923,13 +916,13 @@
   function toggleNarr(){
     var on = !narr.isEnabled();
     narr.setEnabled(on);
-    if(on && playing) narr.speak(idx);
+    if(on && playing) narr.playAt(idx);
     syncAudioBtns();
     showChrome(true);
   }
   function syncAudioBtns(){
     var b = bgm.isEnabled();
-    var n = narr.isEnabled() && narr.supported;
+    var n = narr.isEnabled() && narr.available;
     document.querySelectorAll('[data-act="bgm"]').forEach(function(el){
       el.classList.toggle('on', b);
       el.setAttribute('aria-pressed', b ? 'true' : 'false');
@@ -1043,7 +1036,7 @@
   scenes[0].classList.remove('on');   // keep scene 1's words for the first press of play
   stage.classList.remove('paused');
   updateProgress();
-  if(!narr.supported){
+  if(!narr.available){
     document.querySelectorAll('[data-act="narr"]').forEach(function(el){ el.classList.add('hidden'); });
   }
   syncAudioBtns();
