@@ -369,7 +369,7 @@
           <label class="lbl">必要書類の添付（PDF・画像・複数選択可）<span class="req">必須</span></label>
           <div class="drop" id="fileDrop">
             <div><b>タップして書類を選択</b>（複数ファイルOK）</div>
-            <div class="hint" style="margin-top:4px">源泉徴収票・給与明細・CIC・身分証・ヒアリングシート・同意書など（<b>預金エビデンスは任意</b>・あれば添付）</div>
+            <div class="hint" style="margin-top:4px">源泉徴収票・給与明細・<b>CIC（本人開示・必須）</b>・身分証・ヒアリングシート・同意書など（預金エビデンスは任意・あれば添付）</div>
             <input type="file" id="docFiles" multiple accept="application/pdf,image/*" style="display:none">
           </div>
           <div id="attachedList"></div>
@@ -383,7 +383,7 @@
             <label class="chk"><input type="checkbox" value="令和7年分源泉徴収票"><span>令和7年分 源泉徴収票</span></label>
             <label class="chk"><input type="checkbox" value="ヒアリングシート"><span>ヒアリングシート</span></label>
             <label class="chk"><input type="checkbox" value="給与明細・賞与明細"><span>給与明細・賞与明細</span></label>
-            <label class="chk"><input type="checkbox" value="CIC・JICC・KSC"><span>CIC（本人開示）</span></label>
+            <label class="chk needed"><input type="checkbox" value="CIC・JICC・KSC"><span>CIC（本人開示）<span class="req">必須</span></span></label>
             <label class="chk"><input type="checkbox" value="身分証コピー"><span>運転免許証・身分証</span></label>
             <label class="chk"><input type="checkbox" value="個人情報/購入同意書・承諾書"><span>同意書・承諾書</span></label>
           </div>
@@ -624,6 +624,11 @@
     return attachedFiles.some(function(f){ return /預金|通帳|エビデンス|残高/.test(f.name); });
   }
 
+  function cicOk(){
+    if (document.querySelector('#docChecks input[value="CIC・JICC・KSC"]').checked) return true;
+    return attachedFiles.some(function(f){ return /cic|jicc|ksc|信用情報/i.test(f.name); });
+  }
+
   /* ===== 警告 ===== */
   function checkWarnings(){
     var warns = [], errs = [];
@@ -631,6 +636,7 @@
     if(/同じ/.test(balText)) errs.push('預金枠に「同じ」は使えません。全口座の名称と金額を記載してください。');
     if(bankBals.some(function(b){ return !b.bank.trim() || !b.amount.trim(); })) warns.push('預金額が未入力の口座があります（全口座必須記載ルール）');
     if(!val('viewing')) warns.push('「次回内見予定日／内見状況」が未入力です（原則：内見後に提出）');
+    if(!cicOk()) warns.push('CIC（本人開示）の添付・確認がありません（送信できません）');
     if(!attachedFiles.length) warns.push('必要書類が未添付です（1件以上必須）');
     if(!el('cbFinalAck').checked) warns.push('キャッシュバック「最終受付・後出し不可」の確認チェックが未入力です');
     if(rVal('cbStatus') === 'あり' && !val('cbAmount')) warns.push('キャッシュバック金額が未入力です');
@@ -828,6 +834,7 @@
       cbFinalAck: el('cbFinalAck').checked,
       docChecks: Array.from(document.querySelectorAll('#docChecks input:checked')).map(function(c){ return c.value; }),
       evidenceOk: evidenceOk(),
+      cicOk: cicOk(),
       custNo: val('custNo'),
       staffName: val('staffName'),
       companionName: val('companionName')
@@ -842,6 +849,7 @@
       ['staffName','担当営業名']];
     var miss = need.filter(function(n){ return !String(p[n[0]]||'').trim(); }).map(function(n){ return n[1]; });
     if(p.bankBals.some(function(b){ return !String(b.bank||'').trim() || !String(b.amount||'').trim(); })) miss.push('現在の預金額（全口座：銀行名・金額とも必須）');
+    if(!p.cicOk) miss.push('CIC（本人開示）の添付・確認');
     if(!attachedFiles.length) miss.push('必要書類の添付（1件以上）');
     if(p.cbStatus === 'あり' && !String(p.cbAmount||'').trim()) miss.push('キャッシュバック金額');
     if(!p.cbFinalAck) miss.push('キャッシュバック最終受付の確認チェック');
