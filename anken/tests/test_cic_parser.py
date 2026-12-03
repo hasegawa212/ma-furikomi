@@ -309,7 +309,7 @@ def test_no_table():
 
 def test_html_integration():
     html = INDEX.read_text(encoding="utf-8")
-    check("html: parser読み込み", 'src="cic-parser.js"' in html or "src='cic-parser.js'" in html)
+    check("html: parser読み込み", re.search(r'src="cic-parser\.js(\?[^"]*)?"', html) is not None)
     check("html: 結果カード", 'id="cicCard"' in html, "cicCard が無い")
     check("html: pdf.js CDN", "cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/" in html
           and "pdf.min.js" in html and "pdf.worker.min.js" in html)

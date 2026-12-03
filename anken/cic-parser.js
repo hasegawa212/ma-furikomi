@@ -23,7 +23,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';
   var D2R = Math.PI / 180;
 
   /* 行の判定・文字の連結判定（pt） */
