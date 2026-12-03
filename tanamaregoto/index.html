@@ -147,6 +147,7 @@
   .sep{width:1px;height:22px;background:rgba(255,255,255,.16);margin:0 5px}
   .grow{flex:1 1 auto}
   .lbl{opacity:.55;font-weight:600;font-size:11px;letter-spacing:.08em}
+  .t{font-weight:700;font-size:10.5px;letter-spacing:.06em;opacity:.95}
   .hidden{display:none !important}
 
   /* ---------- poster ---------- */
@@ -169,6 +170,8 @@
   .poster .opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:clamp(20px,3.4vh,30px)}
   .poster .btn{height:34px;font-size:11.5px;background:rgba(255,255,255,.08)}
   .poster .note{margin:clamp(18px,3vh,26px) 0 0;font-size:11.5px;line-height:1.8;color:rgba(255,255,255,.5);letter-spacing:.03em}
+  .poster .note.mute-hint{margin:6px 0 0;font-size:10.5px;color:rgba(255,255,255,.42)}
+  .stage.recording .poster .note.mute-hint{display:none}
 
   /* ---------- end card ---------- */
   .endcard{position:absolute;left:0;right:0;bottom:calc(132px + env(safe-area-inset-bottom));z-index:21;
@@ -197,6 +200,7 @@
   @media (max-width: 560px){
     .btns{gap:5px}
     .btn{height:36px;padding:0 9px;font-size:11px}
+    .btn .t{font-size:9.5px}
     .btn.play{width:44px;height:44px}
     .sep{margin:0 2px}
     .chrome{padding-top:34px}
@@ -342,6 +346,15 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>
         <span id="recLbl">録画モード</span>
       </button>
+      <div class="sep"></div>
+      <button class="btn on" data-act="bgm" aria-label="BGM ON" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.2a2.7 2.7 0 1 1-1.8-2.5V6.2l9-2v11a2.7 2.7 0 1 1-1.8-2.5V6.9L9 8.2z" fill="currentColor"/></svg>
+        <span class="t">BGM</span>
+      </button>
+      <button class="btn on" data-act="narr" aria-label="ナレーション ON" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.6h3.2L12 5.4v13.2L7.2 14.4H4zM15.4 8.6a4.6 4.6 0 0 1 0 6.8l1.3 1.3a6.4 6.4 0 0 0 0-9.4zm2.6-2.4a8 8 0 0 1 0 11.6l1.3 1.3a9.8 9.8 0 0 0 0-14.2z" fill="currentColor"/></svg>
+        <span class="t">音声</span>
+      </button>
       <span class="grow"></span>
       <button class="btn" data-act="fs" id="fsBtn" aria-label="全画面">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5v2H6v3zm11-5h5v5h-2V6h-3zM6 15v3h3v2H4v-5zm12 0h2v5h-5v-2h3z" fill="currentColor"/></svg>
@@ -362,8 +375,11 @@
       <button class="btn" data-act="size"><span id="sizeLbl2">文字 標準</span></button>
       <button class="btn" data-act="speed"><span id="speedLbl2">速度 標準</span></button>
       <button class="btn" data-act="record"><span id="recLbl2">録画モード</span></button>
+      <button class="btn on" data-act="bgm" aria-label="BGM ON" aria-pressed="true"><span class="t">BGM</span></button>
+      <button class="btn on" data-act="narr" aria-label="ナレーション ON" aria-pressed="true"><span class="t">ナレーション</span></button>
     </div>
-    <p class="note">音声はありません。iPhoneの画面録画をしながら再生すると、そのまま動画になります。<br>再生中は画面をタップすると操作バーが出ます。</p>
+    <p class="note">BGMとナレーション付きで再生します。iPhoneの画面録画をしながら再生すると、そのまま動画になります。<br>再生中は画面をタップすると操作バーが出ます。</p>
+    <p class="note mute-hint">※ 音が出ない場合はiPhoneの消音（マナー）モードを解除してください</p>
   </div>
 </div>
 
@@ -413,6 +429,286 @@
   var chromeTimer = null;
   var dragging = false;
 
+  /* =========================================================
+     BGM — Web Audio API (no external files)
+     Cadd9 → G/B → Am7 → Fmaj7, soft piano + pad, looped
+     ========================================================= */
+  var bgm = (function(){
+    var AC = window.AudioContext || window.webkitAudioContext;
+    var ctx = null, master = null, timer = null;
+    var step = 0, nextTime = 0, enabled = true, active = false;
+    var nodes = [];
+    var VOL = 0.15, DUCK = 0.085;      // master level / level while the narration speaks
+    var CHORD_DUR = 2.6;
+    var CHORDS = [
+      { bass: 48, notes: [60, 64, 67, 74] },   // Cadd9
+      { bass: 47, notes: [59, 62, 67, 71] },   // G/B
+      { bass: 45, notes: [57, 60, 64, 67] },   // Am7
+      { bass: 41, notes: [53, 57, 60, 64] }    // Fmaj7
+    ];
+
+    function hz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+
+    function makeIR(){
+      var len = Math.floor(ctx.sampleRate * 2.0);
+      var buf = ctx.createBuffer(2, len, ctx.sampleRate);
+      for(var c = 0; c < 2; c++){
+        var d = buf.getChannelData(c);
+        for(var i = 0; i < len; i++){
+          var x = i / len;
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - x, 2.8);
+        }
+      }
+      return buf;
+    }
+
+    function ensure(){
+      if(!AC) return false;
+      if(ctx) return true;
+      try{
+        ctx = new AC();
+        master = ctx.createGain();
+        master.gain.value = 0.0001;
+        var lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass'; lp.frequency.value = 2200; lp.Q.value = 0.4;
+        var conv = ctx.createConvolver();
+        conv.buffer = makeIR();
+        var wet = ctx.createGain(); wet.gain.value = 0.34;
+        master.connect(lp);
+        lp.connect(ctx.destination);
+        lp.connect(conv); conv.connect(wet); wet.connect(ctx.destination);
+      }catch(e){ ctx = null; master = null; return false; }
+      return true;
+    }
+
+    /* sustained pad voice */
+    function pad(t, midi, dur, gain){
+      var g = ctx.createGain();
+      var a = ctx.createOscillator(), b = ctx.createOscillator();
+      a.type = 'sine'; b.type = 'triangle';
+      a.frequency.setValueAtTime(hz(midi), t);
+      b.frequency.setValueAtTime(hz(midi), t);
+      b.detune.setValueAtTime(-7, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(gain, t + Math.min(1.1, dur * 0.36));
+      g.gain.linearRampToValueAtTime(gain * 0.82, t + dur * 0.72);
+      g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.55);
+      a.connect(g); b.connect(g); g.connect(master);
+      a.start(t); b.start(t);
+      a.stop(t + dur + 0.7); b.stop(t + dur + 0.7);
+      nodes.push(a, b);
+    }
+
+    /* soft piano-like pluck */
+    function pluck(t, midi, gain, dur){
+      var o = ctx.createOscillator(), h = ctx.createOscillator();
+      var g = ctx.createGain(), gh = ctx.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(hz(midi), t);
+      h.type = 'sine'; h.frequency.setValueAtTime(hz(midi) * 2, t);
+      gh.gain.setValueAtTime(0.14, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(gain, t + 0.014);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain * 0.28), t + 0.28);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); h.connect(gh); gh.connect(g); g.connect(master);
+      o.start(t); h.start(t);
+      o.stop(t + dur + 0.05); h.stop(t + dur + 0.05);
+      nodes.push(o, h);
+    }
+
+    function chordAt(t){
+      var c = CHORDS[step];
+      for(var i = 0; i < c.notes.length; i++) pad(t, c.notes[i], CHORD_DUR, 0.055);
+      pluck(t + 0.02, c.bass, 0.10, 3.0);
+      pluck(t + 0.06, c.bass + 12, 0.055, 2.4);
+      var order = [0, 1, 2, 3, 2, 1];
+      for(var k = 0; k < order.length; k++){
+        pluck(t + 0.12 + k * 0.40, c.notes[order[k]], 0.06, 1.8);
+      }
+    }
+
+    function tickLoop(){
+      if(!ctx) return;
+      if(nextTime < ctx.currentTime - 0.05) nextTime = ctx.currentTime + 0.05;
+      var horizon = ctx.currentTime + 0.9;
+      while(nextTime < horizon){
+        chordAt(nextTime);
+        nextTime += CHORD_DUR;
+        step = (step + 1) % CHORDS.length;
+      }
+    }
+
+    function fade(to, sec){
+      if(!ctx || !master) return;
+      var t = ctx.currentTime;
+      try{
+        master.gain.cancelScheduledValues(t);
+        master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), t);
+        master.gain.linearRampToValueAtTime(to, t + (sec || 0.4));
+      }catch(e){}
+    }
+
+    function run(){
+      if(!ensure()) return;
+      try{ if(ctx.state === 'suspended') ctx.resume(); }catch(e){}
+      active = true;
+      if(!timer){
+        if(nextTime < ctx.currentTime + 0.05) nextTime = ctx.currentTime + 0.08;
+        tickLoop();
+        timer = window.setInterval(tickLoop, 180);
+      }
+      fade(enabled ? VOL : 0.0001, 1.4);
+    }
+
+    function pause(){
+      active = false;
+      if(timer){ window.clearInterval(timer); timer = null; }
+      if(!ctx) return;
+      fade(0.0001, 0.12);
+      window.setTimeout(function(){
+        if(!active && ctx && ctx.state === 'running'){ try{ ctx.suspend(); }catch(e){} }
+      }, 180);
+    }
+
+    function stopAll(){
+      for(var i = 0; i < nodes.length; i++){ try{ nodes[i].stop(); }catch(e){} }
+      nodes = [];
+    }
+
+    function reset(){
+      if(timer){ window.clearInterval(timer); timer = null; }
+      active = false;
+      step = 0;
+      if(ctx){ fade(0.0001, 0.04); nextTime = ctx.currentTime + 0.1; }
+      window.setTimeout(function(){
+        if(active) return;
+        stopAll();
+        if(ctx && ctx.state === 'running'){ try{ ctx.suspend(); }catch(e){} }
+      }, 90);
+    }
+
+    function finish(){
+      if(timer){ window.clearInterval(timer); timer = null; }
+      active = false;
+      if(!ctx) return;
+      fade(0.0001, 1.6);
+      window.setTimeout(function(){
+        if(active) return;
+        stopAll();
+        if(ctx && ctx.state === 'running'){ try{ ctx.suspend(); }catch(e){} }
+      }, 1800);
+    }
+
+    function setEnabled(on){
+      enabled = !!on;
+      if(!ctx || !active) return;
+      fade(enabled ? VOL : 0.0001, 0.5);
+    }
+
+    function duck(){ if(ctx && active && enabled) fade(DUCK, 0.3); }
+    function unduck(){ if(ctx && active && enabled) fade(VOL, 0.7); }
+
+    return { run: run, pause: pause, reset: reset, finish: finish,
+             setEnabled: setEnabled, duck: duck, unduck: unduck,
+             isEnabled: function(){ return enabled; },
+             available: !!AC };
+  })();
+
+  /* =========================================================
+     Narration — Web Speech API (speechSynthesis)
+     ========================================================= */
+  var narr = (function(){
+    var synth = window.speechSynthesis;
+    var supported = !!synth && typeof window.SpeechSynthesisUtterance === 'function';
+    var enabled = true, voice = null, warmed = false, token = 0;
+    var TEXT = [
+      '株式会社マーシャルアーツのみなさんへ。',
+      '頼まれごとは、試されごと。その返事が、次の信頼をつくる。',
+      '小さなお願いも、急な相談も、すべて「あなたへの信頼」と「チャンス」のテスト。',
+      '言われたこと、プラスワンのスピードと丁寧さで応えた人が、次の大きな仕事を任される。',
+      '目の前の一つひとつの仕事を、自分の成長の舞台に。',
+      '今日もプロとして、最高の一日を。株式会社マーシャルアーツ代表、長谷川光。'
+    ];
+
+    function pick(){
+      if(!supported) return null;
+      var vs = [], i;
+      try{ vs = synth.getVoices() || []; }catch(e){ vs = []; }
+      var ja = [];
+      for(i = 0; i < vs.length; i++){
+        if((vs[i].lang || '').toLowerCase().indexOf('ja') === 0) ja.push(vs[i]);
+      }
+      if(!ja.length) return null;
+      var prefer = ['kyoko', 'otoya', 'google 日本語', 'google', 'hattori', 'haruka', 'o-ren', 'sayaka', 'ayumi'];
+      for(var p = 0; p < prefer.length; p++){
+        for(i = 0; i < ja.length; i++){
+          if((ja[i].name || '').toLowerCase().indexOf(prefer[p]) >= 0) return ja[i];
+        }
+      }
+      for(i = 0; i < ja.length; i++){ if(ja[i].localService) return ja[i]; }
+      return ja[0];
+    }
+
+    /* the first utterance must come from a user gesture on iOS: run it silently */
+    function warm(){
+      if(!supported || warmed) return;
+      warmed = true;
+      if(!voice) voice = pick();
+      try{
+        var u = new SpeechSynthesisUtterance(' ');
+        u.lang = 'ja-JP';
+        u.volume = 0;
+        if(voice) u.voice = voice;
+        synth.speak(u);
+      }catch(e){}
+    }
+
+    function cancel(){
+      token++;
+      if(supported){ try{ synth.cancel(); }catch(e){} }
+      bgm.unduck();
+    }
+
+    function speak(i){
+      if(!supported || !enabled) return;
+      var txt = TEXT[i];
+      if(!txt) return;
+      cancel();
+      if(!voice) voice = pick();
+      var my = token;
+      window.setTimeout(function(){
+        if(my !== token) return;
+        try{
+          var u = new SpeechSynthesisUtterance(txt);
+          u.lang = 'ja-JP';
+          if(voice) u.voice = voice;
+          u.rate = (speed === 'slow') ? 0.82 : 0.95;
+          u.pitch = 1;
+          u.volume = 1;
+          u.onstart = function(){ bgm.duck(); };
+          u.onend = function(){ if(my === token) bgm.unduck(); };
+          u.onerror = function(){ if(my === token) bgm.unduck(); };
+          synth.speak(u);
+        }catch(e){ bgm.unduck(); }
+      }, 60);
+    }
+
+    function setEnabled(on){
+      enabled = !!on;
+      if(!enabled) cancel();
+    }
+
+    if(supported && typeof synth.addEventListener === 'function'){
+      try{ synth.addEventListener('voiceschanged', function(){ voice = pick(); }); }catch(e){}
+    }
+
+    return {
+      supported: supported, warm: warm, speak: speak, cancel: cancel,
+      setEnabled: setEnabled,
+      isEnabled: function(){ return enabled; }
+    };
+  })();
+
   function sceneDur(i){ return DUR[i] * SPEEDS[speed]; }
   function totalDur(){ return totalStd * SPEEDS[speed]; }
 
@@ -445,6 +741,7 @@
     if(!keepBg) setBg(idx);
     elapsed = 0;
     updateProgress();
+    if(playing) narr.speak(idx);
     window.requestAnimationFrame(fitText);
   }
 
@@ -510,6 +807,9 @@
     playing = true;
     stage.classList.remove('paused');
     last = performance.now();
+    narr.warm();
+    bgm.run();
+    if(started) narr.speak(idx);
     icoPlay.classList.add('hidden');
     icoPause.classList.remove('hidden');
     playBtn.setAttribute('aria-label','一時停止');
@@ -523,6 +823,8 @@
     stage.classList.add('paused');
     if(raf) cancelAnimationFrame(raf);
     raf = null;
+    narr.cancel();
+    bgm.pause();
     icoPlay.classList.remove('hidden');
     icoPause.classList.add('hidden');
     playBtn.setAttribute('aria-label','再生');
@@ -545,6 +847,7 @@
   function restart(){
     ended = false;
     endcard.classList.remove('show');
+    bgm.reset();
     started = true;
     stage.classList.remove('pre');
     poster.classList.add('gone');
@@ -557,6 +860,8 @@
   function finish(){
     playing = false;
     ended = true;
+    narr.cancel();
+    bgm.finish();
     stage.classList.add('paused');
     showChrome(true);
     clearTimeout(chromeTimer);
@@ -672,6 +977,32 @@
     if(recording && playing){ scheduleHide(); }
     showChrome(true);
   }
+  function toggleBgm(){
+    bgm.setEnabled(!bgm.isEnabled());
+    syncAudioBtns();
+    showChrome(true);
+  }
+  function toggleNarr(){
+    var on = !narr.isEnabled();
+    narr.setEnabled(on);
+    if(on && playing) narr.speak(idx);
+    syncAudioBtns();
+    showChrome(true);
+  }
+  function syncAudioBtns(){
+    var b = bgm.isEnabled();
+    var n = narr.isEnabled() && narr.supported;
+    document.querySelectorAll('[data-act="bgm"]').forEach(function(el){
+      el.classList.toggle('on', b);
+      el.setAttribute('aria-pressed', b ? 'true' : 'false');
+      el.setAttribute('aria-label', b ? 'BGM ON' : 'BGM OFF');
+    });
+    document.querySelectorAll('[data-act="narr"]').forEach(function(el){
+      el.classList.toggle('on', n);
+      el.setAttribute('aria-pressed', n ? 'true' : 'false');
+      el.setAttribute('aria-label', n ? 'ナレーション ON' : 'ナレーション OFF');
+    });
+  }
   function toggleFullscreen(){
     var d = document.documentElement;
     if(!document.fullscreenElement){
@@ -694,6 +1025,8 @@
     if(act === 'size'){ setSize(); return; }
     if(act === 'speed'){ setSpeed(); return; }
     if(act === 'record'){ setRecord(); return; }
+    if(act === 'bgm'){ toggleBgm(); return; }
+    if(act === 'narr'){ toggleNarr(); return; }
     if(act === 'fs'){ toggleFullscreen(); return; }
   });
 
@@ -727,6 +1060,8 @@
     else if(e.key === 'r' || e.key === 'R'){ restart(); }
     else if(e.key === 'f' || e.key === 'F'){ toggleFullscreen(); }
     else if(e.key === 'h' || e.key === 'H'){ stage.classList.toggle('hide-ui'); }
+    else if(e.key === 'm' || e.key === 'M'){ toggleBgm(); }
+    else if(e.key === 'n' || e.key === 'N'){ toggleNarr(); }
   });
 
   document.addEventListener('visibilitychange', function(){
@@ -770,6 +1105,10 @@
   scenes[0].classList.remove('on');   // keep scene 1's words for the first press of play
   stage.classList.remove('paused');
   updateProgress();
+  if(!narr.supported){
+    document.querySelectorAll('[data-act="narr"]').forEach(function(el){ el.classList.add('hidden'); });
+  }
+  syncAudioBtns();
 })();
 </script>
 </body>
