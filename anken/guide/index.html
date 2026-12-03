@@ -530,7 +530,7 @@
     go(idx + 1);
   });
   prevBtn.addEventListener('click', function(){
-    if (elapsed > 1500 || idx === 0){ elapsed = 0; showSlide(); return; }
+    if (idx === 0){ elapsed = 0; showSlide(); return; }
     go(idx - 1);
   });
 
