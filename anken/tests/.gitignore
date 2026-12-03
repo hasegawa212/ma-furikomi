@@ -1,0 +1,5 @@
+# 実CIC PDFから生成したフィクスチャ（個人情報を含むためコミットしない）
+fixtures/sample_cic.json
+fixtures/*.json
+__pycache__/
+*.pyc
