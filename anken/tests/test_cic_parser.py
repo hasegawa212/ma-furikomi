@@ -182,8 +182,9 @@ def test_real_sample():
         arr = []
         for it in p["items"]:
             # 表示座標 (x,y) → PDF座標: x_pdf = y, y_pdf = x（Rotate90の逆）
+            # transform の (a,b) はフォントサイズ倍（実データは10倍）。width はその倍率を含まない。
             arr.append({"str": it["str"], "width": it["width"], "height": 10,
-                        "transform": [0, 1, -1, 0, it["y"], it["x"]]})
+                        "transform": [0, 10, -10, 0, it["y"], it["x"]]})
         js_items.append(arr)
     ctx = quickjs.Context()
     ctx.eval(PARSER.read_text(encoding="utf-8"))

@@ -115,6 +115,9 @@
    */
   function itemsFromPdfJs(items, viewportTransform) {
     var vp = viewportTransform || [1, 0, 0, 1, 0, 0];
+    /* 拡大率は viewport 側だけ。item.transform にはフォントサイズ(10倍等)が入っているので
+       item.width に掛けると二重になる。 */
+    var vpScale = Math.sqrt(vp[0] * vp[0] + vp[1] * vp[1]) || 1;
     var out = [];
     (items || []).forEach(function (it) {
       if (!it || it.str == null) return;
@@ -125,12 +128,11 @@
       var b = vp[1] * t[0] + vp[3] * t[1];
       var x = vp[0] * t[4] + vp[2] * t[5] + vp[4];
       var y = vp[1] * t[4] + vp[3] * t[5] + vp[5];
-      var scale = Math.sqrt(a * a + b * b) || 1;
       out.push({
         str: String(it.str),
         x: x,
         y: y,
-        width: num(it.width, 0) * scale,
+        width: num(it.width, 0) * vpScale,
         angle: Math.atan2(b, a) / D2R
       });
     });
