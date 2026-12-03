@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CIC parser debug</title>
+<style>
+  body{font-family:monospace;font-size:12px;margin:12px;background:#fff;color:#111}
+  pre{white-space:pre-wrap;word-break:break-all;background:#f5f5f5;padding:8px;border:1px solid #ddd}
+  .ok{color:#070} .bad{color:#b00}
+</style>
+</head>
+<body>
+<h3>CIC parser debug（一時ページ）</h3>
+<input type="file" id="f" accept="application/pdf">
+<div id="out"></div>
+<script src="../cic-parser.js"></script>
+<script>
+var PDFJS_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+function log(html){ document.getElementById('out').insertAdjacentHTML('beforeend', html); }
+function loadPdfJs(){
+  return new Promise(function(res, rej){
+    var s = document.createElement('script');
+    s.src = PDFJS_BASE + 'pdf.min.js';
+    s.onload = function(){ pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + 'pdf.worker.min.js'; res(pdfjsLib); };
+    s.onerror = rej;
+    document.head.appendChild(s);
+  });
+}
+document.getElementById('f').addEventListener('change', function(e){
+  var file = e.target.files[0];
+  if (!file) return;
+  document.getElementById('out').innerHTML = '';
+  var t0 = Date.now();
+  loadPdfJs().then(function(pdfjs){
+    return file.arrayBuffer().then(function(buf){
+      return pdfjs.getDocument({data:new Uint8Array(buf)}).promise;
+    }).then(function(doc){
+      log('<p>pages=' + doc.numPages + '</p>');
+      return doc.getPage(2).then(function(page){
+        var vp = page.getViewport({scale:1});
+        log('<p>rotate=' + page.rotate + ' vp=' + JSON.stringify(vp.transform) + ' w=' + vp.width + ' h=' + vp.height + '</p>');
+        return page.getTextContent().then(function(tc){
+          var items = tc.items.filter(function(i){ return i.str && i.str.trim(); });
+          log('<p>rawItems=' + tc.items.length + ' (nonblank ' + items.length + ')</p>');
+          var head = items.slice(0, 30).map(function(i){
+            return JSON.stringify({s:i.str, t:i.transform.map(function(n){return Math.round(n*100)/100;}), w:Math.round(i.width*100)/100, h:Math.round(i.height*100)/100, dir:i.dir});
+          }).join('\n');
+          log('<pre>' + head.replace(/</g,'&lt;') + '</pre>');
+          var conv = CicParser.itemsFromPdfJs(tc.items, vp.transform);
+          log('<p>converted=' + conv.length + '</p>');
+          log('<pre>' + conv.slice(0,12).map(function(c){
+            return JSON.stringify({s:c.str, x:Math.round(c.x*10)/10, y:Math.round(c.y*10)/10, w:Math.round(c.width*10)/10, a:Math.round(c.angle*10)/10});
+          }).join('\n').replace(/</g,'&lt;') + '</pre>');
+          var r = CicParser.parsePages([{page:2, items:conv}]);
+          log('<p class="' + (r.ok?'ok':'bad') + '">ok=' + r.ok + ' accounts=' + r.accounts.length + ' reason=' + r.reason + '</p>');
+        });
+      });
+    });
+  }).then(function(){ log('<p>' + (Date.now()-t0) + 'ms</p>'); })
+    .catch(function(err){ log('<p class="bad">' + err + '</p>'); });
+});
+</script>
+</body>
+</html>

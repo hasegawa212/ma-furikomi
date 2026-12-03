@@ -315,6 +315,10 @@ def test_html_integration():
     check("html: cicSummary", "cicSummary" in html)
     check("html: cicOk payload", re.search(r"cicOk\s*:\s*cicOk\(\)", html) is not None)
 
+    check("html: 支給区分のvalue不変", 'value="規定内支給希望"' in html and 'value="規定外支給希望"' in html,
+          "送信値（GAS連携）を変えてはいけない")
+    check("html: 支給区分の表示ラベル", "通常（規定内支給）" in html and "特別（規定外支給）" in html)
+
     # インラインスクリプトの構文検証（実行はしない）
     scripts = re.findall(r"<script(?![^>]*src=)[^>]*>(.*?)</script>", html, re.S)
     ctx = quickjs.Context()
