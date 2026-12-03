@@ -160,14 +160,14 @@
             <input type="text" id="nameKanji" placeholder="山田 太郎">
           </div>
           <div class="field">
-            <label class="lbl">フリガナ（全角カナ）</label>
+            <label class="lbl">フリガナ（全角カナ）<span class="req">必須</span></label>
             <input type="text" id="nameKana" placeholder="ヤマダ タロウ">
           </div>
         </div>
         <div class="row2">
           <div class="field">
             <label class="lbl">生年月日<span class="req">必須</span></label>
-            <input type="date" id="birthDate">
+            <input type="date" id="birthDate" min="1900-01-01" required>
             <p class="hint" id="birthHint">年齢・和暦を自動計算します</p>
           </div>
           <div class="field">
@@ -558,18 +558,39 @@
     return (era ? '(' + era + ')' : '') + y + '年' + m + '月' + d + '日';
   }
   function calcAge(iso){
-    if(!iso) return '';
-    var p = iso.split('-').map(Number), t = new Date();
-    var a = t.getFullYear() - p[0];
-    if((t.getMonth()+1 < p[1]) || (t.getMonth()+1 === p[1] && t.getDate() < p[2])) a--;
+    var b = parseBirthIso(iso);
+    if(!b) return '';
+    var t = new Date();
+    var a = t.getFullYear() - b.y;
+    if((t.getMonth()+1 < b.m) || (t.getMonth()+1 === b.m && t.getDate() < b.d)) a--;
     return a + '歳';
   }
-  el('birthDate').addEventListener('change', function(){
-    var a = calcAge(this.value);
-    if(a) el('age').value = a;
-    el('birthHint').textContent = this.value ? ('和暦表示：' + formatJpBirth(this.value)) : '年齢・和暦を自動計算します';
-    renderPreview();
-  });
+  /* 年は4桁・実在する日付・1900年〜今日だけを受け付ける（199001-01-01 等を弾く） */
+  function parseBirthIso(iso){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    if (!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    var dt = new Date(y, mo - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+    var t = new Date(); t.setHours(0, 0, 0, 0);
+    if (y < 1900 || dt.getTime() > t.getTime()) return null;
+    return { y: y, m: mo, d: d };
+  }
+  function birthOk(){ var v = val('birthDate'); return !v || !!parseBirthIso(v); }
+  el('birthDate').max = todayIso();
+  function syncBirth(){
+    var iso = el('birthDate').value;
+    if (!iso){ el('age').value = ''; el('birthHint').textContent = '年齢・和暦を自動計算します'; return; }
+    if (!parseBirthIso(iso)){
+      el('age').value = '';
+      el('birthHint').textContent = '⚠ 生年月日は1900年〜今日の範囲で入力してください（年は4桁）';
+      return;
+    }
+    el('age').value = calcAge(iso);
+    el('birthHint').textContent = '和暦表示：' + formatJpBirth(iso);
+  }
+  el('birthDate').addEventListener('change', function(){ syncBirth(); renderPreview(); });
+  el('birthDate').addEventListener('blur', syncBirth);
 
   /* ===== 借入 ===== */
   function renderDebts(){
@@ -582,7 +603,7 @@
         '<div class="subhead"><b>'+no+' 借入先</b><button type="button" class="btn small danger" data-del-debt="'+i+'">削除</button></div>' +
         '<div class="row2">' +
           '<div class="field" style="margin-bottom:6px"><input type="text" class="d-lender" data-i="'+i+'" value="'+esc(d.lender)+'" placeholder="例：㈱NTTドコモ"></div>' +
-          '<div class="field" style="margin-bottom:6px"><input type="text" class="d-bal" data-i="'+i+'" value="'+esc(d.balance)+'" placeholder="例：373千円/月"></div>' +
+          '<div class="field" style="margin-bottom:6px"><input type="text" class="d-bal" data-i="'+i+'" value="'+esc(d.balance)+'" placeholder="例：373千円"></div>' +
         '</div></div>';
     }).join('');
     box.querySelectorAll('[data-del-debt]').forEach(function(b){
@@ -840,6 +861,7 @@
     var balText = bankBals.map(function(b){ return (b.bank+' '+b.amount).trim(); }).join(' ');
     if(/同じ/.test(balText)) errs.push('預金枠に「同じ」は使えません。全口座の名称と金額を記載してください。');
     if(bankBals.some(function(b){ return !b.bank.trim() || !b.amount.trim(); })) warns.push('預金額が未入力の口座があります（全口座必須記載ルール）');
+    if(!birthOk()) warns.push('生年月日が正しくありません（1900年〜今日・年4桁で入力）');
     if(!val('viewing')) warns.push('「次回内見予定日／内見状況」が未入力です（原則：内見後に提出）');
     if(!cicOk()) warns.push('CIC（本人開示）の添付・確認がありません（送信できません）');
     if(!attachedFiles.length) warns.push('必要書類が未添付です（1件以上必須）');
@@ -980,6 +1002,7 @@
     if(!confirm('入力をリセットしますか？')) return;
     document.querySelectorAll('input[type=text],input[type=tel],input[type=date]').forEach(function(i){ i.value = ''; });
     el('submitDate').value = todayIso();
+    syncBirth();
     el('dispatchName').value = '無';
     el('dispatchHp').value = '無';
     el('dispatchAddr').value = '無';
@@ -1055,12 +1078,13 @@
   }
 
   function requiredMissing(p){
-    var need = [['nameKanji','お客様氏名'],['birthDate','生年月日'],['phone','携帯番号'],['family','家族構成'],['address','現住所'],
+    var need = [['nameKanji','お客様氏名'],['nameKana','フリガナ（全角カナ）'],['birthDate','生年月日'],['phone','携帯番号'],['family','家族構成'],['address','現住所'],
       ['company','勤務先名称'],['companyAddr','勤務先住所'],['tenure','勤続年数'],['income','年収'],['rentSelf','現在の家賃'],
       ['rentCompany','会社負担'],['viewing','内見状況・次回内見予定日'],['desiredPayment','希望収支'],['mainBank','メイン口座'],
       ['industry','業種'],['jobDesc','業務内容'],['retirement','定年・退職金'],['education','最終学歴'],['parentsAddr','ご実家所在地'],
       ['staffName','担当営業名']];
     var miss = need.filter(function(n){ return !String(p[n[0]]||'').trim(); }).map(function(n){ return n[1]; });
+    if(!birthOk()) miss.push('生年月日（1900年〜今日の範囲・年4桁で入力）');
     if(p.bankBals.some(function(b){ return !String(b.bank||'').trim() || !String(b.amount||'').trim(); })) miss.push('現在の預金額（全口座：銀行名・金額とも必須）');
     if(!p.cicOk) miss.push('CIC（本人開示）の添付・確認');
     if(!attachedFiles.length) miss.push('必要書類の添付（1件以上）');
