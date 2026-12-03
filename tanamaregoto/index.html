@@ -55,7 +55,7 @@
   .scrim::after{content:"";position:absolute;inset:0}
   @media (min-aspect-ratio: 1/1){
     .scrim::after{background:
-      linear-gradient(97deg,rgba(3,6,12,.62) 0%,rgba(3,6,12,.42) 30%,rgba(3,6,12,.10) 54%,rgba(3,6,12,0) 70%)}
+      linear-gradient(97deg,rgba(3,6,12,.70) 0%,rgba(3,6,12,.52) 34%,rgba(3,6,12,.16) 60%,rgba(3,6,12,0) 76%)}
   }
   @media (max-aspect-ratio: 1/1){
     .scrim::after{background:
@@ -78,7 +78,7 @@
   .scenes{position:absolute;inset:0;z-index:4}
   .scene{position:absolute;inset:0;z-index:1;display:flex;align-items:center;
     padding:calc(84px + env(safe-area-inset-top)) clamp(24px,8vw,140px) calc(126px + env(safe-area-inset-bottom));
-    opacity:0;visibility:hidden;transition:opacity .85s ease,visibility 0s linear .85s}
+    opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
   .scene.on{opacity:1;visibility:visible;z-index:2;transition:opacity .7s ease}
   .txt{max-width:min(1000px,92%)}
   .kicker{margin:0 0 clamp(14px,2.4vh,26px);font-size:clamp(10px,1.05vw,12.5px);font-weight:700;
