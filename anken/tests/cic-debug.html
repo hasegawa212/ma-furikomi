@@ -37,7 +37,7 @@ document.getElementById('f').addEventListener('change', function(e){
       return pdfjs.getDocument({data:new Uint8Array(buf)}).promise;
     }).then(function(doc){
       log('<p>pages=' + doc.numPages + '</p>');
-      return doc.getPage(2).then(function(page){
+      return doc.getPage(Math.min(2, doc.numPages)).then(function(page){
         var vp = page.getViewport({scale:1});
         log('<p>rotate=' + page.rotate + ' vp=' + JSON.stringify(vp.transform) + ' w=' + vp.width + ' h=' + vp.height + '</p>');
         return page.getTextContent().then(function(tc){
@@ -52,7 +52,7 @@ document.getElementById('f').addEventListener('change', function(e){
           log('<pre>' + conv.slice(0,12).map(function(c){
             return JSON.stringify({s:c.str, x:Math.round(c.x*10)/10, y:Math.round(c.y*10)/10, w:Math.round(c.width*10)/10, a:Math.round(c.angle*10)/10});
           }).join('\n').replace(/</g,'&lt;') + '</pre>');
-          var r = CicParser.parsePages([{page:2, items:conv}]);
+          var r = CicParser.parsePages([{page:1, items:conv}]);
           log('<p class="' + (r.ok?'ok':'bad') + '">ok=' + r.ok + ' accounts=' + r.accounts.length + ' reason=' + r.reason + '</p>');
         });
       });
