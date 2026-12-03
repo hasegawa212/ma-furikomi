@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>案件相談シート 進捗ボード</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="進捗ボード">
+<meta name="theme-color" content="#17325d">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=1">
+<link rel="manifest" href="manifest.webmanifest?v=1">
+<style>
+  :root{
+    --navy:#17325d; --navy-2:#234987; --bg:#f4f6fa; --card:#ffffff;
+    --ink:#1b2434; --muted:#637085; --line:#e3e8f0;
+    --ok:#1e7d45; --ok-bg:#eaf7ef; --warn:#b26a00; --warn-bg:#fff6e5;
+    --danger:#b82921; --danger-bg:#fdeceb; --blue-bg:#eef5ff; --blue:#2454a6;
+    --rinda:#2454a6; --yabu:#1e7d45; --toru:#8a4b9c; --none:#8a5a00;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;
+    font-size:15px;line-height:1.55;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+  header.top{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;
+    padding:calc(14px + env(safe-area-inset-top)) 16px 16px;box-shadow:0 2px 10px rgba(15,30,60,.16)}
+  header.top .brand{font-size:10.5px;letter-spacing:.12em;opacity:.82}
+  .hrow{display:flex;align-items:flex-start;gap:10px;margin-top:2px}
+  .hrow .t{flex:1;min-width:0}
+  header.top h1{margin:0;font-size:19px;font-weight:700;letter-spacing:.01em}
+  header.top .sub{font-size:12px;opacity:.88;margin-top:3px}
+  .refresh{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+    background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);
+    border-radius:999px;padding:8px 13px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+  .refresh:active{transform:scale(.98)}
+  .refresh.busy{opacity:.6;pointer-events:none}
+  .refresh .ic{display:inline-block}
+  .refresh.busy .ic{animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .topnav{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .navbtn{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.1);
+    border:1px solid rgba(255,255,255,.28);color:#fff;text-decoration:none;border-radius:9px;
+    padding:6px 11px;font-size:12px;font-weight:600}
+  main{max-width:980px;margin:14px auto;padding:0 12px}
+  .card{background:var(--card);border-radius:16px;padding:15px;margin-bottom:12px;
+    box-shadow:0 4px 16px rgba(20,40,80,.06);border:1px solid var(--line)}
+  .card h2{font-size:13px;margin:0 0 10px;color:var(--navy);letter-spacing:.02em;
+    display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .card h2 .hint{font-size:11px;color:var(--muted);font-weight:500}
+
+  /* KPI */
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;
+    box-shadow:0 4px 16px rgba(20,40,80,.05)}
+  .kpi .k{font-size:11px;color:var(--muted);font-weight:600}
+  .kpi .v{font-size:26px;font-weight:800;line-height:1.15;margin-top:2px;letter-spacing:-.02em}
+  .kpi .v small{font-size:11.5px;font-weight:700;color:var(--muted);margin-left:2px}
+  .kpi.now .v{color:var(--navy)}
+  .kpi.prev .v{color:var(--navy-2)}
+  .kpi.tot .v{color:var(--ink)}
+
+  /* 月別 */
+  .bars{display:flex;align-items:flex-end;gap:7px;height:104px;padding-top:6px}
+  .bcol{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
+    gap:4px;height:100%;background:none;border:0;padding:0;cursor:default}
+  .bcol .n{font-size:11.5px;font-weight:800;color:var(--muted)}
+  .bar{width:100%;max-width:42px;border-radius:7px 7px 3px 3px;background:#dbe5f5;
+    min-height:3px;transition:height .25s}
+  .bcol.on .bar{background:var(--navy)}
+  .bcol.on .n{color:var(--navy)}
+  .blabels{display:flex;gap:7px;margin-top:6px}
+  .blabels span{flex:1;text-align:center;font-size:10.5px;color:var(--muted)}
+  .blabels span.on{color:var(--navy);font-weight:800}
+
+  /* 絞り込み */
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:999px;
+    border:1.5px solid #cfd8ea;background:#fff;color:var(--muted);font:inherit;font-size:12.5px;
+    font-weight:700;cursor:pointer}
+  .chip .c{font-size:11px;font-weight:800;background:#eef2f8;color:var(--muted);
+    border-radius:999px;padding:0 6px;min-width:18px;text-align:center}
+  .chip.on{border-color:var(--navy);background:var(--blue-bg);color:var(--navy)}
+  .chip.on .c{background:var(--navy);color:#fff}
+  .chip.own-rinda.on{border-color:var(--rinda);background:#eef3fd;color:var(--rinda)}
+  .chip.own-rinda.on .c{background:var(--rinda)}
+  .chip.own-yabu.on{border-color:var(--yabu);background:var(--ok-bg);color:var(--yabu)}
+  .chip.own-yabu.on .c{background:var(--yabu)}
+  .chip.own-toru.on{border-color:var(--toru);background:#f6eff9;color:var(--toru)}
+  .chip.own-toru.on .c{background:var(--toru)}
+  .chip.own-none.on{border-color:var(--none);background:var(--warn-bg);color:var(--none)}
+  .chip.own-none.on .c{background:var(--none)}
+  .filtergroup{margin-bottom:11px}
+  .filtergroup .lbl{font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:6px}
+  .search{position:relative;margin-bottom:11px}
+  .search input{width:100%;padding:11px 36px 11px 13px;border:1.5px solid #cfd8ea;border-radius:11px;
+    font:inherit;font-size:15px;background:#fff;color:var(--ink)}
+  .search input:focus{outline:none;border-color:var(--navy)}
+  .search .clr{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;
+    font-size:17px;color:var(--muted);padding:6px 9px;cursor:pointer}
+
+  /* 一覧 */
+  .rowshead{display:flex;align-items:baseline;justify-content:space-between;margin:2px 2px 8px}
+  .rowshead .n{font-size:12px;color:var(--muted)}
+  .rowshead .n b{color:var(--navy);font-size:13px}
+  .row{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px;
+    margin-bottom:9px;box-shadow:0 3px 12px rgba(20,40,80,.05)}
+  .rowtop{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .no{font-size:12px;font-weight:800;color:var(--navy);background:var(--blue-bg);
+    border:1px solid #cddcf7;border-radius:7px;padding:1px 7px}
+  .st{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;border:1px solid transparent}
+  .st-posted{background:var(--ok-bg);color:var(--ok);border-color:#bfe3cd}
+  .st-recv{background:var(--warn-bg);color:var(--warn);border-color:#f0cb85}
+  .st-test{background:#eef0f4;color:#5c6270;border-color:#dfe3ea}
+  .st-other{background:var(--blue-bg);color:var(--blue);border-color:#cddcf7}
+  .row .name{font-size:16px;font-weight:800;margin:6px 0 3px;letter-spacing:.01em}
+  .row .meta{font-size:12px;color:var(--muted);line-height:1.5}
+  .row .meta b{color:#48536b;font-weight:700}
+  .rowfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;flex-wrap:wrap}
+  .own{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;
+    border-radius:999px;padding:3px 9px;border:1px solid transparent}
+  .own-rinda{background:#eef3fd;color:var(--rinda);border-color:#c9d9f5}
+  .own-yabu{background:var(--ok-bg);color:var(--yabu);border-color:#bfe3cd}
+  .own-toru{background:#f6eff9;color:var(--toru);border-color:#e0cbe8}
+  .own-none{background:var(--warn-bg);color:var(--none);border-color:#f0cb85}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px 12px;
+    border-radius:9px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);
+    font:inherit;font-size:12.5px;font-weight:700;text-decoration:none;cursor:pointer}
+  .btn.primary{background:var(--navy);color:#fff}
+  .btn.small{padding:6px 10px;font-size:12px}
+  .btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+  .muted{color:var(--muted)}
+  .empty{text-align:center;color:var(--muted);font-size:13px;padding:26px 10px;line-height:1.7}
+
+  /* 案内・状態 */
+  .banner{border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:13px;line-height:1.65;display:none}
+  .banner.show{display:block}
+  .banner.warn{background:var(--warn-bg);border:1px solid #f0cb85;color:#7a4a00}
+  .banner.err{background:var(--danger-bg);border:1px solid #f0b8b4;color:var(--danger)}
+  .banner.info{background:var(--blue-bg);border:1px solid #b9caea;color:var(--navy)}
+  .banner .t{display:block;font-weight:800;font-size:14px;margin-bottom:3px}
+  .banner .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .demo{display:none;background:#fff6e5;border:1.5px solid #f0cb85;color:#8a5300;border-radius:10px;
+    padding:8px 12px;font-size:12.5px;margin-bottom:12px}
+  .demo.show{display:block}
+  .foot{margin:18px 2px 6px;font-size:11px;color:var(--muted);line-height:1.7;text-align:center}
+  .foot a{color:var(--navy)}
+  .skeleton{color:var(--muted);font-size:13px;padding:18px 4px}
+  .dot{opacity:.45;margin:0 4px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">MARTIAL ARTS ／ #04_案件相談シート</div>
+  <div class="hrow">
+    <div class="t">
+      <h1>案件相談シート 進捗ボード</h1>
+      <div class="sub" id="subline">読み込み中…</div>
+    </div>
+    <button type="button" class="refresh" id="refreshBtn"><span class="ic">⟳</span>更新</button>
+  </div>
+  <div class="topnav">
+    <a class="navbtn" href="../">← 入力フォーム</a>
+    <a class="navbtn" href="https://slack.com/app_redirect?channel=C08GAE2QWLA" target="_blank" rel="noopener">#04 を Slack で開く</a>
+  </div>
+</header>
+
+<main>
+  <div class="demo" id="demoBadge">🧪 サンプル表示（?demo=1）：実際のデータではありません。GASが更新されると本番の集計が出ます。</div>
+  <div class="banner warn" id="fallbackBox"></div>
+
+  <div class="kpis">
+    <div class="kpi now"><div class="k">今月</div><div class="v" id="kpiNow">—<small>件</small></div></div>
+    <div class="kpi prev"><div class="k">先月</div><div class="v" id="kpiPrev">—<small>件</small></div></div>
+    <div class="kpi tot"><div class="k">今期 合計</div><div class="v" id="kpiTotal">—<small>件</small></div></div>
+  </div>
+
+  <div class="card">
+    <h2><span>月別の提出件数</span><span class="hint">2026年8月以降</span></h2>
+    <div class="bars" id="chart"></div>
+    <div class="blabels" id="chartLabels"></div>
+  </div>
+
+  <div class="card">
+    <h2><span>絞り込み</span><span class="hint" id="filterHint"></span></h2>
+    <div class="search">
+      <input type="search" id="q" placeholder="お客様名・No.・営業担当で検索" autocomplete="off">
+      <button type="button" class="clr" id="qClear" aria-label="検索をクリア" hidden>×</button>
+    </div>
+    <div class="filtergroup">
+      <div class="lbl">状態</div>
+      <div class="chips" id="stateChips"></div>
+    </div>
+    <div class="filtergroup" style="margin-bottom:0">
+      <div class="lbl">業務担当</div>
+      <div class="chips" id="ownerChips"></div>
+    </div>
+  </div>
+
+  <div class="rowshead">
+    <div class="n"><b id="rowCount">0</b> 件を表示</div>
+    <div class="n" id="rowNote"></div>
+  </div>
+  <div id="listArea"></div>
+
+  <div class="foot">
+    GitHub Pages ＋ Google Apps Script（MA_案件相談シート_API）だけで動きます。<br>
+    アプリが止まっても、このページは表示できます。
+  </div>
+</main>
+
+<script src="board-logic.js?v=1.0.18"></script>
+<script>
+(function(){
+  'use strict';
+  var L = BoardLogic;
+  /* 通信先は GAS のみ（このファイルに秘密情報は置かない） */
+  var GAS_URL = 'https://script.google.com/macros/s/AKfycbzQ01bOeyh3u_yeJVU2w4pBH5uwCyZtVOvu4dCHUc5CgPZsrwrTi-jSAEmu04N5Kl2tHQ/exec';
+  var Q = new URLSearchParams(location.search);
+  var DEMO = Q.get('demo') === '1';
+  var TIMEOUT = 25000;
+
+  var state = { model:null, filter:'all', owner:'all', query:'', loading:false, action:'', tried:[] };
+
+  function el(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function nowLabelJst(){
+    var d = new Date(Date.now() + 9*3600*1000);
+    function p(n){ return (n<10?'0':'')+n; }
+    return d.getUTCFullYear()+'/'+p(d.getUTCMonth()+1)+'/'+p(d.getUTCDate())+' '+p(d.getUTCHours())+':'+p(d.getUTCMinutes());
+  }
+
+  /* ================= 通信：GAS だけ ================= */
+  function fetchText(url, opts){
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var o = opts || {};
+    if (ctrl){
+      o.signal = ctrl.signal;
+      setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, TIMEOUT);
+    }
+    return fetch(url, o).then(function(r){
+      if (!r.ok) throw new Error('サーバー応答 '+r.status);
+      return r.text();
+    });
+  }
+
+  function requestAction(action){
+    var url = GAS_URL + '?action=' + encodeURIComponent(action) + '&_=' + Date.now();
+    return fetchText(url, { method:'GET', credentials:'omit', cache:'no-store', redirect:'follow' })
+      .catch(function(){
+        /* GET が通らない環境では POST（text/plain＝プリフライトなし）で同じ action を聞く */
+        return fetchText(GAS_URL, {
+          method:'POST', credentials:'omit', cache:'no-store',
+          headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: action })
+        });
+      });
+  }
+
+  /* 実装済み action を順に試し、最初に items を返したものを使う */
+  function loadFromGas(){
+    var i = 0, lastFail = null;
+    function step(){
+      if (i >= L.ACTIONS.length) return Promise.resolve(lastFail);
+      var action = L.ACTIONS[i++];
+      state.action = action;
+      state.tried.push(action);
+      return requestAction(action).then(function(text){
+        var parsed = L.parseResponse(text);
+        if (parsed.state === 'ok') return text;
+        lastFail = text;
+        return step();
+      }).catch(function(err){
+        lastFail = lastFail || '';
+        state.lastError = (err && err.message) || String(err);
+        return step();
+      });
+    }
+    return step();
+  }
+
+  /* ================= サンプル（?demo=1 のときだけ） ================= */
+  var DEMO_ITEMS = [
+    {submittedAt:'2026/12/03 10:12', noLabel:'No.431', name:'山田 太郎', staff:'坂本 塁', companion:'単独', status:'投稿完了', ts04:'1', ts05:'2', fileCount:3, permalink04:'', businessOwner:'嶺田 勝'},
+    {submittedAt:'2026/12/02 16:40', noLabel:'No.430', name:'佐藤 花子', staff:'上田 歩', companion:'単独', status:'投稿完了', ts04:'1', ts05:'2', fileCount:2, permalink04:'', businessOwner:''},
+    {submittedAt:'2026/12/01 09:05', noLabel:'No.429', name:'テスト 太郎', staff:'上田 歩', companion:'単独', status:'テスト完了', ts04:'1', ts05:'2', fileCount:1, permalink04:'', businessOwner:''},
+    {submittedAt:'2026/11/21 14:20', noLabel:'No.428', name:'鈴木 一郎', staff:'坂本 塁', companion:'単独', status:'投稿完了', ts04:'1', ts05:'2', fileCount:2, permalink04:'', businessOwner:'薮 龍之輔'},
+    {submittedAt:'2026/11/08 11:00', noLabel:'No.427', name:'高橋 次郎', staff:'青木 龍馬', companion:'単独', status:'受付', ts04:'', ts05:'', fileCount:0, permalink04:'', businessOwner:''},
+    {submittedAt:'2026/10/15 13:30', noLabel:'No.426', name:'田中 三郎', staff:'上田 歩', companion:'単独', status:'投稿完了', ts04:'1', ts05:'2', fileCount:4, permalink04:'', businessOwner:'長谷川 徹'},
+    {submittedAt:'2026/09/02 10:00', noLabel:'No.425', name:'伊藤 四郎', staff:'坂本 塁', companion:'単独', status:'投稿完了', ts04:'1', ts05:'2', fileCount:2, permalink04:'', businessOwner:'薮 龍之輔'},
+    {submittedAt:'2026/07/30 17:00', noLabel:'No.424', name:'渡辺 五郎', staff:'坂本 塁', companion:'単独', status:'投稿完了', ts04:'1', ts05:'2', fileCount:1, permalink04:'', businessOwner:'嶺田 勝'}
+  ];
+
+  /* ================= 描画 ================= */
+  function statusClass(s){
+    if (/テスト/.test(s)) return 'st-test';
+    if (/投稿完了/.test(s)) return 'st-posted';
+    if (/受付/.test(s)) return 'st-recv';
+    return 'st-other';
+  }
+  function ownerClass(owner){
+    if (owner === '嶺田') return 'own-rinda';
+    if (owner === '藪') return 'own-yabu';
+    if (owner === '長谷川徹') return 'own-toru';
+    return 'own-none';
+  }
+  function ownerChipClass(owner){
+    if (owner === '嶺田') return 'own-rinda';
+    if (owner === '藪') return 'own-yabu';
+    if (owner === '長谷川徹') return 'own-toru';
+    return 'own-none';
+  }
+
+  function renderFallback(model){
+    var box = el('fallbackBox');
+    box.className = 'banner ' + (model.state === 'error' ? 'err' : 'warn') + ' show';
+    var h = [];
+    h.push('<span class="t">' + (model.state === 'error' ? '⚠ GASに接続できませんでした' : '⚠ 自動集計はまだ表示できません') + '</span>');
+    h.push('<div>' + esc(model.message || L.STALE_MESSAGE) + '</div>');
+    if (model.detail) h.push('<div style="margin-top:6px;font-size:12px;opacity:.85">' + esc(model.detail) + '</div>');
+    h.push('<div style="margin-top:8px">この画面は壊れていません。下のボタンから入力フォームはそのまま使えます。' +
+      'GAS（MA_案件相談シート_API）を最新コードに更新したあと「更新」を押すと、ここに自動集計が出ます。</div>');
+    h.push('<div class="acts">');
+    h.push('<button type="button" class="btn small primary" id="retryBtn">更新する</button>');
+    h.push('<a class="btn small" href="../">入力フォームへ</a>');
+    h.push('</div>');
+    box.innerHTML = h.join('');
+    var rb = el('retryBtn');
+    if (rb) rb.onclick = function(){ load(); };
+  }
+
+  function renderKpis(model){
+    var s = model.stats;
+    el('kpiNow').innerHTML = (model.state === 'ok' ? s.thisMonth : '—') + '<small>件</small>';
+    el('kpiPrev').innerHTML = (model.state === 'ok' ? s.lastMonth : '—') + '<small>件</small>';
+    el('kpiTotal').innerHTML = (model.state === 'ok' ? s.total : '—') + '<small>件</small>';
+  }
+
+  function renderChart(model){
+    var box = el('chart'), labs = el('chartLabels');
+    var months = model.months || [];
+    if (!months.length){
+      box.innerHTML = '<div class="skeleton">まだ月別データがありません。</div>';
+      labs.innerHTML = '';
+      return;
+    }
+    var peak = model.stats.peak || 1;
+    var tmonth = L.todayMonth(model.today);
+    box.innerHTML = months.map(function(m){
+      var pct = m.count ? Math.max(8, Math.round(m.count / peak * 100)) : 3;
+      return '<div class="bcol' + (m.month === tmonth ? ' on' : '') + '" title="' + esc(m.label) + '：' + m.count + '件">' +
+        '<div class="n">' + m.count + '</div>' +
+        '<div class="bar" style="height:' + pct + '%"></div></div>';
+    }).join('');
+    labs.innerHTML = months.map(function(m){
+      return '<span' + (m.month === tmonth ? ' class="on"' : '') + '>' + esc(m.short) + '</span>';
+    }).join('');
+  }
+
+  function countBy(filter){
+    if (!state.model) return 0;
+    return L.filterItems(state.model.items, { filter: filter }).length;
+  }
+  function countByOwner(owner){
+    if (!state.model) return 0;
+    if (owner === 'all') return state.model.items.length;
+    return L.filterItems(state.model.items, { owner: owner }).length;
+  }
+
+  function renderChips(model){
+    var sbox = el('stateChips');
+    sbox.innerHTML = L.FILTERS.map(function(f){
+      return '<button type="button" class="chip' + (state.filter === f.key ? ' on' : '') +
+        '" data-filter="' + esc(f.key) + '">' + esc(f.label) +
+        '<span class="c">' + countBy(f.key) + '</span></button>';
+    }).join('');
+    Array.prototype.forEach.call(sbox.querySelectorAll('[data-filter]'), function(b){
+      b.onclick = function(){ state.filter = b.getAttribute('data-filter'); render(); };
+    });
+
+    var obox = el('ownerChips');
+    var owners = ['all', '嶺田', '藪', '長谷川徹', '未割当'];
+    obox.innerHTML = owners.map(function(o){
+      var label = (o === 'all') ? 'すべて' : o;
+      var cls = (o === 'all') ? '' : (' ' + ownerChipClass(o));
+      return '<button type="button" class="chip' + cls + (state.owner === o ? ' on' : '') +
+        '" data-owner="' + esc(o) + '">' + esc(label) +
+        '<span class="c">' + countByOwner(o) + '</span></button>';
+    }).join('');
+    Array.prototype.forEach.call(obox.querySelectorAll('[data-owner]'), function(b){
+      b.onclick = function(){ state.owner = b.getAttribute('data-owner'); render(); };
+    });
+  }
+
+  function rowHtml(it){
+    var h = [];
+    h.push('<article class="row">');
+    h.push('<div class="rowtop"><span class="no">' + esc(it.noLabel) + '</span>' +
+      '<span class="st ' + statusClass(it.status) + '">' + esc(it.status || '状態不明') + '</span></div>');
+    h.push('<div class="name">' + (it.name ? esc(it.name) + ' <span style="font-size:13px;font-weight:600">様</span>' : '<span class="muted">（お客様名なし）</span>') + '</div>');
+    h.push('<div class="meta"><b>営業</b> ' + esc(it.staff || '—') +
+      '<span class="dot">·</span><b>同行</b> ' + esc(it.companion || '単独') +
+      '<span class="dot">·</span><b>提出</b> ' + esc(it.date ? it.date.replace(/-/g, '/') : '—') +
+      (it.fileCount ? '<span class="dot">·</span><b>添付</b> ' + it.fileCount + '件' : '') + '</div>');
+    h.push('<div class="rowfoot">');
+    h.push('<span class="own ' + ownerClass(it.owner) + '">業務担当：' + esc(it.owner) + '</span>');
+    if (it.permalink04){
+      h.push('<a class="btn small" href="' + esc(it.permalink04) + '" target="_blank" rel="noopener">#04 の投稿を開く</a>');
+    } else {
+      h.push('<span class="btn small" aria-disabled="true" title="投稿リンクがまだ記録されていません">#04 の投稿を開く</span>');
+    }
+    h.push('</div></article>');
+    return h.join('');
+  }
+
+  function renderList(model){
+    var area = el('listArea');
+    if (model.state !== 'ok'){
+      area.innerHTML = '<div class="empty">上の案内のとおり、GASを更新するとここに案件が並びます。<br>それまでは入力フォームから提出できます。</div>';
+      el('rowCount').textContent = '0';
+      el('rowNote').textContent = '';
+      return;
+    }
+    var rows = L.filterItems(model.items, { filter: state.filter, owner: state.owner, query: state.query });
+    el('rowCount').textContent = String(rows.length);
+    var note = [];
+    if (model.outOfScope && model.outOfScope.count) note.push('2026年8月より前の' + model.outOfScope.count + '件は集計外');
+    el('rowNote').textContent = note.join('／');
+
+    if (!model.items.length){
+      area.innerHTML = '<div class="empty">まだ提出がありません。<br>フォームから提出すると、ここに自動で並びます。</div>';
+      return;
+    }
+    if (!rows.length){
+      area.innerHTML = '<div class="empty">条件に合う案件がありません。<br>絞り込みを「すべて」に戻してみてください。</div>';
+      return;
+    }
+    area.innerHTML = rows.map(rowHtml).join('');
+  }
+
+  function renderSubline(model){
+    var s = el('subline');
+    if (model.state !== 'ok'){
+      s.textContent = '2026年8月以降・自動集計（未接続）';
+      return;
+    }
+    var parts = ['2026年8月以降', '業務担当 未割当 ' + model.stats.unassigned + '件'];
+    parts.push('最終更新 ' + (model.generatedAt || '—'));
+    s.textContent = parts.join(' ／ ');
+  }
+
+  function render(){
+    var model = state.model;
+    if (!model) return;
+    renderSubline(model);
+    renderKpis(model);
+    renderChart(model);
+    renderChips(model);
+    renderList(model);
+  }
+
+  /* ================= 読み込み ================= */
+  function load(){
+    state.loading = true;
+    state.tried = [];
+    el('refreshBtn').classList.add('busy');
+    el('fallbackBox').className = 'banner warn';
+    if (!state.model){
+      el('listArea').innerHTML = '<div class="skeleton">読み込み中…</div>';
+      el('subline').textContent = '読み込み中…';
+    }
+
+    var p;
+    if (DEMO){
+      el('demoBadge').className = 'demo show';
+      p = Promise.resolve(JSON.stringify({ ok:true, items: DEMO_ITEMS }));
+    } else {
+      p = loadFromGas().then(function(text){ return text; });
+    }
+
+    return p.then(function(text){
+      var model;
+      if (text === null || text === undefined){
+        model = L.buildModel('', { today: L.todayIso(), nowLabel: nowLabelJst() });
+        if (state.lastError) model.detail = '通信エラー：' + state.lastError;
+      } else {
+        model = L.buildModel(text, { today: L.todayIso(), nowLabel: nowLabelJst() });
+      }
+      if (model.state !== 'ok' && state.action && !DEMO){
+        model.detail = (model.detail ? model.detail + ' ' : '') + '（試した action：' + state.tried.join(' → ') + '）';
+      }
+      state.model = model;
+      if (model.state === 'ok'){
+        el('fallbackBox').className = 'banner warn';
+        el('fallbackBox').innerHTML = '';
+      } else {
+        renderFallback(model);
+      }
+      render();
+    }).catch(function(err){
+      var model = L.buildModel('', { today: L.todayIso(), nowLabel: nowLabelJst() });
+      model.state = 'error';
+      model.detail = '通信エラー：' + ((err && err.message) || String(err));
+      state.model = model;
+      renderFallback(model);
+      render();
+    }).then(function(){
+      state.loading = false;
+      el('refreshBtn').classList.remove('busy');
+    });
+  }
+
+  /* ================= 入力 ================= */
+  var qTimer = null;
+  el('q').addEventListener('input', function(){
+    var v = this.value;
+    el('qClear').hidden = !v;
+    clearTimeout(qTimer);
+    qTimer = setTimeout(function(){
+      state.query = v;
+      if (state.model) renderList(state.model);
+    }, 120);
+  });
+  el('qClear').onclick = function(){
+    el('q').value = '';
+    el('qClear').hidden = true;
+    state.query = '';
+    if (state.model) renderList(state.model);
+    el('q').focus();
+  };
+  el('refreshBtn').onclick = function(){ load(); };
+
+  /* 画面に戻ってきたら静かに更新（5分以上経過時のみ） */
+  var loadedAt = 0;
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'visible' && loadedAt && Date.now() - loadedAt > 5*60*1000){
+      load();
+    }
+  });
+
+  load().then(function(){ loadedAt = Date.now(); });
+})();
+</script>
+</body>
+</html>

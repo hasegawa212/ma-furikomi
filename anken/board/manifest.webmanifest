@@ -1,0 +1,18 @@
+{
+  "name": "案件相談シート 進捗ボード",
+  "short_name": "進捗ボード",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fa",
+  "theme_color": "#17325d",
+  "icons": [
+    {
+      "src": "../apple-touch-icon.png?v=1",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
