@@ -289,6 +289,18 @@ def test_search():
     check("検索: 空なら全件", len(f(query="")) == 8)
 
 
+def test_normalize_idempotent():
+    """正規化済みの案件を filterItems に通しても日付・月が消えない（画面の不具合の再発防止）。"""
+    d = model()
+    kept = logic("BoardLogic.filterItems(items, {filter:'all'})", items=d["items"])
+    check("正規化: 二重正規化しても件数が同じ", len(kept) == len(d["items"]), (len(kept), len(d["items"])))
+    check("正規化: 二重正規化しても日付が残る", all(x["date"] for x in kept), [x["date"] for x in kept])
+    check("正規化: 二重正規化しても月が残る", all(x["month"] for x in kept), [x["month"] for x in kept])
+    check("正規化: 二重正規化しても担当が残る", kept[0]["owner"] == "嶺田", kept[0]["owner"])
+    by = logic("(function(){var out={};BoardLogic.filterItems(items,{filter:'all'}).forEach(function(x){out[x.month]=(out[x.month]||0)+1});return out;})()", items=d["items"])
+    check("正規化: 月別件数が変わらない", by == {"2026-12": 2, "2026-11": 2, "2026-09": 1, "2026-08": 1}, by)
+
+
 def test_filter_combined():
     r = nos_of(f(filter="posted", owner="藪", query="鈴木"))
     check("複合: 投稿完了×藪×鈴木 = 429", r == ["No.429"], r)
@@ -372,7 +384,7 @@ def main():
                test_monthly_counts,
                test_period_scope, test_out_of_scope_count, test_stats, test_by_owner,
                test_sort, test_filter_status, test_filter_owner, test_search,
-               test_filter_combined, test_model_ok, test_model_stale,
+               test_normalize_idempotent, test_filter_combined, test_model_ok, test_model_stale,
                test_board_html, test_board_logic_umd):
         try:
             fn()

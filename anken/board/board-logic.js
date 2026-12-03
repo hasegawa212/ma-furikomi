@@ -125,9 +125,11 @@
 
   function normalizeItem(raw) {
     var r = raw || {};
+    if (r.__normalized) return r;   // 二重正規化しない（日付が消えるのを防ぐ）
     var submitted = parseDate(r.submittedAt);
     var no = normalizeNo(r.noLabel);
     return {
+      __normalized: true,
       no: no,
       noLabel: no ? 'No.' + no : (str(r.noLabel) || 'No.—'),
       name: str(r.name),
