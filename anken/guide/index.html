@@ -139,6 +139,13 @@
     padding:4px 10px;border-radius:999px;white-space:nowrap;
   }
 
+  /* STEP 6 は横長のボード画像を大きく見せる */
+  .slide.on[data-step="6"]{display:flex;flex-direction:column;gap:16px;align-items:stretch}
+  .slide[data-step="6"] .points{flex-direction:row;flex-wrap:wrap;gap:8px}
+  .slide[data-step="6"] .points li{flex:1 1 260px}
+  .slide[data-step="6"] .cta-row{margin-top:16px}
+  .slide[data-step="6"] .shot.wide img{max-height:min(46vh,470px);width:auto}
+
   /* Slack イメージ */
   .slack{
     width:100%;max-width:520px;border-radius:16px;overflow:hidden;
@@ -211,18 +218,21 @@
     .stage{padding:10px 14px 2px;align-items:flex-start}
     .slide.on{grid-template-columns:1fr;gap:14px}
     .shot{order:1}
-    .shot img{max-height:38vh;border-radius:12px}
-    .shot.tall img{max-height:40vh}
+    .shot img{max-height:36vh;border-radius:12px}
+    .shot.tall img{max-height:38vh}
     .shot.wide img{max-height:34vh}
+    .slide.on[data-step="6"]{display:flex;gap:10px}
+    .slide[data-step="6"] .points{flex-direction:column}
+    .slide[data-step="6"] .shot.wide img{max-height:30vh}
     .shot.stack{gap:8px}
-    .shot.stack img.sub{max-height:13vh}
+    .shot.stack img.sub{display:none}
     .imgtag{bottom:-9px;font-size:9.5px;padding:3px 8px}
     .txt{order:2}
     .eyebrow{margin-bottom:6px}
     .eyebrow .no{min-width:26px;height:26px;font-size:12px}
     .slide h2{font-size:18px;line-height:1.38}
-    .points{margin-top:10px;gap:6px}
-    .points li{padding:7px 10px;font-size:12.8px;border-radius:10px;gap:8px}
+    .points{margin-top:10px;gap:5px}
+    .points li{padding:6px 9px;font-size:12.4px;border-radius:10px;gap:8px;line-height:1.5}
     .points li .dot{width:18px;height:18px;font-size:10px}
     .telop{padding:4px 10px 8px}
     .telop p{padding:9px 13px;font-size:13px;border-radius:10px}
