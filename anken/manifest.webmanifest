@@ -1,0 +1,17 @@
+{
+  "name": "Martial Arts 案件相談シート",
+  "short_name": "案件相談",
+  "lang": "ja",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
