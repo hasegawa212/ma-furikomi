@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>案件相談シートフォーム</title>
+<style>
+  :root{
+    --navy:#17325d; --navy-2:#234987; --bg:#f4f6fa; --card:#ffffff;
+    --ink:#1b2434; --muted:#637085; --line:#e3e8f0;
+    --ok:#1e7d45; --ok-bg:#eaf7ef; --warn:#b26a00; --warn-bg:#fff6e5;
+    --danger:#b82921; --danger-bg:#fdeceb; --blue-bg:#eef5ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;
+    font-size:15px;line-height:1.55;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  header.top{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;
+    padding:16px 18px 18px;box-shadow:0 2px 10px rgba(15,30,60,.16)}
+  header.top .brand{font-size:11px;letter-spacing:.12em;opacity:.8}
+  header.top h1{margin:2px 0 4px;font-size:20px;font-weight:700}
+  header.top .sub{font-size:12.5px;opacity:.88}
+  main{max-width:980px;margin:14px auto;padding:0 12px}
+  .layout{display:grid;grid-template-columns:1fr;gap:14px}
+  @media (min-width:860px){ .layout{grid-template-columns:1.15fr .85fr;align-items:start} .sticky-col{position:sticky;top:14px} }
+  .card{background:var(--card);border-radius:16px;padding:18px;margin-bottom:14px;
+    box-shadow:0 4px 16px rgba(20,40,80,.06);border:1px solid var(--line)}
+  .sec{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  .sec .no{width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+  .sec h2{margin:0;font-size:16px;color:var(--navy)}
+  .banner{border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13px;line-height:1.6}
+  .banner.info{background:var(--blue-bg);border:1px solid #b9caea;color:var(--navy)}
+  .banner.err{background:var(--danger-bg);border:1.5px solid var(--danger);color:var(--danger);display:none}
+  .banner.err.show{display:block}
+  .banner.warn{background:var(--warn-bg);border:1px solid #f0cb85;color:var(--warn);display:none}
+  .banner.warn.show{display:block}
+  .banner.alert{background:#fff1f0;border:2px solid var(--danger);color:#8f1d17;font-weight:700}
+  .banner.alert .t{font-size:14.5px;display:block;margin-bottom:4px}
+  .field{margin-bottom:13px}
+  label.lbl{display:block;font-size:13px;font-weight:700;color:var(--navy);margin-bottom:5px}
+  .req{display:inline-block;background:var(--danger);color:#fff;font-size:10px;padding:1px 6px;border-radius:999px;margin-left:6px;vertical-align:1px}
+  .opt{display:inline-block;background:#e6ecf5;color:var(--muted);font-size:10px;padding:1px 6px;border-radius:999px;margin-left:6px;vertical-align:1px}
+  input[type=text],input[type=date],input[type=tel],input[type=number],select,textarea{
+    width:100%;padding:10px 12px;border:1.5px solid #cfd8ea;border-radius:10px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--navy)}
+  textarea{min-height:66px;resize:vertical}
+  .hint{font-size:12px;color:var(--muted);margin:4px 0 0}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:520px){ .row2{grid-template-columns:1fr} }
+  .choices{display:flex;gap:8px;flex-wrap:wrap}
+  .choice{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1.5px solid #cfd8ea;border-radius:10px;background:#fff;cursor:pointer;font-size:13.5px;font-weight:600}
+  .choice.on{border-color:var(--navy);background:var(--blue-bg);color:var(--navy)}
+  .choice input{margin:0}
+  .subbox{background:#f7faff;border:1.5px solid #cddcf7;border-radius:12px;padding:12px;margin-bottom:12px}
+  .subbox.cb{background:#fff8f7;border-color:#f0c3bf}
+  .subhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .subhead b{font-size:13px;color:var(--navy)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border-radius:10px;
+    border:1.5px solid var(--navy);background:#fff;color:var(--navy);font-weight:700;font-size:13.5px;cursor:pointer;font-family:inherit;text-decoration:none}
+  .btn.primary{background:var(--navy);color:#fff}
+  .btn.small{padding:6px 10px;font-size:12px}
+  .btn.danger{border-color:#e2b8b5;color:var(--danger)}
+  .btn[disabled]{opacity:.55;cursor:default}
+  .chklist{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  @media (max-width:520px){ .chklist{grid-template-columns:1fr} }
+  .chk{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fafcff;font-size:13px;cursor:pointer}
+  .chk.needed{border-color:#f0c3bf;background:#fff8f7}
+  .chk input{width:17px;height:17px;accent-color:var(--navy)}
+  .drop{border:2px dashed #b9caea;border-radius:12px;padding:16px;text-align:center;background:#fafcff;cursor:pointer;margin-top:6px}
+  .drop:hover{border-color:var(--navy);background:#eef5ff}
+  .file-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-top:6px;font-size:13px}
+  .ptabs{display:flex;gap:6px;margin-bottom:10px}
+  .ptab{flex:1;padding:8px 10px;border-radius:10px;border:1.5px solid #cfd8ea;background:#fff;color:var(--muted);font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+  .ptab.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  pre.preview{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,monospace;font-size:12px;
+    background:#0f1b33;color:#e8eefb;border-radius:12px;padding:14px;margin:0;line-height:1.55;max-height:520px;overflow:auto;user-select:all;-webkit-user-select:all}
+  .foot-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .submitbar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:center;z-index:50;
+    box-shadow:0 -4px 16px rgba(20,40,80,.08)}
+  .submitbar .btn.primary{padding:12px 22px;font-size:15px;flex:1;max-width:520px}
+  .submitbar .state{font-size:12px;color:var(--muted);min-width:0}
+  .done{display:none}
+  .done.show{display:block}
+  .done .big{font-size:26px;font-weight:800;color:var(--navy);margin:6px 0 2px}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;margin:10px 0}
+  .kv b{color:var(--navy);white-space:nowrap}
+  .noauto{font-weight:700;color:var(--navy)}
+  .testbadge{display:none;background:#fff6e5;border:1.5px solid #f0cb85;color:#8a5300;border-radius:10px;padding:8px 12px;font-size:12.5px;margin-bottom:12px}
+  .testbadge.show{display:block}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">MARTIAL ARTS ／ #04_案件相談シート</div>
+  <h1>案件相談シート 作成フォーム</h1>
+  <div class="sub">社内ルール準拠（内見後提出・預金全口座必須・該当なしは「無」または「／」自動補完）</div>
+</header>
+
+<main>
+  <div class="banner info">
+    <b>運用ルール（#04_案件相談シート）：</b><br>
+    ① <b>内見後</b>に提出（キャンセル時は削除 → 再確定時に再提出）<br>
+    ② <b>預金枠は全口座必須</b>（「同じ」「空欄」NG）＋ <b>預金エビデンス（通帳・残高明細）の添付が必須</b><br>
+    ③ 該当なしは空欄にせず <b>「無」または「／」</b> を自動入力<br>
+    ④ 送信すると <b>@kari</b> メンション＋必要書類付きで投稿され、<b>#05_議事録</b> にも自動で議事録が投稿されます
+  </div>
+
+  <div class="banner alert">
+    <span class="t">⚠ キャッシュバックは本シートが「最終受付」です（後出し不可）</span>
+    キャッシュバック（CB）の有無・金額はこの案件相談シートの提出時点で確定します。提出後の追加・変更・後出しは受け付けません。
+  </div>
+
+  <div class="banner err" id="errBox"></div>
+  <div class="banner warn" id="warnBox"></div>
+  <div class="testbadge" id="testBadge">🧪 テストモード（?test=1）：送信先は #98_アプリテスト のみ。本番の #04／#05 には投稿されません。</div>
+
+  <div class="layout">
+    <div id="formArea">
+      <!-- 01 -->
+      <div class="card">
+        <div class="sec"><div class="no">1</div><h2>基本情報・支給区分</h2></div>
+        <div class="row2">
+          <div class="field">
+            <label class="lbl">提出日<span class="req">必須</span></label>
+            <input type="date" id="submitDate">
+          </div>
+          <div class="field">
+            <label class="lbl">支給区分<span class="req">必須</span></label>
+            <div class="choices" id="allowanceChoices">
+              <label class="choice on"><input type="radio" name="allowance" value="規定内支給希望" checked><span>規定内支給希望</span></label>
+              <label class="choice"><input type="radio" name="allowance" value="規定外支給希望"><span>規定外支給希望</span></label>
+            </div>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label class="lbl">お客様 氏名<span class="req">必須</span></label>
+            <input type="text" id="nameKanji" placeholder="山田 太郎">
+          </div>
+          <div class="field">
+            <label class="lbl">フリガナ（全角カナ）</label>
+            <input type="text" id="nameKana" placeholder="ヤマダ タロウ">
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label class="lbl">生年月日<span class="req">必須</span></label>
+            <input type="date" id="birthDate">
+            <p class="hint" id="birthHint">年齢・和暦を自動計算します</p>
+          </div>
+          <div class="field">
+            <label class="lbl">年齢（自動）<span class="req">必須</span></label>
+            <input type="text" id="age" placeholder="30歳">
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label class="lbl">携帯番号<span class="req">必須</span></label>
+            <input type="tel" id="phone" placeholder="090 1234 5678">
+          </div>
+          <div class="field">
+            <label class="lbl">家族構成<span class="req">必須</span></label>
+            <input type="text" id="family" placeholder="単身 / 既婚（配偶者・子1人）">
+          </div>
+        </div>
+        <div class="field">
+          <label class="lbl">現住所<span class="req">必須</span></label>
+          <input type="text" id="address" placeholder="〒160-0022 東京都新宿区新宿1-1-1 ...">
+        </div>
+      </div>
+
+      <!-- 02 -->
+      <div class="card">
+        <div class="sec"><div class="no">2</div><h2>勤務先・年収・借入</h2></div>
+        <div class="row2">
+          <div class="field">
+            <label class="lbl">勤務先名称<span class="req">必須</span></label>
+            <input type="text" id="company" placeholder="株式会社サンプル">
+          </div>
+          <div class="field">
+            <label class="lbl">勤務先HP<span class="opt">未入力は「無」</span></label>
+            <input type="text" id="companyHp" placeholder="https://example.com/">
+          </div>
+        </div>
+        <div class="field">
+          <label class="lbl">勤務先住所<span class="req">必須</span></label>
+          <input type="text" id="companyAddr" placeholder="〒100-0001 東京都千代田区千代田1-1">
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label class="lbl">出向先・派遣先名称<span class="opt">なければ「無」</span></label>
+            <input type="text" id="dispatchName" value="無">
+          </div>
+          <div class="field">
+            <label class="lbl">派遣先HP<span class="opt">なければ「無」</span></label>
+            <input type="text" id="dispatchHp" value="無">
+          </div>
+        </div>
+        <div class="field">
+          <label class="lbl">派遣先住所<span class="opt">なければ「無」</span></label>
+          <input type="text" id="dispatchAddr" value="無">
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label class="lbl">勤続年数<span class="req">必須</span></label>
+            <input type="text" id="tenure" placeholder="3年">
+          </div>
+          <div class="field">
+            <label class="lbl">令和7年分年収<span class="req">必須</span></label>
+            <input type="text" id="income" placeholder="4,000,000円">
+          </div>
+        </div>
+        <div class="field">
+          <label class="lbl">社会保険の有無<span class="req">必須</span></label>
+          <div class="choices" id="shahoChoices">
+            <label class="choice on"><input type="radio" name="shaho" value="有" checked><span>有</span></label>
+            <label class="choice"><input type="radio" name="shaho" value="無"><span>無</span></label>
+          </div>
+        </div>
+
+        <div class="subbox">
+          <div class="subhead">
+            <b>借り入れ情報（<span id="debtCountLabel">0</span>件）</b>
+            <button type="button" class="btn small" id="addDebtBtn">＋ 借入を追加</button>
+          </div>
+          <div id="debtList"></div>
+          <p class="hint">0件のときは自動で「借り入れ件数【0件】・借入先【無】・借入残高【／】」になります。</p>
+        </div>
+      </div>
+
+      <!-- 03 -->
+      <div class="card">
+        <div class="sec"><div class="no">3</div><h2>家賃・預金・物件希望</h2></div>
+        <div class="row2">
+          <div class="field">
+            <label class="lbl">現在の家賃（自己負担）<span class="req">必須</span></label>
+            <input type="text" id="rentSelf" placeholder="自己負担3万円（普通賃貸）">
+          </div>
+          <div class="field">
+            <label class="lbl">会社負担<span class="req">必須</span></label>
+            <input type="text" id="rentCompany" placeholder="0万円 / 3万円">
+          </div>
+        </div>
+
+        <div class="subbox">
+          <div class="subhead">
+            <b>現在の預金額（全口座必須・「同じ」NG）</b>
+            <button type="button" class="btn small" id="addBankBalBtn">＋ 口座を追加</button>
+          </div>
+          <div id="bankBalList"></div>
+          <p class="hint">例：「ゆうちょ銀行 400万円」「常陽銀行 35万円」のように全口座を書いてください。</p>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label class="lbl">現在の投資不動産の収支<span class="opt">なければ「無」</span></label>
+            <input type="text" id="investBalance" value="無">
+          </div>
+          <div class="field">
+            <label class="lbl">戸建かマンションか<span class="req">必須</span></label>
+            <div class="choices" id="propTypeChoices">
+              <label class="choice on"><input type="radio" name="propType" value="戸建" checked><span>戸建</span></label>
+              <label class="choice"><input type="radio" name="propType" value="マンション"><span>マンション</span></label>
+            </div>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label class="lbl">内見状況・次回内見予定日<span class="req">必須</span></label>
+            <input type="text" id="viewing" placeholder="内見済み 12/1">
+          </div>
+          <div class="field">
+            <label class="lbl">希望収支<span class="req">必須</span></label>
+            <input type="text" id="desiredPayment" placeholder="月8万円以内">
+          </div>
+        </div>
+        <div class="field">
+          <label class="lbl">物件所在地（内見物件など）<span class="opt">任意</span></label>
+          <input type="text" id="propAddr" placeholder="〒160-0022 東京都新宿区新宿1-1-1">
+        </div>
+      </div>
+
+      <!-- 04 -->
+      <div class="card">
+        <div class="sec"><div class="no">4</div><h2>キャッシュバック（最終受付）</h2></div>
+        <div class="subbox cb">
+          <div class="subhead"><b>キャッシュバックの有無<span class="req">必須</span></b></div>
+          <div class="choices" id="cbChoices">
+            <label class="choice on"><input type="radio" name="cbStatus" value="なし" checked><span>なし</span></label>
+            <label class="choice"><input type="radio" name="cbStatus" value="あり"><span>あり</span></label>
+          </div>
+          <div id="cbAmountWrap" style="display:none;margin-top:10px">
+            <label class="lbl">キャッシュバック金額<span class="req">必須</span></label>
+            <input type="text" id="cbAmount" placeholder="例：50万円 / 500,000円">
+          </div>
+          <p class="hint" style="margin-top:8px;color:#8f1d17;font-weight:700">
+            この案件相談シートが最終受付です。ここで申告した内容が確定し、後出し（追加・変更）は受け付けません。
+          </p>
+          <label class="chk needed" style="margin-top:10px">
+            <input type="checkbox" id="cbFinalAck">
+            <span>キャッシュバックは本シートが最終受付で後出し不可であることを確認しました<span class="req">必須</span></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 05 -->
+      <div class="card">
+        <div class="sec"><div class="no">5</div><h2>備考・添付書類</h2></div>
+        <div class="row2">
+          <div class="field">
+            <label class="lbl">確定申告</label>
+            <div class="choices" id="taxChoices">
+              <label class="choice on"><input type="radio" name="tax" value="無" checked><span>無</span></label>
+              <label class="choice"><input type="radio" name="tax" value="有"><span>有</span></label>
+            </div>
+          </div>
+          <div class="field">
+            <label class="lbl">国家資格</label>
+            <input type="text" id="license" value="無" placeholder="無 / 資格名">
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label class="lbl">メイン口座（銀行・支店）<span class="req">必須</span></label>
+            <input type="text" id="mainBank" placeholder="ゆうちょ銀行 / 三井住友銀行 新宿支店">
+          </div>
+          <div class="field">
+            <label class="lbl">業種<span class="req">必須</span></label>
+            <input type="text" id="industry" placeholder="製造業 / 営業">
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label class="lbl">業務内容<span class="req">必須</span></label>
+            <input type="text" id="jobDesc" placeholder="事務職">
+          </div>
+          <div class="field">
+            <label class="lbl">定年・退職金<span class="req">必須</span></label>
+            <input type="text" id="retirement" placeholder="65歳・退職金有 / 75歳・不明">
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label class="lbl">車種</label>
+            <input type="text" id="carModel" value="無">
+          </div>
+          <div class="field">
+            <label class="lbl">車ローン</label>
+            <div class="choices" id="carLoanChoices">
+              <label class="choice on"><input type="radio" name="carLoan" value="無" checked><span>無</span></label>
+              <label class="choice"><input type="radio" name="carLoan" value="有"><span>有</span></label>
+            </div>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label class="lbl">最終学歴<span class="req">必須</span></label>
+            <input type="text" id="education" placeholder="大卒 / 高卒 / 専門卒">
+          </div>
+          <div class="field">
+            <label class="lbl">ご実家所在地<span class="req">必須</span></label>
+            <input type="text" id="parentsAddr" placeholder="東京都新宿区">
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="lbl">必要書類の添付（PDF・画像・複数選択可）<span class="req">必須</span></label>
+          <div class="drop" id="fileDrop">
+            <div><b>タップして書類を選択</b>（複数ファイルOK）</div>
+            <div class="hint" style="margin-top:4px">源泉徴収票・給与明細・CIC・身分証・ヒアリングシート・同意書・<b>預金エビデンス</b>など</div>
+            <input type="file" id="docFiles" multiple accept="application/pdf,image/*" style="display:none">
+          </div>
+          <div id="attachedList"></div>
+          <p class="hint">1ファイル8MBまで／合計20MBまで</p>
+        </div>
+
+        <div class="field">
+          <label class="lbl">添付書類チェック（抜け漏れ防止）</label>
+          <div class="chklist" id="docChecks">
+            <label class="chk needed"><input type="checkbox" value="預金エビデンス（通帳・残高明細）"><span>預金エビデンス（通帳・残高明細）<span class="req">必須</span></span></label>
+            <label class="chk"><input type="checkbox" value="令和7年分源泉徴収票"><span>令和7年分 源泉徴収票</span></label>
+            <label class="chk"><input type="checkbox" value="ヒアリングシート"><span>ヒアリングシート</span></label>
+            <label class="chk"><input type="checkbox" value="給与明細・賞与明細"><span>給与明細・賞与明細</span></label>
+            <label class="chk"><input type="checkbox" value="CIC・JICC・KSC"><span>CIC（本人開示）</span></label>
+            <label class="chk"><input type="checkbox" value="身分証コピー"><span>運転免許証・身分証</span></label>
+            <label class="chk"><input type="checkbox" value="個人情報/購入同意書・承諾書"><span>同意書・承諾書</span></label>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label class="lbl">顧客No.</label>
+            <input type="text" id="custNo" placeholder="自動採番（読み込み中…）">
+            <p class="hint" id="custNoHint">空欄なら自動採番。既存のお客様は「No.406」のように指定できます。</p>
+          </div>
+          <div class="field">
+            <label class="lbl">担当営業名<span class="req">必須</span></label>
+            <input type="text" id="staffName" placeholder="坂本">
+          </div>
+        </div>
+        <div class="field">
+          <label class="lbl">同行者（単独なら空欄）</label>
+          <input type="text" id="companionName" placeholder="単独 / 同行：武田">
+        </div>
+      </div>
+    </div>
+
+    <!-- 右カラム -->
+    <div class="sticky-col">
+      <div class="card">
+        <div class="sec"><div class="no">📋</div><h2>自動投稿プレビュー</h2></div>
+        <div class="ptabs">
+          <button type="button" class="ptab on" id="tab04">#04_案件相談シート</button>
+          <button type="button" class="ptab" id="tab05">#05_議事録</button>
+        </div>
+        <p class="hint" style="margin-bottom:10px" id="previewHint">送信すると #04 に書類付きで投稿され、#05 にも同じNo.で議事録が自動投稿されます。</p>
+        <pre class="preview" id="previewText"></pre>
+        <div class="foot-acts">
+          <button type="button" class="btn small" id="resetBtn">入力をリセット</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card done" id="doneCard">
+    <div class="sec"><div class="no">✓</div><h2>送信完了</h2></div>
+    <div class="big" id="doneNo">No.425</div>
+    <div id="doneMsg" style="font-size:13.5px"></div>
+    <div class="kv" id="doneKv"></div>
+    <div class="foot-acts">
+      <a class="btn primary" id="doneLink04" href="#" target="_blank" rel="noopener">#04 の投稿を開く</a>
+      <button type="button" class="btn" id="doneAgain">続けて入力する</button>
+    </div>
+  </div>
+</main>
+
+<div class="submitbar" id="submitBar">
+  <div class="state" id="stateText"></div>
+  <button type="button" class="btn primary" id="submitBtn">この内容で送信する</button>
+</div>
+
+<script>
+(function(){
+  /* ===== 通信先（このファイルには秘密情報を置かない） ===== */
+  var GAS_URL = 'https://script.google.com/macros/s/AKfycbzQ01bOeyh3u_yeJVU2w4pBH5uwCyZtVOvu4dCHUc5CgPZsrwrTi-jSAEmu04N5Kl2tHQ/exec';
+  var MAX_FILE = 8 * 1024 * 1024, MAX_TOTAL = 20 * 1024 * 1024;
+
+  function el(id){ return document.getElementById(id); }
+  function val(id){ return (el(id) && el(id).value || '').trim(); }
+  function valOrSlash(id){ var v = val(id); return v ? v : '／'; }
+  function rVal(name){ var c = document.querySelector('input[name="'+name+'"]:checked'); return c ? c.value : ''; }
+  function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  var debts = [];
+  var bankBals = [{ bank: '', amount: '' }];
+  var attachedFiles = [];
+  var activeTab = '04';
+  var CIRCLED = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩'];
+  var TEST = /(\?|&)test=1/.test(location.search);
+  var nextNo = null, sending = false;
+
+  if (TEST) el('testBadge').className = 'testbadge show';
+
+  function gasCall(action, extra, timeoutMs){
+    var body = { action: action, testMode: TEST };
+    if (extra) { for (var k in extra) { if (Object.prototype.hasOwnProperty.call(extra,k)) body[k] = extra[k]; } }
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var opts = {
+      method: 'POST',
+      credentials: 'omit',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body)
+    };
+    if (ctrl) { opts.signal = ctrl.signal; setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, timeoutMs || 60000); }
+    return fetch(GAS_URL, opts).then(function(r){
+      if (!r.ok) throw new Error('サーバー応答 '+r.status);
+      return r.json();
+    });
+  }
+
+  /* ===== 採番の取得 ===== */
+  function loadNextNo(){
+    gasCall('getNextNo', null, 30000).then(function(res){
+      if (!res || !res.ok) throw new Error((res&&res.message)||'採番を取得できませんでした');
+      nextNo = res.nextNo;
+      el('custNo').placeholder = '自動採番（次は No.' + res.nextNo + '）';
+      el('custNoHint').textContent = '空欄なら自動採番（次は No.' + res.nextNo + '／現在の最大 No.' + res.maxNo + '）。既存のお客様は「No.406」のように指定できます。';
+      el('stateText').textContent = '';
+      renderPreview();
+    }).catch(function(err){
+      el('custNo').placeholder = '自動採番';
+      el('custNoHint').textContent = '採番サーバーに接続できませんでした（' + err.message + '）。通信状況を確認して再読み込みしてください。';
+      el('stateText').textContent = '⚠ 採番サーバー未接続';
+    });
+  }
+
+  /* ===== ファイル ===== */
+  el('fileDrop').onclick = function(){ el('docFiles').click(); };
+  el('docFiles').addEventListener('change', function(e){
+    Array.from(e.target.files || []).forEach(function(f){ attachedFiles.push(f); });
+    e.target.value = '';
+    renderAttached();
+  });
+  function renderAttached(){
+    var box = el('attachedList');
+    box.innerHTML = attachedFiles.map(function(f, i){
+      var kb = Math.max(1, Math.round(f.size / 1024));
+      return '<div class="file-item"><span>📎 ' + esc(f.name) + ' (' + kb + 'KB)</span>' +
+        '<button type="button" class="btn small danger" data-del-f="'+i+'">削除</button></div>';
+    }).join('');
+    box.querySelectorAll('[data-del-f]').forEach(function(b){
+      b.onclick = function(){ attachedFiles.splice(+b.dataset.delF, 1); renderAttached(); };
+    });
+    renderPreview();
+  }
+  el('tab04').onclick = function(){ activeTab='04'; el('tab04').className='ptab on'; el('tab05').className='ptab'; renderPreview(); };
+  el('tab05').onclick = function(){ activeTab='05'; el('tab05').className='ptab on'; el('tab04').className='ptab'; renderPreview(); };
+
+  /* ===== 日付・年齢 ===== */
+  function todayIso(){
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0'+(d.getMonth()+1)).slice(-2) + '-' + ('0'+d.getDate()).slice(-2);
+  }
+  el('submitDate').value = todayIso();
+
+  function formatJpBirth(iso){
+    if(!iso) return '';
+    var p = iso.split('-').map(Number), y = p[0], m = p[1], d = p[2], era = '';
+    if (y >= 2019) era = 'R' + (y - 2018); else if (y >= 1989) era = 'H' + (y - 1988); else if (y >= 1926) era = 'S' + (y - 1925);
+    return (era ? '(' + era + ')' : '') + y + '年' + m + '月' + d + '日';
+  }
+  function calcAge(iso){
+    if(!iso) return '';
+    var p = iso.split('-').map(Number), t = new Date();
+    var a = t.getFullYear() - p[0];
+    if((t.getMonth()+1 < p[1]) || (t.getMonth()+1 === p[1] && t.getDate() < p[2])) a--;
+    return a + '歳';
+  }
+  el('birthDate').addEventListener('change', function(){
+    var a = calcAge(this.value);
+    if(a) el('age').value = a;
+    el('birthHint').textContent = this.value ? ('和暦表示：' + formatJpBirth(this.value)) : '年齢・和暦を自動計算します';
+    renderPreview();
+  });
+
+  /* ===== 借入 ===== */
+  function renderDebts(){
+    el('debtCountLabel').textContent = String(debts.length);
+    var box = el('debtList');
+    if(!debts.length){ box.innerHTML = ''; renderPreview(); return; }
+    box.innerHTML = debts.map(function(d, i){
+      var no = CIRCLED[i] || ('('+(i+1)+')');
+      return '<div style="background:#fff;border:1px solid #d5e1f5;border-radius:10px;padding:10px;margin-bottom:8px">' +
+        '<div class="subhead"><b>'+no+' 借入先</b><button type="button" class="btn small danger" data-del-debt="'+i+'">削除</button></div>' +
+        '<div class="row2">' +
+          '<div class="field" style="margin-bottom:6px"><input type="text" class="d-lender" data-i="'+i+'" value="'+esc(d.lender)+'" placeholder="例：㈱NTTドコモ"></div>' +
+          '<div class="field" style="margin-bottom:6px"><input type="text" class="d-bal" data-i="'+i+'" value="'+esc(d.balance)+'" placeholder="例：373千円/月"></div>' +
+        '</div></div>';
+    }).join('');
+    box.querySelectorAll('[data-del-debt]').forEach(function(b){
+      b.onclick = function(){ debts.splice(+b.dataset.delDebt, 1); renderDebts(); };
+    });
+    box.querySelectorAll('.d-lender').forEach(function(inp){
+      inp.oninput = function(){ debts[+inp.dataset.i].lender = inp.value; renderPreview(); };
+    });
+    box.querySelectorAll('.d-bal').forEach(function(inp){
+      inp.oninput = function(){ debts[+inp.dataset.i].balance = inp.value; renderPreview(); };
+    });
+    renderPreview();
+  }
+  el('addDebtBtn').onclick = function(){ debts.push({ lender:'', balance:'' }); renderDebts(); };
+
+  /* ===== 預金口座 ===== */
+  function renderBankBals(){
+    var box = el('bankBalList');
+    box.innerHTML = bankBals.map(function(b, i){
+      return '<div class="row2" style="margin-bottom:8px;align-items:center">' +
+        '<input type="text" class="bb-bank" data-i="'+i+'" value="'+esc(b.bank)+'" placeholder="銀行名（例：ゆうちょ銀行）">' +
+        '<div style="display:flex;gap:6px"><input type="text" class="bb-amt" data-i="'+i+'" value="'+esc(b.amount)+'" placeholder="例：400万円">' +
+        (bankBals.length > 1 ? '<button type="button" class="btn small danger" data-del-bb="'+i+'">×</button>' : '') +
+        '</div></div>';
+    }).join('');
+    box.querySelectorAll('[data-del-bb]').forEach(function(btn){
+      btn.onclick = function(){ bankBals.splice(+btn.dataset.delBb, 1); renderBankBals(); };
+    });
+    box.querySelectorAll('.bb-bank').forEach(function(inp){
+      inp.oninput = function(){ bankBals[+inp.dataset.i].bank = inp.value; renderPreview(); };
+    });
+    box.querySelectorAll('.bb-amt').forEach(function(inp){
+      inp.oninput = function(){ bankBals[+inp.dataset.i].amount = inp.value; renderPreview(); };
+    });
+    renderPreview();
+  }
+  el('addBankBalBtn').onclick = function(){ bankBals.push({ bank:'', amount:'' }); renderBankBals(); };
+
+  /* ===== ラジオ ===== */
+  document.querySelectorAll('.choices input[type=radio]').forEach(function(r){
+    r.addEventListener('change', function(){
+      r.closest('.choices').querySelectorAll('.choice').forEach(function(c){ c.classList.remove('on'); });
+      r.closest('.choice').classList.add('on');
+      renderPreview();
+    });
+  });
+
+  /* ===== CB ===== */
+  function syncCb(){
+    var yes = rVal('cbStatus') === 'あり';
+    el('cbAmountWrap').style.display = yes ? 'block' : 'none';
+    renderPreview();
+  }
+  document.querySelectorAll('input[name=cbStatus]').forEach(function(r){ r.addEventListener('change', syncCb); });
+  el('cbAmount').addEventListener('input', renderPreview);
+  el('cbFinalAck').addEventListener('change', renderPreview);
+
+  function cbText(){
+    var st = rVal('cbStatus') || 'なし';
+    if (st === 'あり') return 'あり（' + (val('cbAmount') || '金額未入力') + '）／最終受付・後出し不可';
+    return 'なし（最終受付・後出し不可）';
+  }
+  function evidenceOk(){
+    if (document.querySelector('#docChecks input[value="預金エビデンス（通帳・残高明細）"]').checked) return true;
+    return attachedFiles.some(function(f){ return /預金|通帳|エビデンス|残高/.test(f.name); });
+  }
+
+  /* ===== 警告 ===== */
+  function checkWarnings(){
+    var warns = [], errs = [];
+    var balText = bankBals.map(function(b){ return (b.bank+' '+b.amount).trim(); }).join(' ');
+    if(/同じ/.test(balText)) errs.push('預金枠に「同じ」は使えません。全口座の名称と金額を記載してください。');
+    if(!bankBals.some(function(b){ return b.amount.trim(); })) warns.push('預金額が未入力です（全口座必須記載ルール）');
+    if(!val('viewing')) warns.push('「次回内見予定日／内見状況」が未入力です（原則：内見後に提出）');
+    if(!evidenceOk()) warns.push('預金エビデンス（通帳・残高明細）の添付・確認がありません（送信できません）');
+    if(!attachedFiles.length) warns.push('必要書類が未添付です（1件以上必須）');
+    if(!el('cbFinalAck').checked) warns.push('キャッシュバック「最終受付・後出し不可」の確認チェックが未入力です');
+    if(rVal('cbStatus') === 'あり' && !val('cbAmount')) warns.push('キャッシュバック金額が未入力です');
+
+    var eb = el('errBox'), wb = el('warnBox');
+    eb.className = 'banner err' + (errs.length ? ' show' : '');
+    eb.innerHTML = errs.join('<br>');
+    wb.className = 'banner warn' + (warns.length ? ' show' : '');
+    wb.innerHTML = '<b>確認：</b>' + warns.join(' ／ ');
+  }
+
+  /* ===== プレビュー ===== */
+  function noLabel(){
+    var c = val('custNo');
+    var m = c.match(/No\.?\s*(\d+)/i) || c.match(/^(\d+)$/);
+    if (m && !/自動/.test(c)) return 'No.' + m[1];
+    return nextNo ? ('No.' + nextNo) : 'No.（自動採番）';
+  }
+
+  function renderPreview(){
+    checkWarnings();
+    var sd = val('submitDate').replace(/-/g, '/');
+    var bStr = val('birthDate') ? formatJpBirth(val('birthDate')) : '／';
+    var balLines = bankBals.filter(function(b){ return b.bank.trim() || b.amount.trim(); }).map(function(b){
+      return (b.bank.trim() ? b.bank.trim() + ' ' : '') + (b.amount.trim() || '／');
+    });
+    var balJoined = balLines.length ? balLines.join(' ／ ') : '／';
+    var fileNames = attachedFiles.map(function(f){ return f.name; });
+    var evText = evidenceOk() ? '添付あり / 確認済' : '未確認';
+    var nl = noLabel();
+
+    if(activeTab === '04'){
+      var L = [];
+      if (TEST) L.push('【テスト送信】※本番の #04_案件相談シート には投稿していません');
+      L.push('@kari');
+      L.push('');
+      L.push(sd || 'YYYY/MM/DD');
+      L.push('お世話になっております。');
+      L.push('《案件相談シート》 ' + nl);
+      L.push('【' + rVal('allowance') + '】');
+      L.push('・氏名【' + (val('nameKanji') || '〇〇') + '(' + (val('nameKana') || '〇〇') + ')様】');
+      L.push('・生年月日【' + bStr + '】');
+      L.push('・年齢【' + valOrSlash('age') + '】');
+      L.push('・携帯番号【' + valOrSlash('phone') + '】');
+      L.push('・住所【' + valOrSlash('address') + '】');
+      L.push('・勤務先名称【' + valOrSlash('company') + '】');
+      L.push('・勤務先HP【' + (val('companyHp') || '無') + '】');
+      L.push('・勤務先住所【' + valOrSlash('companyAddr') + '】');
+      L.push('・出向先名称【' + (val('dispatchName') || '無') + '】');
+      L.push('・派遣先HP【' + (val('dispatchHp') || '無') + '】');
+      L.push('・派遣先住所【' + (val('dispatchAddr') || '無') + '】');
+      L.push('・勤続年数【' + valOrSlash('tenure') + '】');
+      L.push('・令和7年分年収【' + valOrSlash('income') + '】');
+      L.push('・借り入れ件数【' + debts.length + '件】');
+      if(!debts.length){
+        L.push('・借入先【無】');
+        L.push('・借入残高【／】');
+      } else {
+        debts.forEach(function(d, i){
+          var no = CIRCLED[i] || ('('+(i+1)+')');
+          L.push('・借入先【' + no + ' ' + (d.lender.trim() || '／') + '】');
+          L.push('・借入残高【' + (d.balance.trim() || '／') + '】');
+        });
+      }
+      L.push('・現在の家賃(賃貸の場合)【' + valOrSlash('rentSelf') + '】');
+      L.push('・会社負担【' + valOrSlash('rentCompany') + '】');
+      L.push('・現在の預金額【' + balJoined + '】');
+      L.push('・預金エビデンス【' + evText + '】');
+      L.push('・現在の投資不動産の収支【' + (val('investBalance') || '無') + '】');
+      L.push('・戸建かマンションかどちら【' + rVal('propType') + '】');
+      L.push('・家族構成【' + valOrSlash('family') + '】');
+      L.push('・社会保険の有無【' + rVal('shaho') + '】');
+      L.push('・次回内見予定日【' + valOrSlash('viewing') + '】');
+      if(val('propAddr')) L.push(val('propAddr'));
+      L.push('・希望収支【' + valOrSlash('desiredPayment') + '】');
+      L.push('・キャッシュバック【' + cbText() + '】');
+      L.push('～備考～');
+      L.push('・確定申告【' + rVal('tax') + '】');
+      L.push('・国家資格【' + (val('license') || '無') + '】');
+      L.push('・メイン口座【' + valOrSlash('mainBank') + '】');
+      L.push('・車種【' + (val('carModel') || '無') + '】');
+      L.push('・車ローン【' + rVal('carLoan') + '】');
+      L.push('・業種【' + valOrSlash('industry') + '】');
+      L.push('・業務内容【' + valOrSlash('jobDesc') + '】');
+      L.push('・定年・退職金【' + valOrSlash('retirement') + '】');
+      L.push('・最終学歴【' + valOrSlash('education') + '】');
+      L.push('・ご実家所在地【' + valOrSlash('parentsAddr') + '】');
+      if(fileNames.length){ L.push(''); L.push('【添付ファイル（' + fileNames.length + '件）】' + fileNames.join(' / ')); }
+      L.push('');
+      L.push('--- スレッド2投目 ---');
+      L.push(sd + ' @嶺田 勝');
+      L.push('お客様名：' + (val('nameKanji') || '〇〇') + '様');
+      L.push((val('companionName') ? '同行：' + val('companionName') : '単独') + '：' + (val('staffName') || '担当'));
+      L.push('案件相談シートになります！宜しくお願い致します！');
+      el('previewText').textContent = L.join('\n');
+    } else {
+      var staff = val('staffName') || '担当未入力';
+      var comp = val('companionName');
+      var G = [
+        '━━━━━━━━━━━━━━━━━━━━',
+        nl + ' ' + (val('nameKanji') || '〇〇') + '様',
+        ':star:' + (sd || 'YYYY/MM/DD') + ' ' + staff,
+        'TO：@' + staff + ' @武田 勇成/常務 @嶺田 勝 @藪 龍之輔/業務部（主任）',
+        '',
+        '件名：' + nl + ' ' + (val('nameKanji') || '〇〇') + '様 案件相談シート提出・銀行選定および審査進行の件',
+        '',
+        '内容：',
+        (val('nameKanji') || '〇〇') + '様（' + valOrSlash('age') + '／' + valOrSlash('family') + '／年収' + valOrSlash('income') + '）の案件相談シートを #04_案件相談シート へ提出いたしました。',
+        '・希望物件：' + rVal('propType') + '（' + valOrSlash('desiredPayment') + '）',
+        '・内見状況：' + valOrSlash('viewing'),
+        '・添付書類：' + (fileNames.length ? fileNames.join('・') + '（' + fileNames.length + '件）' : '未添付'),
+        '・預金エビデンス【' + evText + '】',
+        '・キャッシュバック【' + cbText() + '】',
+        '・#04投稿：https://martial-arts-ghd.slack.com/archives/…',
+        '',
+        '【次のアクション】',
+        '・業務部（嶺田・藪）／（翌営業日まで）投げ先（自社・東洋建設ホーム等）決定および銀行選定',
+        '・' + staff + '／（審査結果受領後）金融機関への打診および必要書類の追加回収',
+        '',
+        'ご確認よろしくお願いいたします。',
+        '━━━━━━━━━━━━━━━━━━━━'
+      ];
+      el('previewText').textContent = G.join('\n');
+    }
+  }
+
+  document.querySelectorAll('input,select,textarea').forEach(function(inp){
+    inp.addEventListener('input', renderPreview);
+    inp.addEventListener('change', function(){ renderPreview(); if(inp.name === 'cbStatus') syncCb(); });
+  });
+
+  el('resetBtn').onclick = function(){
+    if(!confirm('入力をリセットしますか？')) return;
+    document.querySelectorAll('input[type=text],input[type=tel],input[type=date]').forEach(function(i){ i.value = ''; });
+    el('submitDate').value = todayIso();
+    el('dispatchName').value = '無';
+    el('dispatchHp').value = '無';
+    el('dispatchAddr').value = '無';
+    el('investBalance').value = '無';
+    el('license').value = '無';
+    el('carModel').value = '無';
+    el('cbFinalAck').checked = false;
+    document.querySelectorAll('#docChecks input').forEach(function(c){ c.checked = false; });
+    debts = [];
+    bankBals = [{ bank: '', amount: '' }];
+    attachedFiles = [];
+    renderAttached();
+    renderDebts();
+    renderBankBals();
+    syncCb();
+  };
+
+  /* ===== 送信 ===== */
+  function collectPayload(){
+    return {
+      submitDate: val('submitDate'),
+      allowance: rVal('allowance'),
+      nameKanji: val('nameKanji'),
+      nameKana: val('nameKana'),
+      birthDate: val('birthDate'),
+      age: val('age'),
+      phone: val('phone'),
+      family: val('family'),
+      address: val('address'),
+      company: val('company'),
+      companyHp: val('companyHp'),
+      companyAddr: val('companyAddr'),
+      dispatchName: val('dispatchName'),
+      dispatchHp: val('dispatchHp'),
+      dispatchAddr: val('dispatchAddr'),
+      tenure: val('tenure'),
+      income: val('income'),
+      debts: debts.map(function(d){ return { lender: d.lender, balance: d.balance }; }),
+      rentSelf: val('rentSelf'),
+      rentCompany: val('rentCompany'),
+      bankBals: bankBals.map(function(b){ return { bank: b.bank, amount: b.amount }; }),
+      investBalance: val('investBalance'),
+      propType: rVal('propType'),
+      viewing: val('viewing'),
+      desiredPayment: val('desiredPayment'),
+      propAddr: val('propAddr'),
+      tax: rVal('tax'),
+      license: val('license'),
+      mainBank: val('mainBank'),
+      industry: val('industry'),
+      jobDesc: val('jobDesc'),
+      retirement: val('retirement'),
+      carModel: val('carModel'),
+      carLoan: rVal('carLoan'),
+      education: val('education'),
+      parentsAddr: val('parentsAddr'),
+      shaho: rVal('shaho'),
+      cbStatus: rVal('cbStatus'),
+      cbAmount: val('cbAmount'),
+      cbFinalAck: el('cbFinalAck').checked,
+      docChecks: Array.from(document.querySelectorAll('#docChecks input:checked')).map(function(c){ return c.value; }),
+      evidenceOk: evidenceOk(),
+      custNo: val('custNo'),
+      staffName: val('staffName'),
+      companionName: val('companionName')
+    };
+  }
+
+  function requiredMissing(p){
+    var need = [['nameKanji','お客様氏名'],['birthDate','生年月日'],['phone','携帯番号'],['family','家族構成'],['address','現住所'],
+      ['company','勤務先名称'],['companyAddr','勤務先住所'],['tenure','勤続年数'],['income','年収'],['rentSelf','現在の家賃'],
+      ['rentCompany','会社負担'],['viewing','内見状況・次回内見予定日'],['desiredPayment','希望収支'],['mainBank','メイン口座'],
+      ['industry','業種'],['jobDesc','業務内容'],['retirement','定年・退職金'],['education','最終学歴'],['parentsAddr','ご実家所在地'],
+      ['staffName','担当営業名']];
+    var miss = need.filter(function(n){ return !String(p[n[0]]||'').trim(); }).map(function(n){ return n[1]; });
+    if(!p.bankBals.some(function(b){ return String(b.amount||'').trim(); })) miss.push('現在の預金額（全口座）');
+    if(!p.evidenceOk) miss.push('預金エビデンス（通帳・残高明細）の添付・確認');
+    if(!attachedFiles.length) miss.push('必要書類の添付（1件以上）');
+    if(p.cbStatus === 'あり' && !String(p.cbAmount||'').trim()) miss.push('キャッシュバック金額');
+    if(!p.cbFinalAck) miss.push('キャッシュバック最終受付の確認チェック');
+    return miss;
+  }
+
+  function readFileB64(f){
+    return new Promise(function(resolve, reject){
+      var r = new FileReader();
+      r.onload = function(){
+        var s = String(r.result || '');
+        var i = s.indexOf(',');
+        resolve({ name: f.name, mimeType: f.type || 'application/octet-stream', size: f.size, data: i >= 0 ? s.slice(i+1) : s });
+      };
+      r.onerror = function(){ reject(new Error('ファイル読み込みに失敗: ' + f.name)); };
+      r.readAsDataURL(f);
+    });
+  }
+
+  function showError(msg){
+    var eb = el('errBox');
+    eb.className = 'banner err show';
+    eb.innerHTML = esc(msg).replace(/\n/g, '<br>');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  el('submitBtn').onclick = function(){
+    if (sending) return;
+    var p = collectPayload();
+    var miss = requiredMissing(p);
+    if (miss.length){ showError('未入力の必須項目があります：' + miss.join('、')); return; }
+    var total = attachedFiles.reduce(function(s,f){ return s + f.size; }, 0);
+    var big = attachedFiles.filter(function(f){ return f.size > MAX_FILE; });
+    if (big.length){ showError('1件8MBを超えるファイルがあります：' + big.map(function(f){return f.name;}).join('、')); return; }
+    if (total > MAX_TOTAL){ showError('添付の合計が20MBを超えています。ファイルを分けてください。'); return; }
+
+    var label = noLabel();
+    var msg = (TEST ? '【テスト送信】#98_アプリテスト へ送信します。' : 'この内容で送信します。') + '\n\n' +
+      label + '／' + p.nameKanji + '様\n' +
+      '・キャッシュバック：' + cbText() + '\n' +
+      '・添付：' + attachedFiles.length + '件\n\n' +
+      (TEST ? '' : '#04_案件相談シート と #05_議事録 に自動投稿されます。よろしいですか？');
+    if (!confirm(msg)) return;
+
+    sending = true;
+    el('submitBtn').disabled = true;
+    el('submitBtn').textContent = '送信中…';
+    el('stateText').textContent = 'アップロードしています…';
+    el('errBox').className = 'banner err';
+
+    Promise.all(attachedFiles.map(readFileB64)).then(function(files){
+      p.files = files;
+      el('stateText').textContent = 'Slackへ投稿しています…';
+      return gasCall('submitConsultation', { payload: p }, 180000);
+    }).then(function(res){
+      if(!res || !res.ok) throw new Error((res && res.message) || '送信できませんでした');
+      sending = false;
+      el('submitBtn').disabled = false;
+      el('submitBtn').textContent = 'この内容で送信する';
+      el('stateText').textContent = '';
+      el('formArea').style.display = 'none';
+      el('submitBar').style.display = 'none';
+      el('doneCard').className = 'card done show';
+      el('doneNo').textContent = res.noLabel + (res.testMode ? '（テスト）' : '');
+      var warnHtml = (res.warnings && res.warnings.length)
+        ? '<div class="banner warn show" style="margin-top:10px"><b>確認：</b>' + esc(res.warnings.join(' / ')) + '</div>' : '';
+      el('doneMsg').innerHTML = (res.testMode
+        ? 'テスト送信が完了しました。<b>#98_アプリテスト</b> に本文・スレッド・議事録文面が投稿されています（本番の #04/#05 には投稿していません）。'
+        : '<b>#04_案件相談シート</b> に必要書類付きで投稿し、<b>#05_議事録</b> に議事録を自動投稿しました。') + warnHtml;
+      var kv = [];
+      kv.push(['顧客No.', res.noLabel]);
+      kv.push(['担当', p.staffName + (p.companionName ? '（同行：' + p.companionName + '）' : '（単独）')]);
+      kv.push(['キャッシュバック', cbText()]);
+      kv.push(['添付', (res.files || []).join(' / ') + '（' + (res.uploaded || 0) + '件をSlack添付）']);
+      if (res.driveFolder) kv.push(['Drive保存先', res.driveFolder]);
+      if (res.testMode) kv.push(['投稿先', '#98_アプリテスト']);
+      el('doneKv').innerHTML = kv.map(function(r){ return '<b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span>'; }).join('');
+      if (res.permalink04) { el('doneLink04').href = res.permalink04; el('doneLink04').style.display = 'inline-flex'; }
+      else { el('doneLink04').style.display = 'none'; }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      loadNextNo();
+    }).catch(function(err){
+      sending = false;
+      el('submitBtn').disabled = false;
+      el('submitBtn').textContent = 'この内容で送信する';
+      el('stateText').textContent = '';
+      showError('送信できませんでした：' + err.message + '\n通信状況を確認して、もう一度送信してください。');
+    });
+  };
+
+  el('doneAgain').onclick = function(){
+    location.reload();
+  };
+
+  /* ===== 起動 ===== */
+  renderDebts();
+  renderBankBals();
+  syncCb();
+  loadNextNo();
+})();
+</script>
+</body>
+</html>
