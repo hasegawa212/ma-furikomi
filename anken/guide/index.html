@@ -518,7 +518,7 @@
     elapsed = 0;
     showSlide();
     if (playing){ lastTs = 0; }
-    else { playBtn.textContent = '▶ 自動再生'; }
+    else { playBtn.textContent = '▶ 自動再生'; playBtn.setAttribute('aria-label','自動再生'); }
   }
 
   nextBtn.addEventListener('click', function(){
