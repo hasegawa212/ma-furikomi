@@ -93,7 +93,7 @@
     text-shadow:0 1px 16px rgba(0,0,0,.6)}
   .sign{margin:clamp(20px,3.4vh,34px) 0 0;padding-top:clamp(14px,2.2vh,20px);
     border-top:1px solid rgba(200,163,79,.5);display:inline-block;
-    font-size:calc(clamp(12px,1.4vw,16px) * var(--ts));letter-spacing:.14em;color:rgba(255,255,255,.82)}
+    font-size:calc(clamp(13px,1.4vw,16px) * var(--ts));letter-spacing:.14em;color:rgba(255,255,255,.82)}
   .sign b{font-family:var(--serif);font-weight:600;font-size:1.18em;letter-spacing:.16em;color:#fff}
   .rule{width:clamp(34px,4.4vw,58px);height:2px;background:linear-gradient(90deg,var(--gold),rgba(200,163,79,0));
     margin:0 0 clamp(18px,3vh,28px);border-radius:2px}
@@ -186,19 +186,20 @@
       padding:calc(78px + env(safe-area-inset-top)) 22px calc(150px + env(safe-area-inset-bottom))}
     .txt{max-width:100%}
     .kicker{letter-spacing:.36em}
-    .h .ln{white-space:normal}
+    .h .ln{white-space:nowrap}
     .sign{margin-left:auto;margin-right:auto}
     .rule{margin-left:auto;margin-right:auto}
     .btns{justify-content:center}
     .btn .lbl{display:none}
     .btn{padding:0 10px}
   }
-  @media (max-width: 520px){
+  @media (max-width: 560px){
     .btns{gap:5px}
     .btn{height:36px;padding:0 9px;font-size:11px}
     .btn.play{width:44px;height:44px}
     .sep{margin:0 2px}
     .chrome{padding-top:34px}
+    #fsBtn{display:none}
   }
   @media (max-height: 480px) and (min-aspect-ratio: 1/1){
     .scene{padding-top:calc(58px + env(safe-area-inset-top));padding-bottom:calc(96px + env(safe-area-inset-bottom))}
@@ -443,6 +444,26 @@
     if(!keepBg) setBg(idx);
     elapsed = 0;
     updateProgress();
+    window.requestAnimationFrame(fitText);
+  }
+
+  /* shrink a headline only as much as needed so no authored line breaks mid-word */
+  function fitText(){
+    scenes.forEach(function(sc){
+      var h = sc.querySelector('.h');
+      var box = sc.querySelector('.txt');
+      if(!h || !box) return;
+      h.style.fontSize = '';
+      var avail = box.clientWidth;
+      if(!avail) return;
+      var guard = 0;
+      while(h.scrollWidth > avail + 1 && guard < 16){
+        var fs = parseFloat(window.getComputedStyle(h).fontSize);
+        if(!fs) break;
+        h.style.fontSize = (fs - 1) + 'px';
+        guard++;
+      }
+    });
   }
 
   /* ---------- progress ---------- */
@@ -617,6 +638,7 @@
     var label = size === 'large' ? '文字 大' : '文字 標準';
     document.getElementById('sizeLbl').textContent = label;
     document.getElementById('sizeLbl2').textContent = label;
+    window.requestAnimationFrame(fitText);
     showChrome(true);
   }
   function setSpeed(){
@@ -709,6 +731,13 @@
   document.addEventListener('visibilitychange', function(){
     if(document.hidden && playing) pause();
   });
+
+  var rzTimer = null;
+  window.addEventListener('resize', function(){
+    clearTimeout(rzTimer);
+    rzTimer = setTimeout(function(){ fitText(); updateProgress(); }, 150);
+  });
+  window.addEventListener('orientationchange', function(){ setTimeout(fitText, 300); });
 
   /* fullscreen not available on iPhone Safari: hide the button */
   if(!(document.fullscreenEnabled || document.webkitFullscreenEnabled)){
