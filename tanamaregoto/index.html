@@ -87,6 +87,7 @@
     font-size:calc(clamp(25px,4.4vw,54px) * var(--ts));
     text-shadow:0 2px 30px rgba(0,0,0,.62),0 1px 3px rgba(0,0,0,.4)}
   .h .ln{display:block;white-space:nowrap}
+  .nw{white-space:nowrap}
   .h.big{font-size:calc(clamp(32px,6.4vw,82px) * var(--ts));line-height:1.42;letter-spacing:.04em}
   .sub{margin:clamp(16px,2.8vh,28px) 0 0;font-size:calc(clamp(13px,1.5vw,19px) * var(--ts));
     line-height:1.9;color:rgba(255,255,255,.8);letter-spacing:.06em;font-weight:500;
@@ -186,7 +187,7 @@
       padding:calc(78px + env(safe-area-inset-top)) 22px calc(150px + env(safe-area-inset-bottom))}
     .txt{max-width:100%}
     .kicker{letter-spacing:.36em}
-    .h .ln{white-space:nowrap}
+    .h .ln{white-space:normal}
     .sign{margin-left:auto;margin-right:auto}
     .rule{margin-left:auto;margin-right:auto}
     .btns{justify-content:center}
@@ -235,7 +236,7 @@
       <div class="txt">
         <p class="kicker">2026 — Message to the team</p>
         <h2 class="h">
-          <span class="ln">株式会社 Martial Arts</span>
+          <span class="ln"><span class="nw">株式会社 Martial Arts</span></span>
           <span class="ln">のみなさんへ</span>
         </h2>
         <p class="sub">社長からのショートメッセージです。</p>
@@ -258,7 +259,7 @@
         <h2 class="h">
           <span class="ln">小さなお願いも、</span>
           <span class="ln">急な相談も、</span>
-          <span class="ln">すべて「あなたへの信頼」と</span>
+          <span class="ln">すべて<span class="nw">「あなたへの信頼」</span>と</span>
           <span class="ln">「チャンス」のテスト。</span>
         </h2>
       </div>
@@ -270,7 +271,7 @@
           <span class="ln">言われたこと＋1の</span>
           <span class="ln">スピードと丁寧さで</span>
           <span class="ln">応えた人が、</span>
-          <span class="ln">次の大きな仕事を任される。</span>
+          <span class="ln">次の大きな仕事を<span class="nw">任される</span>。</span>
         </h2>
         <p class="sub">＋1は、能力より、姿勢。</p>
       </div>
