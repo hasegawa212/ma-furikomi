@@ -102,7 +102,7 @@
   <div class="banner info">
     <b>運用ルール（#04_案件相談シート）：</b><br>
     ① <b>内見後</b>に提出（キャンセル時は削除 → 再確定時に再提出）<br>
-    ② <b>預金枠は全口座必須</b>（「同じ」「空欄」NG）＋ <b>預金エビデンス（通帳・残高明細）の添付が必須</b><br>
+    ② <b>預金枠は全口座必須</b>（「同じ」「空欄」NG）＋ <b>預金エビデンス（通帳・残高明細）は任意</b>（あれば添付）<br>
     ③ 該当なしは空欄にせず <b>「無」または「／」</b> を自動入力<br>
     ④ 送信すると <b>@kari</b> メンション＋必要書類付きで投稿され、<b>#05_議事録</b> にも自動で議事録が投稿されます
   </div>
@@ -246,11 +246,11 @@
 
         <div class="subbox">
           <div class="subhead">
-            <b>現在の預金額（全口座必須・「同じ」NG）</b>
+            <b>現在の預金額（全口座必須・「同じ」NG）<span class="req">必須</span></b>
             <button type="button" class="btn small" id="addBankBalBtn">＋ 口座を追加</button>
           </div>
           <div id="bankBalList"></div>
-          <p class="hint">例：「ゆうちょ銀行 400万円」「常陽銀行 35万円」のように全口座を書いてください。</p>
+          <p class="hint">例：「ゆうちょ銀行 400万円」「常陽銀行 35万円」のように<b>全口座の銀行名と金額</b>を書いてください（空欄不可）。</p>
         </div>
 
         <div class="row2">
@@ -369,17 +369,17 @@
           <label class="lbl">必要書類の添付（PDF・画像・複数選択可）<span class="req">必須</span></label>
           <div class="drop" id="fileDrop">
             <div><b>タップして書類を選択</b>（複数ファイルOK）</div>
-            <div class="hint" style="margin-top:4px">源泉徴収票・給与明細・CIC・身分証・ヒアリングシート・同意書・<b>預金エビデンス</b>など</div>
+            <div class="hint" style="margin-top:4px">源泉徴収票・給与明細・CIC・身分証・ヒアリングシート・同意書など（<b>預金エビデンスは任意</b>・あれば添付）</div>
             <input type="file" id="docFiles" multiple accept="application/pdf,image/*" style="display:none">
           </div>
           <div id="attachedList"></div>
-          <p class="hint">1ファイル8MBまで／合計20MBまで</p>
+          <p class="hint">1ファイル8MBまで／合計20MBまで（預金エビデンスは未添付でも送信できます）</p>
         </div>
 
         <div class="field">
           <label class="lbl">添付書類チェック（抜け漏れ防止）</label>
           <div class="chklist" id="docChecks">
-            <label class="chk needed"><input type="checkbox" value="預金エビデンス（通帳・残高明細）"><span>預金エビデンス（通帳・残高明細）<span class="req">必須</span></span></label>
+            <label class="chk"><input type="checkbox" value="預金エビデンス（通帳・残高明細）"><span>預金エビデンス（通帳・残高明細）<span class="opt">任意・あれば</span></span></label>
             <label class="chk"><input type="checkbox" value="令和7年分源泉徴収票"><span>令和7年分 源泉徴収票</span></label>
             <label class="chk"><input type="checkbox" value="ヒアリングシート"><span>ヒアリングシート</span></label>
             <label class="chk"><input type="checkbox" value="給与明細・賞与明細"><span>給与明細・賞与明細</span></label>
@@ -577,8 +577,8 @@
     var box = el('bankBalList');
     box.innerHTML = bankBals.map(function(b, i){
       return '<div class="row2" style="margin-bottom:8px;align-items:center">' +
-        '<input type="text" class="bb-bank" data-i="'+i+'" value="'+esc(b.bank)+'" placeholder="銀行名（例：ゆうちょ銀行）">' +
-        '<div style="display:flex;gap:6px"><input type="text" class="bb-amt" data-i="'+i+'" value="'+esc(b.amount)+'" placeholder="例：400万円">' +
+        '<input type="text" class="bb-bank" data-i="'+i+'" value="'+esc(b.bank)+'" placeholder="銀行名（例：ゆうちょ銀行）" required aria-required="true">' +
+        '<div style="display:flex;gap:6px"><input type="text" class="bb-amt" data-i="'+i+'" value="'+esc(b.amount)+'" placeholder="例：400万円" required aria-required="true">' +
         (bankBals.length > 1 ? '<button type="button" class="btn small danger" data-del-bb="'+i+'">×</button>' : '') +
         '</div></div>';
     }).join('');
@@ -629,9 +629,8 @@
     var warns = [], errs = [];
     var balText = bankBals.map(function(b){ return (b.bank+' '+b.amount).trim(); }).join(' ');
     if(/同じ/.test(balText)) errs.push('預金枠に「同じ」は使えません。全口座の名称と金額を記載してください。');
-    if(!bankBals.some(function(b){ return b.amount.trim(); })) warns.push('預金額が未入力です（全口座必須記載ルール）');
+    if(bankBals.some(function(b){ return !b.bank.trim() || !b.amount.trim(); })) warns.push('預金額が未入力の口座があります（全口座必須記載ルール）');
     if(!val('viewing')) warns.push('「次回内見予定日／内見状況」が未入力です（原則：内見後に提出）');
-    if(!evidenceOk()) warns.push('預金エビデンス（通帳・残高明細）の添付・確認がありません（送信できません）');
     if(!attachedFiles.length) warns.push('必要書類が未添付です（1件以上必須）');
     if(!el('cbFinalAck').checked) warns.push('キャッシュバック「最終受付・後出し不可」の確認チェックが未入力です');
     if(rVal('cbStatus') === 'あり' && !val('cbAmount')) warns.push('キャッシュバック金額が未入力です');
@@ -660,7 +659,7 @@
     });
     var balJoined = balLines.length ? balLines.join(' ／ ') : '／';
     var fileNames = attachedFiles.map(function(f){ return f.name; });
-    var evText = evidenceOk() ? '添付あり / 確認済' : '未確認';
+    var evText = evidenceOk() ? '添付あり' : 'なし（任意）';
     var nl = noLabel();
 
     if(activeTab === '04'){
@@ -842,8 +841,7 @@
       ['industry','業種'],['jobDesc','業務内容'],['retirement','定年・退職金'],['education','最終学歴'],['parentsAddr','ご実家所在地'],
       ['staffName','担当営業名']];
     var miss = need.filter(function(n){ return !String(p[n[0]]||'').trim(); }).map(function(n){ return n[1]; });
-    if(!p.bankBals.some(function(b){ return String(b.amount||'').trim(); })) miss.push('現在の預金額（全口座）');
-    if(!p.evidenceOk) miss.push('預金エビデンス（通帳・残高明細）の添付・確認');
+    if(p.bankBals.some(function(b){ return !String(b.bank||'').trim() || !String(b.amount||'').trim(); })) miss.push('現在の預金額（全口座：銀行名・金額とも必須）');
     if(!attachedFiles.length) miss.push('必要書類の添付（1件以上）');
     if(p.cbStatus === 'あり' && !String(p.cbAmount||'').trim()) miss.push('キャッシュバック金額');
     if(!p.cbFinalAck) miss.push('キャッシュバック最終受付の確認チェック');
