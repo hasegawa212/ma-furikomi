@@ -223,6 +223,7 @@
 </style>
 </head>
 <body>
+<audio id="bgmAudio" src="assets/bgm.wav" loop playsinline preload="auto"></audio>
 <div class="stage" id="stage">
   <div class="bgs" id="bgs">
     <div class="bg" id="bgA"></div>
@@ -430,197 +431,123 @@
   var dragging = false;
 
   /* =========================================================
-     BGM — Web Audio API (no external files)
-     Cadd9 → G/B → Am7 → Fmaj7, soft piano + pad, looped
+     BGM — 実ファイル assets/bgm.wav を <audio> 要素で鳴らす
+     iOS Safari は AudioContext 単体だと消音スイッチやメディア
+     セッションの都合で無音になることが多いので、実ファイルを
+     HTML5 <audio> で再生する。play() は必ずユーザー操作の
+     クリックハンドラ内（同期）で呼ぶ。
      ========================================================= */
+  var bgmAudio = document.getElementById('bgmAudio');
   var bgm = (function(){
-    var AC = window.AudioContext || window.webkitAudioContext;
-    var ctx = null, master = null, timer = null;
-    var step = 0, nextTime = 0, enabled = true, active = false;
-    var nodes = [];
-    var VOL = 0.15, DUCK = 0.085;      // master level / level while the narration speaks
-    var CHORD_DUR = 2.6;
-    var CHORDS = [
-      { bass: 48, notes: [60, 64, 67, 74] },   // Cadd9
-      { bass: 47, notes: [59, 62, 67, 71] },   // G/B
-      { bass: 45, notes: [57, 60, 64, 67] },   // Am7
-      { bass: 41, notes: [53, 57, 60, 64] }    // Fmaj7
-    ];
+    var el = bgmAudio;
+    var enabled = true, active = false, rampTimer = null;
+    var VOL = 0.35, DUCK = 0.14, QUIET = 0.0001;
 
-    function hz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
-
-    function makeIR(){
-      var len = Math.floor(ctx.sampleRate * 2.0);
-      var buf = ctx.createBuffer(2, len, ctx.sampleRate);
-      for(var c = 0; c < 2; c++){
-        var d = buf.getChannelData(c);
-        for(var i = 0; i < len; i++){
-          var x = i / len;
-          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - x, 2.8);
-        }
-      }
-      return buf;
+    if(el){
+      el.loop = true;
+      el.preload = 'auto';
+      try{ el.setAttribute('playsinline', ''); }catch(e){}
+      try{ el.volume = VOL; }catch(e){}
     }
 
-    function ensure(){
-      if(!AC) return false;
-      if(ctx) return true;
+    function playEl(){
+      if(!el) return;
       try{
-        ctx = new AC();
-        master = ctx.createGain();
-        master.gain.value = 0.0001;
-        var lp = ctx.createBiquadFilter();
-        lp.type = 'lowpass'; lp.frequency.value = 2200; lp.Q.value = 0.4;
-        var conv = ctx.createConvolver();
-        conv.buffer = makeIR();
-        var wet = ctx.createGain(); wet.gain.value = 0.34;
-        master.connect(lp);
-        lp.connect(ctx.destination);
-        lp.connect(conv); conv.connect(wet); wet.connect(ctx.destination);
-      }catch(e){ ctx = null; master = null; return false; }
-      return true;
-    }
-
-    /* sustained pad voice */
-    function pad(t, midi, dur, gain){
-      var g = ctx.createGain();
-      var a = ctx.createOscillator(), b = ctx.createOscillator();
-      a.type = 'sine'; b.type = 'triangle';
-      a.frequency.setValueAtTime(hz(midi), t);
-      b.frequency.setValueAtTime(hz(midi), t);
-      b.detune.setValueAtTime(-7, t);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(gain, t + Math.min(1.1, dur * 0.36));
-      g.gain.linearRampToValueAtTime(gain * 0.82, t + dur * 0.72);
-      g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.55);
-      a.connect(g); b.connect(g); g.connect(master);
-      a.start(t); b.start(t);
-      a.stop(t + dur + 0.7); b.stop(t + dur + 0.7);
-      nodes.push(a, b);
-    }
-
-    /* soft piano-like pluck */
-    function pluck(t, midi, gain, dur){
-      var o = ctx.createOscillator(), h = ctx.createOscillator();
-      var g = ctx.createGain(), gh = ctx.createGain();
-      o.type = 'triangle'; o.frequency.setValueAtTime(hz(midi), t);
-      h.type = 'sine'; h.frequency.setValueAtTime(hz(midi) * 2, t);
-      gh.gain.setValueAtTime(0.14, t);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(gain, t + 0.014);
-      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain * 0.28), t + 0.28);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); h.connect(gh); gh.connect(g); g.connect(master);
-      o.start(t); h.start(t);
-      o.stop(t + dur + 0.05); h.stop(t + dur + 0.05);
-      nodes.push(o, h);
-    }
-
-    function chordAt(t){
-      var c = CHORDS[step];
-      for(var i = 0; i < c.notes.length; i++) pad(t, c.notes[i], CHORD_DUR, 0.055);
-      pluck(t + 0.02, c.bass, 0.10, 3.0);
-      pluck(t + 0.06, c.bass + 12, 0.055, 2.4);
-      var order = [0, 1, 2, 3, 2, 1];
-      for(var k = 0; k < order.length; k++){
-        pluck(t + 0.12 + k * 0.40, c.notes[order[k]], 0.06, 1.8);
-      }
-    }
-
-    function tickLoop(){
-      if(!ctx) return;
-      if(nextTime < ctx.currentTime - 0.05) nextTime = ctx.currentTime + 0.05;
-      var horizon = ctx.currentTime + 0.9;
-      while(nextTime < horizon){
-        chordAt(nextTime);
-        nextTime += CHORD_DUR;
-        step = (step + 1) % CHORDS.length;
-      }
-    }
-
-    function fade(to, sec){
-      if(!ctx || !master) return;
-      var t = ctx.currentTime;
-      try{
-        master.gain.cancelScheduledValues(t);
-        master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), t);
-        master.gain.linearRampToValueAtTime(to, t + (sec || 0.4));
+        var p = el.play();
+        if(p && typeof p.then === 'function' && typeof p.catch === 'function'){ p.catch(function(){}); }
       }catch(e){}
     }
 
-    function run(){
-      if(!ensure()) return;
-      try{ if(ctx.state === 'suspended') ctx.resume(); }catch(e){}
+    function rampTo(to, ms){
+      if(!el) return;
+      if(rampTimer){ window.clearInterval(rampTimer); rampTimer = null; }
+      var from = to, t0 = Date.now(), dur = Math.max(40, ms || 300);
+      try{ from = el.volume; }catch(e){}
+      if(Math.abs(from - to) < 0.001){ try{ el.volume = to; }catch(e){} return; }
+      rampTimer = window.setInterval(function(){
+        var p = Math.min(1, (Date.now() - t0) / dur);
+        try{ el.volume = from + (to - from) * p; }catch(e){}
+        if(p >= 1){ window.clearInterval(rampTimer); rampTimer = null; }
+      }, 30);
+    }
+
+    /* クリックハンドラの先頭で同期に呼ぶ（iOSのメディア再生セッションを開く） */
+    function begin(){
+      if(!el) return;
       active = true;
-      if(!timer){
-        if(nextTime < ctx.currentTime + 0.05) nextTime = ctx.currentTime + 0.08;
-        tickLoop();
-        timer = window.setInterval(tickLoop, 180);
-      }
-      fade(enabled ? VOL : 0.0001, 1.4);
+      try{ el.muted = false; }catch(e){}
+      try{ el.volume = enabled ? VOL : QUIET; }catch(e){}
+      playEl();
+    }
+
+    function run(){
+      if(!el) return;
+      if(!active){ begin(); return; }
+      if(!enabled) return;
+      try{ el.muted = false; }catch(e){}
+      if(el.paused) playEl();
+      rampTo(VOL, 600);
     }
 
     function pause(){
       active = false;
-      if(timer){ window.clearInterval(timer); timer = null; }
-      if(!ctx) return;
-      fade(0.0001, 0.12);
-      window.setTimeout(function(){
-        if(!active && ctx && ctx.state === 'running'){ try{ ctx.suspend(); }catch(e){} }
-      }, 180);
-    }
-
-    function stopAll(){
-      for(var i = 0; i < nodes.length; i++){ try{ nodes[i].stop(); }catch(e){} }
-      nodes = [];
+      if(rampTimer){ window.clearInterval(rampTimer); rampTimer = null; }
+      if(!el) return;
+      try{ el.pause(); }catch(e){}
     }
 
     function reset(){
-      if(timer){ window.clearInterval(timer); timer = null; }
       active = false;
-      step = 0;
-      if(ctx){ fade(0.0001, 0.04); nextTime = ctx.currentTime + 0.1; }
-      window.setTimeout(function(){
-        if(active) return;
-        stopAll();
-        if(ctx && ctx.state === 'running'){ try{ ctx.suspend(); }catch(e){} }
-      }, 90);
+      if(rampTimer){ window.clearInterval(rampTimer); rampTimer = null; }
+      if(!el) return;
+      try{ el.pause(); el.currentTime = 0; }catch(e){}
+      try{ el.volume = enabled ? VOL : QUIET; }catch(e){}
     }
 
     function finish(){
-      if(timer){ window.clearInterval(timer); timer = null; }
+      if(!el) return;
       active = false;
-      if(!ctx) return;
-      fade(0.0001, 1.6);
+      rampTo(QUIET, 1200);
       window.setTimeout(function(){
-        if(active) return;
-        stopAll();
-        if(ctx && ctx.state === 'running'){ try{ ctx.suspend(); }catch(e){} }
-      }, 1800);
+        if(active || !el) return;                 /* 途中で再生し直されていたら触らない */
+        try{ el.pause(); el.currentTime = 0; }catch(e){}
+        try{ el.volume = enabled ? VOL : QUIET; }catch(e){}
+      }, 1300);
     }
 
     function setEnabled(on){
       enabled = !!on;
-      if(!ctx || !active) return;
-      fade(enabled ? VOL : 0.0001, 0.5);
+      if(!el) return;
+      rampTo(enabled ? VOL : QUIET, 400);
+      if(!enabled){
+        try{ el.muted = true; el.pause(); }catch(e){}
+        return;
+      }
+      try{ el.muted = false; }catch(e){}
+      if(active) playEl();
     }
 
-    function duck(){ if(ctx && active && enabled) fade(DUCK, 0.3); }
-    function unduck(){ if(ctx && active && enabled) fade(VOL, 0.7); }
+    function duck(){ if(el && active && enabled) rampTo(DUCK, 320); }
+    function unduck(){ if(el && active && enabled) rampTo(VOL, 700); }
 
-    return { run: run, pause: pause, reset: reset, finish: finish,
+    return { begin: begin, run: run, pause: pause, reset: reset, finish: finish,
              setEnabled: setEnabled, duck: duck, unduck: unduck,
              isEnabled: function(){ return enabled; },
-             available: !!AC };
+             available: !!el };
   })();
 
   /* =========================================================
      Narration — Web Speech API (speechSynthesis)
+     iOS Safari で鳴らない原因を潰す：
+       a) cancel() と speak() を同じティックで呼ばない
+       b) 最初の1つはクリックハンドラ内（同期）で speak する
+       c) Utterance を保持して GC されないようにする
+       d) getVoices() が空でも lang='ja-JP' を必ず設定する
      ========================================================= */
   var narr = (function(){
     var synth = window.speechSynthesis;
     var supported = !!synth && typeof window.SpeechSynthesisUtterance === 'function';
-    var enabled = true, voice = null, warmed = false, token = 0;
+    var enabled = true, voice = null, token = 0;
     var TEXT = [
       '株式会社マーシャルアーツのみなさんへ。',
       '頼まれごとは、試されごと。その返事が、次の信頼をつくる。',
@@ -629,6 +556,8 @@
       '目の前の一つひとつの仕事を、自分の成長の舞台に。',
       '今日もプロとして、最高の一日を。株式会社マーシャルアーツ代表、長谷川光。'
     ];
+
+    window.__uttKeepAlive = window.__uttKeepAlive || [];
 
     function pick(){
       if(!supported) return null;
@@ -649,48 +578,58 @@
       return ja[0];
     }
 
-    /* the first utterance must come from a user gesture on iOS: run it silently */
-    function warm(){
-      if(!supported || warmed) return;
-      warmed = true;
-      if(!voice) voice = pick();
+    function keep(u){
       try{
-        var u = new SpeechSynthesisUtterance(' ');
-        u.lang = 'ja-JP';
-        u.volume = 0;
-        if(voice) u.voice = voice;
-        synth.speak(u);
+        var box = window.__uttKeepAlive;
+        box.push(u);
+        while(box.length > 6) box.shift();
       }catch(e){}
+    }
+
+    function build(txt, my){
+      var u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'ja-JP';                       /* 声が取れなくても言語だけは必ず入れる */
+      if(voice) u.voice = voice;              /* 見つかったときだけ指定する */
+      u.rate = (speed === 'slow') ? 0.82 : 0.95;
+      u.pitch = 1;
+      u.volume = 1;
+      u.onstart = function(){ if(my === token) bgm.duck(); };
+      u.onend = function(){ if(my === token) bgm.unduck(); };
+      u.onerror = function(){ if(my === token) bgm.unduck(); };
+      keep(u);                                /* iOS で読み上げ途中に GC されないように保持 */
+      return u;
+    }
+
+    function speak(arg){
+      if(!supported || !enabled) return false;
+      var txt = TEXT[arg];
+      if(!txt || typeof txt !== 'string') return false;
+      if(!voice) voice = pick();
+      var busy = false;
+      try{ busy = !!(synth.speaking || synth.pending); }catch(e){ busy = false; }
+      var my = ++token;
+      if(busy){
+        /* 読み上げ中だけ cancel。キャンセル直後の同ティック speak は iOS で消えるため次のティックへ */
+        try{ synth.cancel(); }catch(e){}
+        bgm.unduck();
+        window.setTimeout(function(){
+          if(my !== token) return;
+          try{ synth.speak(build(txt, my)); }catch(e){ bgm.unduck(); }
+        }, 130);
+      }else{
+        /* 初回はクリックハンドラ内のこのティックでそのまま話す */
+        try{ synth.speak(build(txt, my)); }catch(e){ bgm.unduck(); }
+      }
+      return true;
     }
 
     function cancel(){
       token++;
-      if(supported){ try{ synth.cancel(); }catch(e){} }
+      if(supported){
+        try{ synth.cancel(); }catch(e){}
+        try{ if(synth.paused) synth.resume(); }catch(e){}
+      }
       bgm.unduck();
-    }
-
-    function speak(i){
-      if(!supported || !enabled) return;
-      var txt = TEXT[i];
-      if(!txt) return;
-      cancel();
-      if(!voice) voice = pick();
-      var my = token;
-      window.setTimeout(function(){
-        if(my !== token) return;
-        try{
-          var u = new SpeechSynthesisUtterance(txt);
-          u.lang = 'ja-JP';
-          if(voice) u.voice = voice;
-          u.rate = (speed === 'slow') ? 0.82 : 0.95;
-          u.pitch = 1;
-          u.volume = 1;
-          u.onstart = function(){ bgm.duck(); };
-          u.onend = function(){ if(my === token) bgm.unduck(); };
-          u.onerror = function(){ if(my === token) bgm.unduck(); };
-          synth.speak(u);
-        }catch(e){ bgm.unduck(); }
-      }, 60);
     }
 
     function setEnabled(on){
@@ -703,7 +642,7 @@
     }
 
     return {
-      supported: supported, warm: warm, speak: speak, cancel: cancel,
+      supported: supported, speak: speak, cancel: cancel,
       setEnabled: setEnabled,
       isEnabled: function(){ return enabled; }
     };
@@ -807,9 +746,8 @@
     playing = true;
     stage.classList.remove('paused');
     last = performance.now();
-    narr.warm();
     bgm.run();
-    if(started) narr.speak(idx);
+    narr.speak(idx);                      /* クリック直後の同期呼び出しでもそのまま話す */
     icoPlay.classList.add('hidden');
     icoPause.classList.remove('hidden');
     playBtn.setAttribute('aria-label','一時停止');
@@ -1017,7 +955,7 @@
     var el = e.target.closest('[data-act]');
     if(!el) return;
     var act = el.getAttribute('data-act');
-    if(act === 'start'){ start(); play(); return; }
+    if(act === 'start'){ bgm.begin(); start(); play(); return; }
     if(act === 'toggle'){ toggle(); return; }
     if(act === 'prev'){ goPrev(); showChrome(true); return; }
     if(act === 'next'){ goNext(); showChrome(true); return; }
@@ -1054,7 +992,7 @@
     if(playing) showChrome(false);
   });
   document.addEventListener('keydown', function(e){
-    if(e.key === ' ' || e.key === 'k'){ e.preventDefault(); if(!started){start();play();} else toggle(); }
+    if(e.key === ' ' || e.key === 'k'){ e.preventDefault(); if(!started){bgm.begin();start();play();} else toggle(); }
     else if(e.key === 'ArrowRight'){ e.preventDefault(); goNext(); showChrome(true); }
     else if(e.key === 'ArrowLeft'){ e.preventDefault(); goPrev(); showChrome(true); }
     else if(e.key === 'r' || e.key === 'R'){ restart(); }
