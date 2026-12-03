@@ -621,7 +621,7 @@
   }
   function setSpeed(){
     var wasPlaying = playing;
-    var t = globalTime();
+    var frac = sceneDur(idx) > 0 ? Math.min(1, elapsed / sceneDur(idx)) : 0;
     speed = speed === 'normal' ? 'slow' : 'normal';
     var label = speed === 'slow' ? '速度 ゆっくり' : '速度 標準';
     document.getElementById('speedLbl').textContent = label;
@@ -629,11 +629,9 @@
     document.querySelectorAll('[data-act="speed"]').forEach(function(b){
       b.classList.toggle('on', speed === 'slow');
     });
-    // re-time current scene from the same position
     if(wasPlaying){ pause(); }
-    var ratio = totalDur() > 0 ? t / totalDur() : 0;
     showScene(idx);
-    elapsed = ratio * sceneDur(idx);
+    elapsed = frac * sceneDur(idx);
     updateProgress();
     if(wasPlaying) play();
     showChrome(true);
