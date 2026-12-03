@@ -17,7 +17,7 @@ import sys
 import quickjs
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]        # anken/
-LOGIC = ROOT / "board-logic.js"
+LOGIC = ROOT / "board" / "board-logic.js"
 BOARD = ROOT / "board" / "index.html"
 
 FAILS = []
