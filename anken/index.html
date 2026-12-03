@@ -757,11 +757,14 @@
 
   function applyCicResult(res){
     if (!res || !res.ok) return;
-    if (res.debts && res.debts.length){
-      debts = res.debts.map(function(d){ return { lender: d.lender, balance: d.balance }; });
+    var next = (res.debts || []).map(function(d){ return { lender: d.lender, balance: d.balance }; });
+    var curKey = JSON.stringify(debts.map(function(d){ return [d.lender, d.balance]; }));
+    var nextKey = JSON.stringify(next.map(function(d){ return [d.lender, d.balance]; }));
+    if (next.length && curKey !== nextKey){
+      debts = next;
       cicAppliedDebts = true;
       renderDebts();
-    } else if (cicAppliedDebts){
+    } else if (!next.length && cicAppliedDebts){
       debts = [];
       cicAppliedDebts = false;
       renderDebts();
