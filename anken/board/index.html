@@ -166,7 +166,7 @@
 </header>
 
 <main>
-  <div class="demo" id="demoBadge">🧪 サンプル表示（?demo=1）：実際のデータではありません。GASが更新されると本番の集計が出ます。</div>
+  <div class="demo" id="demoBadge"></div>
   <div class="banner warn" id="fallbackBox"></div>
 
   <div class="kpis">
@@ -209,7 +209,7 @@
   </div>
 </main>
 
-<script src="board-logic.js?v=1.1.1"></script>
+<script src="board-logic.js?v=1.1.2"></script>
 <script>
 (function(){
   'use strict';
@@ -217,7 +217,7 @@
   /* 通信先は GAS のみ（このファイルに秘密情報は置かない） */
   var GAS_URL = 'https://script.google.com/macros/s/AKfycbzQ01bOeyh3u_yeJVU2w4pBH5uwCyZtVOvu4dCHUc5CgPZsrwrTi-jSAEmu04N5Kl2tHQ/exec';
   var Q = new URLSearchParams(location.search);
-  var DEMO = Q.get('demo') === '1';
+  var DEMO = Q.get('demo') || '';          // '1'=サンプル表示 / 'old'=旧版GASのときの表示
   var TIMEOUT = 25000;
 
   var state = { model:null, filter:'all', owner:'all', query:'', loading:false, action:'', tried:[] };
@@ -482,9 +482,14 @@
     }
 
     var p;
-    if (DEMO){
+    if (DEMO === '1'){
+      el('demoBadge').textContent = '🧪 サンプル表示（?demo=1）：実際のデータではありません。この形で本番の集計が出ます。';
       el('demoBadge').className = 'demo show';
       p = Promise.resolve(JSON.stringify({ ok:true, items: DEMO_ITEMS }));
+    } else if (DEMO === 'old'){
+      el('demoBadge').textContent = '🧪 見本表示（?demo=old）：まだGASが旧版のときに出る案内です。本番ではGASが古い場合に自動でこの表示になります。';
+      el('demoBadge').className = 'demo show';
+      p = Promise.resolve(JSON.stringify({ ok:true, service:'MA_案件相談シート_API', version:'1.1', time:'2026/12/03 19:39' }));
     } else {
       p = loadFromGas().then(function(text){ return text; });
     }
