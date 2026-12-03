@@ -210,6 +210,36 @@
   .dots button.on{background:var(--accent);width:24px;border-radius:999px;box-shadow:0 0 10px rgba(91,157,255,.6)}
   .hint{font-size:11px;color:#7e91ad;margin-left:2px}
 
+  /* ===== 音声・録画モード ===== */
+  .ctrl.on{
+    border-color:rgba(91,157,255,.5);
+    background:linear-gradient(160deg,rgba(47,111,208,.34),rgba(91,157,255,.16));
+    color:#eaf3ff;
+  }
+  .ctrl.audio::before{
+    content:"";width:7px;height:7px;border-radius:50%;flex:none;
+    background:#41577a;transition:background .2s ease,box-shadow .2s ease;
+  }
+  .ctrl.audio.on::before{background:var(--accent-2);box-shadow:0 0 8px rgba(126,226,184,.9)}
+  #record.on{
+    border-color:rgba(255,120,120,.6);
+    background:linear-gradient(160deg,rgba(190,50,60,.42),rgba(255,110,110,.2));
+    color:#ffe9ea;
+  }
+  #record.on::before{background:#ff6b6b;box-shadow:0 0 8px rgba(255,107,107,.95)}
+  .mute-note{
+    flex-basis:100%;margin:2px 0 0;text-align:center;
+    font-size:10.5px;line-height:1.4;color:#8394ae;letter-spacing:.02em;
+  }
+
+  /* 録画モード：操作バーを画面下に重ね、隠せるようにする */
+  body.recording .controls{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    transition:transform .3s cubic-bezier(.2,.7,.2,1),opacity .26s ease;
+  }
+  body.recording .telop{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  body.ui-hidden .controls{opacity:0;transform:translateY(108%);pointer-events:none}
+
   /* ===== レスポンシブ（スマホ縦） ===== */
   @media (max-width:900px){
     header.top{padding:calc(10px + env(safe-area-inset-top)) 14px 8px}
@@ -245,9 +275,14 @@
     #prev{grid-column:1;grid-row:1}
     #play{grid-column:2;grid-row:1}
     #next{grid-column:3;grid-row:1}
-    #speed{grid-column:3;grid-row:2;justify-self:end}
+    #bgm{grid-column:1;grid-row:2}
+    #narrBtn{grid-column:2;grid-row:2}
+    #record{grid-column:3;grid-row:2}
+    #bgm,#narrBtn,#record{font-size:11.5px;padding:9px 5px;gap:5px}
+    #speed{grid-column:3;grid-row:3;justify-self:end}
     .spacer,.hint{display:none}
-    .dots{grid-column:1 / span 2;grid-row:2;flex:0 0 auto;justify-content:flex-start;margin:0;padding-left:4px}
+    .dots{grid-column:1 / span 2;grid-row:3;flex:0 0 auto;justify-content:flex-start;margin:0;padding-left:4px}
+    .mute-note{grid-column:1 / -1;grid-row:4;margin-top:1px;font-size:10px}
   }
   @media (max-width:900px) and (max-height:700px){
     .shot img{max-height:32vh}
@@ -384,20 +419,26 @@
 
   <div class="telop" aria-live="polite"><p id="telopText">案件相談シートは、この提出フォームから送ります。</p></div>
 
-  <footer class="controls">
+  <footer class="controls" id="controls">
     <button type="button" class="ctrl" id="prev" aria-label="前へ">◀ 前へ</button>
     <button type="button" class="ctrl play" id="play" aria-label="自動再生">▶ 自動再生</button>
     <button type="button" class="ctrl" id="next" aria-label="次へ">次へ ▶</button>
     <div class="spacer"></div>
+    <button type="button" class="ctrl audio on" id="bgm" aria-label="BGM ON" aria-pressed="true">♪ BGM</button>
+    <button type="button" class="ctrl audio on" id="narrBtn" aria-label="ナレーション ON" aria-pressed="true">🎙 ナレーション</button>
+    <button type="button" class="ctrl audio" id="record" aria-label="録画モード" aria-pressed="false">録画モード</button>
     <button type="button" class="ctrl ghost" id="speed" aria-label="再生速度">再生速度：標準</button>
     <span class="hint">← → / スペース</span>
     <div class="dots" id="dots" role="tablist" aria-label="ステップ"></div>
+    <p class="mute-note">※ 音が出ない場合はマナーモードを解除してください</p>
   </footer>
 
 </div>
 
 <script>
 (function(){
+  "use strict";
+
   var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
   var total = slides.length;
   var stage = document.getElementById('stage');
@@ -410,31 +451,365 @@
   var nextBtn = document.getElementById('next');
   var speedBtn = document.getElementById('speed');
   var dotsBox = document.getElementById('dots');
+  var controls = document.getElementById('controls');
+  var bgmBtn = document.getElementById('bgm');
+  var narrBtn = document.getElementById('narrBtn');
+  var recBtn = document.getElementById('record');
 
-  var BASE = 9000;          /* 標準：1ステップ 9秒 */
-  var SLOW = 1.65;          /* ゆっくり：1.65倍 */
   var idx = 0;
   var playing = false;
   var elapsed = 0;
-  var speed = 1;
+  var speed = 1;                 /* 1 = 標準, SLOW = ゆっくり */
   var shownCap = -1;
   var raf = null, lastTs = 0;
+  var recording = false;
+  var uiTimer = null;
+  var ended = false;
 
+  /* =========================================================
+     タイミング — テロップの文字数から1ポイントの秒数を決める
+     （ナレーションが途中で切れないように）
+     ========================================================= */
+  var POINT_BASE = 800;      /* ms */
+  var PER_CHAR = 185;        /* ms / 文字 */
+  var POINT_MIN = 3000;
+  var POINT_MAX = 11000;
+  var SLOW = 1.45;
+
+  var durs = [], stdDur = [], stdBefore = [], stdTotal = 0;
+
+  slides.forEach(function(s){
+    var list = Array.prototype.slice.call(s.querySelectorAll('.points li'));
+    var arr = list.map(function(li){
+      var t = (li.getAttribute('data-telop') || '').replace(/\s+/g, '');
+      return Math.max(POINT_MIN, Math.min(POINT_MAX, Math.round(POINT_BASE + t.length * PER_CHAR)));
+    });
+    if (!arr.length) arr = [9000];
+    var sum = arr.reduce(function(a, b){ return a + b; }, 0);
+    durs.push(arr);
+    stdDur.push(sum);
+    stdBefore.push(stdTotal);
+    stdTotal += sum;
+  });
+
+  function caps(slide){ return Array.prototype.slice.call(slide.querySelectorAll('.points li')); }
+  function slideDur(i){ return stdDur[i] * speed; }
+  function pointDur(i, k){ return durs[i][k] * speed; }
+  function totalDur(){ return stdTotal * speed; }
+
+  /* =========================================================
+     BGM — Web Audio API（外部ファイルなし）
+     Cadd9 → G/B → Am7 → Fmaj7 のやさしいピアノ＋パッド
+     ========================================================= */
+  var bgm = (function(){
+    var AC = window.AudioContext || window.webkitAudioContext;
+    var ctx = null, master = null, timer = null;
+    var step = 0, nextTime = 0, enabled = true, active = false;
+    var nodes = [];
+    var VOL = 0.13, DUCK = 0.055;        /* 通常音量 / ナレーション中の音量 */
+    var CHORD_DUR = 2.8;
+    var CHORDS = [
+      { bass: 48, notes: [60, 64, 67, 74] },   /* Cadd9  */
+      { bass: 47, notes: [59, 62, 67, 71] },   /* G/B    */
+      { bass: 45, notes: [57, 60, 64, 67] },   /* Am7    */
+      { bass: 41, notes: [53, 57, 60, 64] }    /* Fmaj7  */
+    ];
+
+    function hz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+
+    function makeIR(){
+      var len = Math.floor(ctx.sampleRate * 2.0);
+      var buf = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (var c = 0; c < 2; c++){
+        var d = buf.getChannelData(c);
+        for (var i = 0; i < len; i++){
+          var x = i / len;
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - x, 2.8);
+        }
+      }
+      return buf;
+    }
+
+    function ensure(){
+      if (!AC) return false;
+      if (ctx) return true;
+      try{
+        ctx = new AC();
+        master = ctx.createGain();
+        master.gain.value = 0.0001;
+        var lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass'; lp.frequency.value = 2200; lp.Q.value = 0.4;
+        var conv = ctx.createConvolver();
+        conv.buffer = makeIR();
+        var wet = ctx.createGain(); wet.gain.value = 0.34;
+        master.connect(lp);
+        lp.connect(ctx.destination);
+        lp.connect(conv); conv.connect(wet); wet.connect(ctx.destination);
+      }catch(e){ ctx = null; master = null; return false; }
+      return true;
+    }
+
+    function keep(n){
+      nodes.push(n);
+      if (nodes.length > 400) nodes.splice(0, 200);
+    }
+
+    /* 持続音（パッド） */
+    function pad(t, midi, dur, gain){
+      var g = ctx.createGain();
+      var a = ctx.createOscillator(), b = ctx.createOscillator();
+      a.type = 'sine'; b.type = 'triangle';
+      a.frequency.setValueAtTime(hz(midi), t);
+      b.frequency.setValueAtTime(hz(midi), t);
+      b.detune.setValueAtTime(-7, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(gain, t + Math.min(1.1, dur * 0.36));
+      g.gain.linearRampToValueAtTime(gain * 0.82, t + dur * 0.72);
+      g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.55);
+      a.connect(g); b.connect(g); g.connect(master);
+      a.start(t); b.start(t);
+      a.stop(t + dur + 0.7); b.stop(t + dur + 0.7);
+      keep(a); keep(b);
+    }
+
+    /* やわらかいピアノ風の音 */
+    function pluck(t, midi, gain, dur){
+      var o = ctx.createOscillator(), h = ctx.createOscillator();
+      var g = ctx.createGain(), gh = ctx.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(hz(midi), t);
+      h.type = 'sine'; h.frequency.setValueAtTime(hz(midi) * 2, t);
+      gh.gain.setValueAtTime(0.14, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(gain, t + 0.014);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain * 0.28), t + 0.28);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); h.connect(gh); gh.connect(g); g.connect(master);
+      o.start(t); h.start(t);
+      o.stop(t + dur + 0.05); h.stop(t + dur + 0.05);
+      keep(o); keep(h);
+    }
+
+    function chordAt(t){
+      var c = CHORDS[step];
+      for (var i = 0; i < c.notes.length; i++) pad(t, c.notes[i], CHORD_DUR, 0.055);
+      pluck(t + 0.02, c.bass, 0.10, 3.0);
+      pluck(t + 0.06, c.bass + 12, 0.055, 2.4);
+      var order = [0, 1, 2, 3, 2, 1];
+      for (var k = 0; k < order.length; k++) pluck(t + 0.12 + k * 0.40, c.notes[order[k]], 0.06, 1.8);
+    }
+
+    function tickLoop(){
+      if (!ctx) return;
+      if (nextTime < ctx.currentTime - 0.05) nextTime = ctx.currentTime + 0.05;
+      var horizon = ctx.currentTime + 0.9;
+      while (nextTime < horizon){
+        chordAt(nextTime);
+        nextTime += CHORD_DUR;
+        step = (step + 1) % CHORDS.length;
+      }
+    }
+
+    function fade(to, sec){
+      if (!ctx || !master) return;
+      var t = ctx.currentTime;
+      try{
+        master.gain.cancelScheduledValues(t);
+        master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), t);
+        master.gain.linearRampToValueAtTime(to, t + (sec || 0.4));
+      }catch(e){}
+    }
+
+    function run(){
+      if (!ensure()) return;
+      try{ if (ctx.state === 'suspended') ctx.resume(); }catch(e){}
+      active = true;
+      if (!timer){
+        if (nextTime < ctx.currentTime + 0.05) nextTime = ctx.currentTime + 0.08;
+        tickLoop();
+        timer = window.setInterval(tickLoop, 180);
+      }
+      fade(enabled ? VOL : 0.0001, 1.4);
+    }
+
+    function pause(){
+      active = false;
+      if (timer){ window.clearInterval(timer); timer = null; }
+      if (!ctx) return;
+      fade(0.0001, 0.12);
+      window.setTimeout(function(){
+        if (!active && ctx && ctx.state === 'running'){ try{ ctx.suspend(); }catch(e){} }
+      }, 180);
+    }
+
+    function stopAll(){
+      for (var i = 0; i < nodes.length; i++){ try{ nodes[i].stop(); }catch(e){} }
+      nodes = [];
+    }
+
+    function reset(){
+      if (timer){ window.clearInterval(timer); timer = null; }
+      active = false;
+      step = 0;
+      if (ctx){ fade(0.0001, 0.04); nextTime = ctx.currentTime + 0.1; }
+      window.setTimeout(function(){
+        if (active) return;
+        stopAll();
+        if (ctx && ctx.state === 'running'){ try{ ctx.suspend(); }catch(e){} }
+      }, 90);
+    }
+
+    function finish(){
+      if (timer){ window.clearInterval(timer); timer = null; }
+      active = false;
+      if (!ctx) return;
+      fade(0.0001, 1.6);
+      window.setTimeout(function(){
+        if (active) return;
+        stopAll();
+        if (ctx && ctx.state === 'running'){ try{ ctx.suspend(); }catch(e){} }
+      }, 1800);
+    }
+
+    function setEnabled(on){
+      enabled = !!on;
+      if (!ctx || !active) return;
+      fade(enabled ? VOL : 0.0001, 0.5);
+    }
+
+    function duck(){ if (ctx && active && enabled) fade(DUCK, 0.3); }
+    function unduck(){ if (ctx && active && enabled) fade(VOL, 0.7); }
+
+    return {
+      run: run, pause: pause, reset: reset, finish: finish,
+      setEnabled: setEnabled, duck: duck, unduck: unduck,
+      isEnabled: function(){ return enabled; },
+      available: !!AC
+    };
+  })();
+
+  /* =========================================================
+     Narration — Web Speech API（speechSynthesis）
+     ========================================================= */
+  var narr = (function(){
+    var synth = window.speechSynthesis;
+    var supported = !!synth && typeof window.SpeechSynthesisUtterance === 'function';
+    var enabled = true, voice = null, token = 0;
+
+    function pick(){
+      if (!supported) return null;
+      var vs = [], i;
+      try{ vs = synth.getVoices() || []; }catch(e){ vs = []; }
+      var ja = [];
+      for (i = 0; i < vs.length; i++){
+        if ((vs[i].lang || '').toLowerCase().indexOf('ja') === 0) ja.push(vs[i]);
+      }
+      if (!ja.length) return null;
+      var prefer = ['kyoko', 'otoya', 'google 日本語', 'google', 'hattori', 'haruka', 'o-ren', 'sayaka', 'ayumi'];
+      for (var p = 0; p < prefer.length; p++){
+        for (i = 0; i < ja.length; i++){
+          if ((ja[i].name || '').toLowerCase().indexOf(prefer[p]) >= 0) return ja[i];
+        }
+      }
+      for (i = 0; i < ja.length; i++){ if (ja[i].localService) return ja[i]; }
+      return ja[0];
+    }
+
+    function cancel(){
+      token++;
+      if (supported){
+        try{ synth.cancel(); }catch(e){}
+        try{ if (synth.paused) synth.resume(); }catch(e){}
+      }
+      bgm.unduck();
+    }
+
+    function speak(txt){
+      if (!supported || !enabled || !txt) return;
+      var wasSpeaking = false;
+      try{ wasSpeaking = synth.speaking; }catch(e){}
+      cancel();
+      if (!voice) voice = pick();
+      var my = token;
+      var fire = function(){
+        if (my !== token) return;
+        try{
+          var u = new SpeechSynthesisUtterance(txt);
+          u.lang = 'ja-JP';
+          if (voice) u.voice = voice;
+          u.rate = (speed > 1) ? 0.82 : 0.95;
+          u.pitch = 1;
+          u.volume = 1;
+          u.onstart = function(){ if (my === token) bgm.duck(); };
+          u.onend = function(){ if (my === token) bgm.unduck(); };
+          u.onerror = function(){ if (my === token) bgm.unduck(); };
+          synth.speak(u);
+        }catch(e){ bgm.unduck(); }
+      };
+      /* 読み上げ中に cancel すると抜けるブラウザがあるため、少し置いてから話す */
+      if (wasSpeaking) window.setTimeout(fire, 60); else fire();
+    }
+
+    function setEnabled(on){
+      enabled = !!on;
+      if (!enabled) cancel();
+    }
+
+    if (supported && typeof synth.addEventListener === 'function'){
+      try{ synth.addEventListener('voiceschanged', function(){ voice = pick(); }); }catch(e){}
+    }
+
+    return {
+      supported: supported,
+      speak: speak,
+      cancel: cancel,
+      setEnabled: setEnabled,
+      isEnabled: function(){ return enabled; }
+    };
+  })();
+
+  /* =========================================================
+     表示
+     ========================================================= */
   totalNo.textContent = String(total);
 
-  /* ドット */
   slides.forEach(function(s, i){
     var b = document.createElement('button');
     b.type = 'button';
-    b.setAttribute('role','tab');
+    b.setAttribute('role', 'tab');
     b.setAttribute('aria-label', 'ステップ ' + (i + 1));
     b.addEventListener('click', function(){ go(i); });
     dotsBox.appendChild(b);
   });
   var dots = Array.prototype.slice.call(dotsBox.children);
 
-  function dur(){ return BASE * speed; }
-  function caps(slide){ return Array.prototype.slice.call(slide.querySelectorAll('.points li')); }
+  function setTelop(t){
+    telopText.textContent = t;
+    telopText.classList.remove('in');
+    void telopText.offsetWidth;
+    telopText.classList.add('in');
+  }
+
+  function paint(){
+    var list = caps(slides[idx]);
+    var n = list.length || 1;
+    var acc = 0, ci = n - 1;
+    for (var k = 0; k < n; k++){
+      var pd = pointDur(idx, k);
+      if (elapsed < acc + pd){ ci = k; break; }
+      acc += pd;
+    }
+
+    var done = stdBefore[idx] * speed + Math.min(elapsed, slideDur(idx));
+    bar.style.width = Math.min(100, (done / totalDur()) * 100).toFixed(3) + '%';
+
+    if (ci !== shownCap){
+      shownCap = ci;
+      list.forEach(function(li, kk){ li.classList.toggle('active', kk === ci); });
+      var t = list[ci] && list[ci].getAttribute('data-telop');
+      if (t) setTelop(t);
+      if (playing && t) narr.speak(t);
+    }
+  }
 
   function showSlide(){
     slides.forEach(function(s, i){ s.classList.toggle('on', i === idx); });
@@ -445,44 +820,30 @@
     curNo.textContent = String(idx + 1);
     stage.scrollTop = 0;
     shownCap = -1;
+    narr.cancel();
     paint();
   }
 
-  function paint(){
-    var d = dur();
-    var frac = Math.min(1, elapsed / d);
-    bar.style.width = (((idx + frac) / total) * 100).toFixed(3) + '%';
-
-    var slide = slides[idx];
-    var list = caps(slide);
-    var n = list.length || 1;
-    var ci = Math.min(n - 1, Math.floor(elapsed / (d / n)));
-    if (ci !== shownCap){
-      shownCap = ci;
-      list.forEach(function(li, k){ li.classList.toggle('active', k === ci); });
-      var t = list[ci] && list[ci].getAttribute('data-telop');
-      if (t){
-        telopText.textContent = t;
-        telopText.classList.remove('in');
-        void telopText.offsetWidth;
-        telopText.classList.add('in');
-      }
-    }
-  }
-
   function setPlaying(v){
-    playing = v;
-    if (playing){
+    if (v){
+      playing = true;
+      ended = false;
       lastTs = 0;
       if (raf) cancelAnimationFrame(raf);
       raf = requestAnimationFrame(frame);
       playBtn.textContent = '⏸ 一時停止';
-      playBtn.setAttribute('aria-label','一時停止');
+      playBtn.setAttribute('aria-label', '一時停止');
+      bgm.run();
+      shownCap = -1;              /* 再開したら今のポイントを読み上げ直す */
+      paint();
     } else {
+      playing = false;
       if (raf) cancelAnimationFrame(raf);
       raf = null;
       playBtn.textContent = '▶ 自動再生';
-      playBtn.setAttribute('aria-label','自動再生');
+      playBtn.setAttribute('aria-label', '自動再生');
+      narr.cancel();
+      bgm.pause();
     }
   }
 
@@ -491,19 +852,13 @@
     if (!lastTs) lastTs = ts;
     var dt = ts - lastTs;
     lastTs = ts;
-    if (dt > 250) dt = 250;           /* タブ復帰時などの飛びを抑える */
+    if (dt > 250) dt = 250;       /* タブ復帰時などの飛びを抑える */
     elapsed += dt;
-    if (elapsed >= dur()){
-      elapsed = dur();
+
+    if (elapsed >= slideDur(idx)){
+      elapsed = slideDur(idx);
       paint();
-      if (idx >= total - 1){          /* 最後まで再生したら停止してCTAを見せる */
-        setPlaying(false);
-        elapsed = dur();
-        paint();
-        playBtn.textContent = '↺ もう一度';
-        playBtn.setAttribute('aria-label','最初から再生');
-        return;
-      }
+      if (idx >= total - 1){ finish(); return; }
       idx += 1;
       elapsed = 0;
       showSlide();
@@ -513,17 +868,36 @@
     raf = requestAnimationFrame(frame);
   }
 
+  function finish(){
+    playing = false;
+    ended = true;
+    if (raf) cancelAnimationFrame(raf);
+    raf = null;
+    narr.cancel();
+    bgm.finish();
+    elapsed = slideDur(idx);
+    paint();
+    playBtn.textContent = '↺ もう一度';
+    playBtn.setAttribute('aria-label', '最初から再生');
+  }
+
   function go(i){
     idx = Math.max(0, Math.min(total - 1, i));
     elapsed = 0;
+    ended = false;
     showSlide();
-    if (playing){ lastTs = 0; }
-    else { playBtn.textContent = '▶ 自動再生'; playBtn.setAttribute('aria-label','自動再生'); }
+    if (playing){
+      lastTs = 0;
+    } else {
+      playBtn.textContent = '▶ 自動再生';
+      playBtn.setAttribute('aria-label', '自動再生');
+    }
   }
 
+  /* ===== コントロール ===== */
   nextBtn.addEventListener('click', function(){
     if (idx >= total - 1){
-      idx = 0; elapsed = 0; showSlide();
+      idx = 0; elapsed = 0; ended = false; showSlide();
       playBtn.textContent = playing ? '⏸ 一時停止' : '▶ 自動再生';
       return;
     }
@@ -536,18 +910,95 @@
 
   playBtn.addEventListener('click', function(){
     if (playing){ setPlaying(false); return; }
-    if (idx >= total - 1 && elapsed >= dur()){ idx = 0; elapsed = 0; showSlide(); }
+    if (ended || (idx >= total - 1 && elapsed >= slideDur(idx))){
+      idx = 0; elapsed = 0; ended = false;
+      showSlide();
+    }
     setPlaying(true);
   });
 
   speedBtn.addEventListener('click', function(){
-    var oldDur = dur();
+    var old = slideDur(idx);
+    var frac = old ? Math.min(1, elapsed / old) : 0;
     speed = (speed === 1) ? SLOW : 1;
-    var frac = oldDur ? Math.min(1, elapsed / oldDur) : 0;
-    elapsed = frac * dur();
-    speedBtn.textContent = '再生速度：' + (speed === 1 ? '標準' : 'ゆっくり');
-    speedBtn.setAttribute('aria-label','再生速度：' + (speed === 1 ? '標準' : 'ゆっくり'));
+    elapsed = frac * slideDur(idx);
+    var label = '再生速度：' + (speed === 1 ? '標準' : 'ゆっくり');
+    speedBtn.textContent = label;
+    speedBtn.setAttribute('aria-label', label);
+    speedBtn.classList.toggle('on', speed !== 1);
+    narr.cancel();
+    shownCap = -1;
     paint();
+  });
+
+  bgmBtn.addEventListener('click', function(){
+    var on = !bgm.isEnabled();
+    bgm.setEnabled(on);
+    bgmBtn.classList.toggle('on', on);
+    bgmBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    bgmBtn.setAttribute('aria-label', on ? 'BGM ON' : 'BGM OFF');
+  });
+
+  narrBtn.addEventListener('click', function(){
+    var on = !narr.isEnabled();
+    narr.setEnabled(on);
+    narrBtn.classList.toggle('on', on);
+    narrBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    narrBtn.setAttribute('aria-label', on ? 'ナレーション ON' : 'ナレーション OFF');
+    if (on && playing){ shownCap = -1; paint(); }
+  });
+
+  /* ===== 録画モード ===== */
+  function showUi(sticky){
+    clearTimeout(uiTimer);
+    document.body.classList.remove('ui-hidden');
+    if (recording && !sticky){
+      uiTimer = window.setTimeout(function(){
+        if (recording) hideUi();
+      }, 3400);
+    }
+  }
+  function hideUi(){
+    clearTimeout(uiTimer);
+    document.body.classList.add('ui-hidden');
+  }
+
+  recBtn.addEventListener('click', function(){
+    recording = !recording;
+    document.body.classList.toggle('recording', recording);
+    recBtn.classList.toggle('on', recording);
+    recBtn.setAttribute('aria-pressed', recording ? 'true' : 'false');
+    recBtn.setAttribute('aria-label', recording ? '録画モード ON' : '録画モード');
+    if (recording){
+      showUi(true);
+      clearTimeout(uiTimer);
+      uiTimer = window.setTimeout(function(){
+        if (recording) hideUi();
+      }, 1000);
+    } else {
+      clearTimeout(uiTimer);
+      document.body.classList.remove('ui-hidden');
+    }
+  });
+
+  /* 操作バーのボタンを触ったら、録画中は自動で隠れるタイマーを戻す */
+  controls.addEventListener('click', function(e){
+    if (recording && e.target !== recBtn) showUi(false);
+  });
+
+  /* 画面タップで操作バーの表示／非表示（録画モード時） */
+  var tapX = 0, tapY = 0, tapMoved = false;
+  document.addEventListener('pointerdown', function(e){
+    tapX = e.clientX; tapY = e.clientY; tapMoved = false;
+  });
+  document.addEventListener('pointermove', function(e){
+    if (Math.abs(e.clientX - tapX) > 12 || Math.abs(e.clientY - tapY) > 12) tapMoved = true;
+  }, { passive: true });
+  document.addEventListener('pointerup', function(e){
+    if (!recording || tapMoved) return;
+    if (e.target && e.target.closest && e.target.closest('#controls')) return;
+    if (document.body.classList.contains('ui-hidden')) showUi(false);
+    else hideUi();
   });
 
   document.addEventListener('keydown', function(e){
@@ -555,6 +1006,9 @@
     if (e.key === 'ArrowRight'){ e.preventDefault(); go(idx + 1); }
     else if (e.key === 'ArrowLeft'){ e.preventDefault(); go(idx - 1); }
     else if (e.key === ' ' || e.key === 'Spacebar'){ e.preventDefault(); playBtn.click(); }
+    else if (e.key === 'm' || e.key === 'M'){ bgmBtn.click(); }
+    else if (e.key === 'n' || e.key === 'N'){ narrBtn.click(); }
+    else if (e.key === 'r' || e.key === 'R'){ recBtn.click(); }
   });
 
   /* スワイプ */
@@ -572,22 +1026,22 @@
     }
   }, { passive: true });
 
-  /* タブが隠れたら止め、戻ったら続きから */
+  /* タブが隠れたら音も止める */
   document.addEventListener('visibilitychange', function(){
-    if (document.hidden){
-      if (raf) cancelAnimationFrame(raf);
-      raf = null;
-    } else if (playing){
-      lastTs = 0;
-      raf = requestAnimationFrame(frame);
-    }
+    if (document.hidden && playing) setPlaying(false);
   });
 
-  /* 起動 */
+  /* ===== 起動 ===== */
+  if (!bgm.available) bgmBtn.style.display = 'none';
+  if (!narr.supported) narrBtn.style.display = 'none';
+
+  bgmBtn.classList.toggle('on', bgm.isEnabled());
+  bgmBtn.setAttribute('aria-pressed', bgm.isEnabled() ? 'true' : 'false');
+  narrBtn.classList.toggle('on', narr.isEnabled());
+  narrBtn.setAttribute('aria-pressed', narr.isEnabled() ? 'true' : 'false');
+
   showSlide();
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce){ setPlaying(false); }
-  else { setPlaying(true); }
+  setPlaying(false);
 })();
 </script>
 </body>
