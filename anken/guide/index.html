@@ -219,11 +219,14 @@
     .slide.on{grid-template-columns:1fr;gap:14px}
     .shot{order:1}
     .shot img{max-height:30vh;border-radius:12px}
-    .shot.tall img{max-height:33vh}
+    .shot.tall img{max-height:30vh}
     .shot.wide img{max-height:34vh}
     .slide.on[data-step="6"]{display:flex;gap:10px}
     .slide[data-step="6"] .points{flex-direction:column}
-    .slide[data-step="6"] .shot.wide img{max-height:30vh}
+    .slide[data-step="6"] .points li{flex:0 1 auto}
+    .slide[data-step="6"] .shot.wide img{max-height:26vh}
+    .slide[data-step="6"] .cta-row{margin-top:10px;gap:8px}
+    .slide[data-step="6"] .cta{padding:10px 13px;font-size:13px;border-radius:10px}
     .shot.stack{gap:8px}
     .shot.stack img.sub{display:none}
     .imgtag{bottom:-9px;font-size:9.5px;padding:3px 8px}
