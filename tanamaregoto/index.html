@@ -151,8 +151,8 @@
   .poster{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;
     align-items:center;justify-content:center;text-align:center;
     padding:calc(56px + env(safe-area-inset-top)) 24px calc(40px + env(safe-area-inset-bottom));
-    background:radial-gradient(120% 90% at 50% 40%,rgba(4,6,11,.5),rgba(4,6,11,.86) 70%,rgba(4,6,11,.95));
-    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+    background:radial-gradient(120% 90% at 50% 38%,rgba(4,6,11,.38),rgba(4,6,11,.74) 66%,rgba(4,6,11,.92));
+    backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
     transition:opacity .8s ease,visibility 0s linear .8s}
   .poster.gone{opacity:0;visibility:hidden}
   .poster .brand{margin:0 0 22px;font-size:11px;font-weight:700;letter-spacing:.46em;color:var(--gold-soft);opacity:.9}
@@ -191,7 +191,6 @@
     .btns{justify-content:center}
     .btn .lbl{display:none}
     .btn{padding:0 10px}
-    .poster h1 br{display:none}
   }
   @media (max-width: 520px){
     .btns{gap:5px}
