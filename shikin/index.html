@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>資金計画書（銀行提出用・社内）</title>
+<style>
+  :root{--ink:#141820;--gold:#B48A3E;--cream:#FFF4DA;--line:#DED8CC;--grey:#6A7078;--wash:#F7F5F0;
+        --red:#B4232A;--green:#1F6F43;--blue:#1D4ED8;--violet:#5B3FA8}
+  *{box-sizing:border-box;-webkit-text-size-adjust:100%}
+  body{margin:0;background:#FBF9F5;color:#1F242B;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-size:15px;line-height:1.5}
+  header{background:var(--ink);color:#fff;padding:13px 16px 14px}
+  .badge-test{display:inline-block;background:var(--gold);color:#141820;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:4px;margin-bottom:5px}
+  header h1{margin:0;font-size:16px}
+  header p{margin:4px 0 0;font-size:11.5px;color:#C9CFD8}
+  main{padding:12px 14px calc(96px + env(safe-area-inset-bottom));max-width:1080px;margin:0 auto}
+  @media (min-width:820px){.grid-wide{display:grid;grid-template-columns:1.02fr .98fr;gap:14px;align-items:start}.sticky-col{position:sticky;top:10px}}
+  .preset-wrap{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+  .preset-title{font-size:11.5px;font-weight:700;color:var(--grey);margin:0 0 7px}
+  .preset-btns{display:flex;flex-wrap:wrap;gap:6px}
+  .preset-btn{border:1px solid var(--line);background:var(--wash);color:#1F242B;border-radius:7px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer}
+  .preset-btn.on{border-color:var(--gold);background:var(--cream);color:#7A591C}
+  section{background:#fff;border:1px solid var(--line);border-radius:10px;margin:0 0 12px;overflow:hidden}
+  section>h2{margin:0;padding:9px 13px;font-size:12.5px;background:var(--wash);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  section>h2 .h-left span{color:var(--gold);font-weight:700;margin-right:6px}
+  section>h2 .h-sub{font-size:11px;font-weight:600;color:var(--grey)}
+  .row{display:flex;align-items:center;gap:8px;padding:6px 13px;border-bottom:1px solid #F1EEE7}
+  .row:last-child{border-bottom:0}
+  .row.hidden{display:none}
+   
+  .row-birth{align-items:flex-start}
+  .birth-fields{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 auto;min-width:0}
+  .birth-fields>select{flex:0 0 84px;width:auto}
+  .birth-fields>input{flex:0 0 54px;width:auto}
+  .birth-fields>#ageView{flex:0 0 78px}
+  @media (max-width:620px){
+    .row-birth{flex-wrap:wrap}
+    .row-birth>label{flex:1 1 100%;margin:0 0 3px}
+    .birth-fields{flex:1 1 100%;display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:6px}
+    .birth-fields>select,.birth-fields>input{flex:1 1 auto;width:100%;min-width:0}
+    .birth-fields>#ageView{flex:1 1 auto;width:100%;grid-column:1 / -1;text-align:center}
+  }
+  .row label{flex:0 0 46%;font-size:12.3px;color:#39414C;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+  .row .unit{flex:0 0 auto;font-size:11px;color:var(--grey)}
+  input,select,textarea{flex:1 1 auto;min-width:0;width:100%;border:1px solid var(--line);border-radius:6px;background:var(--cream);padding:7px 9px;font-size:14px;color:#1F242B;text-align:right;font-weight:600}
+  input[type=text],input[type=date],select,textarea{text-align:left}
+  textarea{height:56px;resize:vertical;font-weight:500}
+  input:focus,select:focus,textarea:focus{outline:2px solid rgba(180,138,62,.35);border-color:var(--gold)}
+  .calc-val{flex:1 1 auto;text-align:right;font-size:13.5px;font-weight:700;padding:6px 9px;border-radius:6px;background:#F5F7F5;color:var(--green)}
+  .calc-val.neg{background:#FFF5F5;color:var(--red)}
+  .calc-val.neutral{background:#F4F6F9;color:#1F242B}
+  .calc-val.warn{background:#FFFBF0;color:#8A5A12}
+  .mini-btn{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 8px;font-size:11px;font-weight:700;cursor:pointer}
+  .req-badge{background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px}
+  .sub-head{padding:6px 13px;font-size:11px;font-weight:800;color:#5A451A;background:#FFFBF0;border-bottom:1px solid #F1E6C8}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .pat-block{padding:8px 13px 12px;border-bottom:1px dashed #E4DFD3}
+  .pat-block:last-child{border-bottom:0}
+  .pat-title{font-size:12px;font-weight:800;color:#39414C;margin:0 0 6px}
+  .loan-row{display:grid;grid-template-columns:1.25fr .8fr .95fr .55fr .6fr .6fr;gap:4px;margin:0 0 5px}
+  .loan-row .lh{font-size:9.5px;color:var(--grey);font-weight:700;text-align:center}
+  .loan-row input,.loan-row select{padding:5px 6px;font-size:12.5px;text-align:right}
+  .loan-row input[type=text],.loan-row select{text-align:left}
+  .rule-note{padding:8px 13px;font-size:11.5px;color:#5A451A;background:#FFFBF0;border-top:1px solid #F1E6C8}
+  .tabs{display:flex;gap:6px;padding:8px 10px 0}
+  .tab{border:1px solid var(--line);background:#fff;border-bottom:0;border-radius:8px 8px 0 0;padding:7px 10px;font-size:11.5px;font-weight:800;color:#5A6370;cursor:pointer}
+  .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .tab-body{display:none;padding:10px 12px}
+  .tab-body.on{display:block}
+  #result{background:#fff;border:1.5px solid var(--gold);border-radius:10px;margin:0 0 12px}
+  #result.err{border-color:var(--red);background:#FFF8F8}
+  #result h3{margin:0;font-size:13.5px}
+  .ok{color:var(--green)}.ng{color:var(--red)}
+  .doc{background:#fff;border:1px solid #DCE1E8;border-radius:8px;padding:10px 11px;font-size:12px;line-height:1.55}
+  .doc .d-head{font-weight:800;font-size:13px;margin-bottom:2px}
+  .doc .d-meta{font-size:10.5px;color:#5A6370}
+  .doc .d-sec{margin-top:8px;padding-top:7px;border-top:1px dashed #CFD6DF}
+  .doc .d-title{font-weight:800;font-size:11.5px;color:#39414C;margin-bottom:3px}
+  .kv{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:1.5px 0}
+  .kv .k{color:#5A6370;font-size:11.5px;flex:1 1 auto;min-width:0}
+  .kv .v{font-weight:700;text-align:right;font-size:12px;flex:0 0 auto;max-width:60%;word-break:break-word}
+  .kv .v.red{color:var(--red)}.kv .v.green{color:var(--green)}
+  .plain{margin:8px 0 0;padding:9px 10px;background:#F4F5F7;border:1px solid #DCE1E8;border-radius:7px;font-size:11.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text;font-family:inherit}
+  .slack-preview{background:#fff;border:1px solid #DCE1E8;border-radius:10px;padding:12px 14px;font-size:12.5px;line-height:1.7;color:#1F242B;word-break:break-word;user-select:text;-webkit-user-select:text}
+  .slack-preview .sp-line{margin:1px 0}
+  .slack-preview .sp-head{font-size:14px;font-weight:800;line-height:1.45;margin:0 0 7px}
+  .slack-preview .sp-who{font-size:12px;color:#39414C}
+  .slack-preview .sp-sect{border-top:1px solid #EAE5DA;margin:12px 0 0;padding:9px 0 1px;font-weight:800;font-size:12.5px;color:#111}
+  .slack-preview .sp-gap{height:7px}
+  .slack-preview .sp-foot{color:#5A6370;font-size:11.5px;margin-top:2px}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:9px 14px calc(11px + env(safe-area-inset-bottom))}
+  .bar .inner{max-width:1080px;margin:0 auto;display:flex;gap:8px}
+  button.send-btn{flex:1;border:0;border-radius:9px;padding:12px;font-size:14.5px;font-weight:800;color:#fff;background:var(--ink);cursor:pointer}
+  button.sub-btn{flex:0 0 auto;border:1px solid var(--line);border-radius:9px;padding:12px 14px;font-size:13px;font-weight:800;background:#fff;color:var(--ink);cursor:pointer}
+   
+  @media (max-width:420px){
+    button.send-btn{font-size:13.5px;padding:12px 8px}
+    button.sub-btn{padding:12px 11px;font-size:12.5px}
+  }
+  .err-list{margin:6px 0 0;padding-left:18px;font-size:12px;color:var(--red)}
+  .warn-list{margin:6px 0 0;padding-left:18px;font-size:11.5px;color:#8A6A2A}
+  .tab-note{padding:0 12px 9px;font-size:10.5px;color:var(--grey);line-height:1.45}
+  #draftState{font-weight:600;color:var(--grey);margin-left:8px}
+  #fallback:empty{display:none}
+  .fb{margin:0 0 12px;background:#FFFBF0;border:1.5px solid #E2C98B;border-radius:10px;padding:11px 12px}
+  .fb-head{font-weight:800;font-size:12.5px;color:#7A591C;margin-bottom:5px}
+  .fb-detail{font-size:11.5px;color:#5A451A;line-height:1.5}
+  .fb-list{margin:7px 0 0;padding-left:17px;font-size:11.5px;color:#8A3B12}
+  .fb-list li{margin:2px 0}
+  .fb-guide{margin:8px 0 0;padding-left:17px;font-size:11px;color:#5A6370;line-height:1.5}
+  .fb-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .fb-actions button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:8px 10px;font-size:11.5px;font-weight:800;color:var(--ink);cursor:pointer}
+  .fb-actions button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .fb-note{margin:7px 0 0;font-size:10.5px;color:var(--grey);line-height:1.45}
+  .fb-details{margin-top:8px;font-size:11px;color:#5A451A}
+  .fb-details summary{cursor:pointer;font-weight:700}
+  .fb-details .plain{margin-top:6px;max-height:240px;overflow:auto;background:#fff}
+  .step-line{font-size:11.5px;padding:1px 0;line-height:1.45}
+  .step-line.ok{color:var(--green);font-weight:700}
+  .step-line.ng{color:var(--red);font-weight:700}
+  .mode-bar{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 12px}
+  .mode-bar .mode-title{flex:0 0 auto;font-size:11.5px;font-weight:800;color:var(--grey)}
+  .mode-btns{display:flex;gap:5px;flex:1 1 auto}
+  .mode-btn{flex:1 1 0;min-width:0;border:1px solid var(--line);background:var(--wash);color:#39414C;border-radius:7px;padding:7px 6px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit}
+  .mode-btn.on{border-color:var(--gold);background:var(--cream);color:#7A591C}
+  .mode-note{padding:0 2px 9px;font-size:10.5px;color:var(--grey);line-height:1.45}
+  section.hidden{display:none}
+   
+  .edit-bar{background:#FFFBF0;border:1.5px solid #E2C98B;border-radius:10px;padding:9px 11px;margin:0 0 12px}
+  .edit-bar .eb-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+  .eb-badge{font-size:11.5px;font-weight:800;color:#7A591C}
+  .eb-detail{font-size:11px;color:#5A451A;min-width:0;word-break:break-word;line-height:1.45}
+  .eb-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+  .eb-actions select{flex:1 1 100%;min-width:0;font-size:12px;padding:7px 9px}
+  .eb-btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:8px 11px;font-size:11.5px;font-weight:800;color:var(--ink);cursor:pointer;font-family:inherit}
+  .edit-link{margin:7px 0 0;font-size:12px;line-height:1.5}
+  .edit-link a{color:var(--blue);font-weight:700;word-break:break-all}
+</style>
+</head>
+<body>
+<header>
+  <div class="badge-test" id="modeBadge">Martial Arts 資金計画書</div>
+  <h1>資金計画書（銀行提出用・社内）</h1>
+  <p>1回の入力で ①銀行提出用Excel／PDF（原本FM・22枠） ②#17 事前資金確認＋#15 歩合（社内用） をつくります。お客様への概算提示は①のPDFをそのまま使えます（原本が同じため）。</p>
+</header>
+
+<main>
+  <div class="grid-wide">
+    <div>
+      <div class="mode-bar" id="modeBar" role="group" aria-label="出力モード">
+        <div class="mode-title">出力モード</div>
+        <div class="mode-btns">
+          <button type="button" class="mode-btn on" data-mode="both">両方</button>
+          <button type="button" class="mode-btn" data-mode="bank">銀行用だけ</button>
+          <button type="button" class="mode-btn" data-mode="internal">社内用だけ</button>
+        </div>
+      </div>
+      <p class="mode-note" id="modeNote">両方＝銀行提出用Excel／PDF ＆ 社内用（#17・#15）。銀行用だけ＝Excel／PDFのみ。社内用だけ＝社内記録・#17投稿のみ。</p>
+
+      <div class="edit-bar" id="editBar" style="display:none">
+        <div class="eb-head"><span class="eb-badge">✏️ 編集モード</span><span class="eb-detail" id="editDetail"></span></div>
+        <div class="eb-actions">
+          <button type="button" class="eb-btn" id="editCancel">編集をやめて新規入力にする</button>
+        </div>
+      </div>
+      <div class="edit-bar" id="recentBar" style="display:none">
+        <div class="eb-head"><span class="eb-badge">✏️ 過去の送信を読み込んで編集</span></div>
+        <div class="eb-actions">
+          <select id="recentSelect"><option value="">— 選んでください —</option></select>
+          <button type="button" class="eb-btn" id="recentLoad">読み込む</button>
+        </div>
+      </div>
+
+      <section id="sec-01">
+        <h2><span class="h-left"><span>01</span>物件・お客様情報（銀行提出用に載る）</span><span class="h-sub">原本FMシート</span></h2>
+        <div class="row"><label>顧客No.</label><input id="caseNo" type="text" placeholder="例）No.123"></div>
+        <div class="row"><label>お客様名<span class="req-badge">必須</span></label><input id="customer" type="text" placeholder="例）山田 太郎"></div>
+        <div class="row"><label>物件名・所在地</label><input id="propertyName" type="text" placeholder="例）熊谷市中央 中古戸建"></div>
+        <div class="row"><label>物件種別</label><select id="propertyType"></select></div>
+        <div class="row"><label>購入方法（お客様）</label><select id="purchaseMethod"><option value="ローン併用">ローン併用</option><option value="現金物件（キャッシュ購入）">現金物件（キャッシュ購入）</option></select></div>
+        <div class="row"><label>担当営業</label><input id="staff" type="text" placeholder="例）武田"></div>
+        <div class="row"><label>作成日</label><input id="createdDate" type="date"></div>
+        <div class="row row-birth" id="rowBirth"><label for="birthYear">誕生日</label>
+          <div class="birth-fields">
+            <select id="birthEra" aria-label="元号"><option value="">—</option></select>
+            <input id="birthYear" type="text" inputmode="numeric" placeholder="年" aria-label="年">
+            <input id="birthMonth" type="text" inputmode="numeric" placeholder="月" aria-label="月">
+            <input id="birthDay" type="text" inputmode="numeric" placeholder="日" aria-label="日">
+            <div id="ageView" class="calc-val neutral" style="font-size:12px">—</div>
+          </div>
+        </div>
+        <div class="row"><label>年収</label><input id="income" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>購入価格（建物）<span class="req-badge">必須</span></label><input id="building" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>土地</label><input id="land" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>物件価格 小計（自動）</label><div id="priceView" class="calc-val neutral">—</div></div>
+        <div class="row"><label>ローンが組める最長期間（自動）</label><div id="maxYearsView" class="calc-val neutral">—</div></div>
+      </section>
+
+      <section id="sec-02" class="sec-bank">
+        <h2><span class="h-left"><span>02</span>諸費用（22枠・原本と同じ並び）</span><span class="h-sub">空欄は0</span></h2>
+        <div class="sub-head">《税金・登記費用など》</div>
+        <div class="row"><label>契約時印紙代</label><input id="stamp" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>表示登記料</label><input id="hyoji" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>登記費用(保存、設定など)+-10万前後</label><input id="touki" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>固定資産税等日割</label><input id="tax_prorated" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>（予備）</label><input id="tax_spare1" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>（予備）</label><input id="tax_spare2" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+
+        <div class="sub-head">《ローン費用・保険料など》</div>
+        <div class="row"><label>ローン事務書類作成費用(10万ｻｰﾋﾞｽ)</label><input id="loan_doc" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>ローン契約印紙代</label><input id="loan_stamp" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>住宅ローン融資事務手数料①</label><input id="fee1" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>住宅ローン融資事務手数料②</label><input id="fee2" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>住宅ローン融資事務手数料③</label><input id="fee3" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>融資手数料</label><input id="financing_fee" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>保証料①</label><input id="guarantee1" type="text" inputmode="numeric"><button type="button" class="mini-btn" data-suggest="guarantee1">目安</button><span class="unit">万円</span></div>
+        <div class="row"><label>保証料②（諸費用分）</label><input id="guarantee2" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>火災保険（任意）</label><input id="fire_insurance" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>フラット団体信用生命保険料</label><input id="flat_danshin" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>フラット適合証明書代</label><input id="flat_cert" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>（予備）</label><input id="loan_spare" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+
+        <div class="sub-head">《その他》</div>
+        <div class="row"><label>仲介手数料(3%+6万)+税</label><input id="brokerage" type="text" inputmode="numeric" placeholder="空欄＝自動"><button type="button" class="mini-btn" id="autoBrokerage">自動</button><span class="unit">万円</span></div>
+        <div class="row"><label>管理費・修繕積立金日割</label><input id="mgmt_prorated" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>追加工事</label><input id="extra_work" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>値引き保証</label><input id="price_reduction" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>諸費用 小計（自動・千円切上げ）</label><div id="costsView" class="calc-val">—</div></div>
+
+        <div class="sub-head">○オプション工事、リフォーム、家具家電（任意）</div>
+        <div class="row"><label>オプション工事/リフォーム/家電/家具</label><input id="optionWork" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>おまとめローン</label><input id="omatome" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>総必要資金（自動）</label><div id="grandView" class="calc-val">—</div></div>
+      </section>
+
+      <section id="sec-03" class="sec-bank">
+        <h2><span class="h-left"><span>03</span>資金計画（パターン1〜3）</span><span class="h-sub">借入額・金利・期間</span></h2>
+        <div class="pat-block" data-pat="1">
+          <p class="pat-title">＜パターン1＞ ペアローン（最大3本）</p>
+          <div class="loan-row"><span class="lh">金融機関名</span><span class="lh">借入額(万円)</span><span class="lh">金利種類</span><span class="lh">期間(年)</span><span class="lh">当初%</span><span class="lh">2年以降%</span></div>
+          <div class="loan-row">
+            <input id="p1_bank1" type="text" placeholder="東邦銀行"><input id="p1_amt1" type="text" inputmode="numeric" placeholder="2170">
+            <select id="p1_type1"></select><input id="p1_years1" type="text" inputmode="numeric" placeholder="35">
+            <input id="p1_rate1a" type="text" inputmode="decimal" placeholder="1.000"><input id="p1_rate1b" type="text" inputmode="decimal" placeholder="1.000">
+          </div>
+          <div class="loan-row">
+            <input id="p1_bank2" type="text"><input id="p1_amt2" type="text" inputmode="numeric">
+            <select id="p1_type2"></select><input id="p1_years2" type="text" inputmode="numeric">
+            <input id="p1_rate2a" type="text" inputmode="decimal"><input id="p1_rate2b" type="text" inputmode="decimal">
+          </div>
+          <div class="loan-row">
+            <input id="p1_bank3" type="text"><input id="p1_amt3" type="text" inputmode="numeric">
+            <select id="p1_type3"></select><input id="p1_years3" type="text" inputmode="numeric">
+            <input id="p1_rate3a" type="text" inputmode="decimal"><input id="p1_rate3b" type="text" inputmode="decimal">
+          </div>
+        </div>
+        <div class="pat-block" data-pat="2">
+          <p class="pat-title">＜パターン2＞（1本）</p>
+          <div class="loan-row"><span class="lh">金融機関名</span><span class="lh">借入額(万円)</span><span class="lh">金利種類</span><span class="lh">期間(年)</span><span class="lh">当初%</span><span class="lh">2年以降%</span></div>
+          <div class="loan-row">
+            <input id="p2_bank1" type="text"><input id="p2_amt1" type="text" inputmode="numeric">
+            <select id="p2_type1"></select><input id="p2_years1" type="text" inputmode="numeric">
+            <input id="p2_rate1a" type="text" inputmode="decimal"><input id="p2_rate1b" type="text" inputmode="decimal">
+          </div>
+        </div>
+        <div class="pat-block" data-pat="3">
+          <p class="pat-title">＜パターン3＞（1本）</p>
+          <div class="loan-row"><span class="lh">金融機関名</span><span class="lh">借入額(万円)</span><span class="lh">金利種類</span><span class="lh">期間(年)</span><span class="lh">当初%</span><span class="lh">2年以降%</span></div>
+          <div class="loan-row">
+            <input id="p3_bank1" type="text"><input id="p3_amt1" type="text" inputmode="numeric">
+            <select id="p3_type1"></select><input id="p3_years1" type="text" inputmode="numeric">
+            <input id="p3_rate1a" type="text" inputmode="decimal"><input id="p3_rate1b" type="text" inputmode="decimal">
+          </div>
+        </div>
+        <div class="rule-note" id="cashNote" style="display:none">現金物件（キャッシュ購入）：お客様はローンを使いません。銀行提出用は「借入0・自己資金＝総必要資金・月々0円」で出力します（借入行の入力は不要）。</div>
+        <div class="rule-note">最長は「79−年齢」（35年上限）。フラット35は+1年、ろうきんは−4年の注記をPDFに出します。</div>
+      </section>
+
+      <section id="sec-04" class="sec-internal">
+        <h2><span class="h-left"><span>04</span>事前資金確認（仕入れ必須・社内専用）</span><span class="h-sub">銀行提出用には出ません</span></h2>
+        <div class="row"><label>取引形態</label>
+          <select id="dealType"><option value="連携（仲介・提携ルート）">連携（仲介・提携ルート）</option><option value="自社買取（仕入れ）">自社買取（仕入れ）</option></select></div>
+
+        <div class="sub-head">《AB間：仕入れ（売主A → 当社B）》</div>
+        <div class="row"><label>AB間 仕入れ価格<span class="req-badge">必須</span></label><input id="commBuy" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>AB間 買付日<span class="req-badge">必須</span></label><input id="buyDate" type="date"></div>
+        <div class="row"><label>AB間 物件のケツ（決済期限）</label><input id="abDeadline" type="date"></div>
+        <div class="row"><label>お客様のキャッシュバック</label><input id="commCustomerCb" type="text" inputmode="numeric" placeholder="未定は空欄"><span class="unit">万円</span></div>
+
+        <div class="sub-head">《AB間：お金の予定》</div>
+        <div class="row"><label>手付金の予定日<span class="req-badge">必須</span></label><input id="depositDate" type="date"></div>
+        <div class="row"><label>手付金額</label><input id="depositAmount" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>残代金・決済の予定日<span class="req-badge">必須</span></label><input id="settleDate" type="date"></div>
+        <div class="row"><label>残代金額</label><input id="settleAmount" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>資金確認の期限<span class="req-badge">必須</span></label><input id="fundDeadline" type="date"></div>
+        <div class="row"><label>資金調達方法<span class="req-badge">必須</span></label>
+          <select id="fundMethod"><option value="キャッシュ（自己資金）">キャッシュ（自己資金）</option><option value="バックファイナンス（融資）">バックファイナンス（融資）</option><option value="一部キャッシュ＋融資">一部キャッシュ＋融資</option></select></div>
+        <div class="row"><label>調達先・メモ</label><textarea id="fundMemo" placeholder="例）楽天銀行 事前審査OK（12/2）／手付は自己資金"></textarea></div>
+
+        <div class="sub-head">《BC間：販売（当社B → お客様C）・リフォームローン》</div>
+        <div class="row"><label>BC間 販売価格（空欄＝物件価格）</label><input id="sellPrice" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>リフォームローン金額</label><input id="reformLoanAmount" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>借入先・信販区分</label>
+          <select id="reformLoanLender">
+            <option value="">—</option>
+            <option value="銀行">銀行</option>
+            <option value="アプラス">アプラス</option>
+            <option value="オリコ">オリコ</option>
+            <option value="ジャックス">ジャックス</option>
+            <option value="その他">その他</option>
+          </select></div>
+        <div class="row"><label>借入先の詳細</label><input id="reformLoanLenderDetail" type="text" placeholder="例）〇〇銀行 △△支店／担当者"></div>
+        <div class="row"><label>リフォームローン以外の調達（自動）</label><div id="bcRemainView" class="calc-val neutral">—</div></div>
+        <div class="row" id="cashLoanRow" style="display:none"><label>現金購入のリフォームローン</label><div id="cashLoanView" class="calc-val neutral" style="font-size:12px">—</div></div>
+
+        <div class="sub-head">《収支：リフォーム諸々込み・利益目標650万円（社内）》</div>
+        <div class="row"><label>仕入れ価格（AB間・自動）</label><div id="buyPriceView" class="calc-val neutral">—</div></div>
+        <div class="row"><label>リフォーム・諸経費（諸々込み）</label><input id="commExpense" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>販売価格（BC間・自動）</label><div id="bcSellView" class="calc-val neutral">—</div></div>
+        <div class="row"><label>想定粗利（自動）</label><div id="grossView" class="calc-val">—</div></div>
+        <div class="row"><label>利益目標 650万円（自動）</label><div id="profitView" class="calc-val neutral" style="font-size:12px">—</div></div>
+        <div class="rule-note">想定粗利＝販売価格 − 仕入れ価格 − リフォーム・諸経費（諸々込み） − お客様CB。1件あたり650万円以上が目標です（リフォーム諸々込み）。</div>
+
+        <div class="sub-head">《会社立替（お客様のエビデンス・手付金）》</div>
+        <div class="row"><label>エビデンス立替</label><select id="evidenceAdvance"><option value="なし">なし</option><option value="あり">あり</option></select></div>
+        <div class="row"><label>エビデンス立替金額</label><input id="evidenceAdvanceAmount" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>立替期間（から／まで）</label><input id="evidenceAdvanceFrom" type="date" style="flex:1 1 0"><input id="evidenceAdvanceTo" type="date" style="flex:1 1 0"></div>
+        <div class="row"><label>回収方法</label><input id="evidenceAdvanceMethod" type="text" placeholder="例）決済時に相殺／別途請求"></div>
+        <div class="row"><label>エビデンス立替の備考</label><input id="evidenceAdvanceMemo" type="text"></div>
+        <div class="row"><label>手付金立替</label><select id="depositAdvance"><option value="なし">なし</option><option value="あり">あり</option></select></div>
+        <div class="row"><label>手付金立替金額</label><input id="depositAdvanceAmount" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>回収タイミング</label><input id="depositAdvanceTiming" type="text" placeholder="例）手付受領時／決済時"></div>
+        <div class="row"><label>手付金立替の備考</label><input id="depositAdvanceMemo" type="text"></div>
+        <div class="row"><label>会社の総必要手出し資金（自動）</label><div id="outlayView" class="calc-val neutral">—</div></div>
+        <div class="rule-note">総必要手出し＝AB間仕入れ価格＋エビデンス立替＋手付金立替（調達方法でピークは変動）。社内専用で、銀行提出用には出しません。</div>
+      </section>
+
+      <section id="sec-05" class="sec-internal">
+        <h2><span class="h-left"><span>05</span>歩合・案件収支（#15連携・社内専用）</span><span class="h-sub">粗利→歩合原資</span></h2>
+        <div class="row"><label>歩合対象</label><select id="commTarget"><option value="対象">対象</option><option value="対象外">対象外</option><option value="要確認">要確認</option></select></div>
+        <div class="row"><label>案件区分（歩合）</label>
+          <select id="commKind">
+            <option value="solo">単独（22%）</option>
+            <option value="with">担当同行（22%）</option>
+            <option value="split">ブツ上げ（10%＋販売12%＝計22%）</option>
+            <option value="buy_only">ブツ上げのみ（10%）</option>
+            <option value="sell_only">販売のみ（不動産 22%）</option>
+            <option value="reform">リフォーム（18%）</option>
+            <option value="shibosai">私募債（5%）</option>
+          </select></div>
+        <div class="row"><label>歩合原資（自動・上限110万円）</label><div id="poolView" class="calc-val">—</div></div>
+        <div class="row"><label>CB・歩合の確定期限</label><input id="commFixDeadline" type="date"></div>
+        <div class="row"><label>ブツ上げ担当</label><input id="buyOwner" type="text" placeholder="ブツ上げのとき"></div>
+        <div class="row"><label>担当（25%）</label><input id="commOwner" type="text"></div>
+        <div class="row"><label>同行①（18%）</label><input id="commWith1" type="text"></div>
+        <div class="row"><label>同行②（30%）</label><input id="commWith2" type="text"></div>
+        <div class="row"><label>業務（21%）</label><input id="commOps" type="text"></div>
+        <div class="rule-note">想定粗利と650万円目標は 04《収支》で計算します。月末締め・当月末払い／赤字時は歩合0円／650万円未満でも歩合はルール通り／販売契約前に未確定なら無効／#17送信時点で社長 事前承認待ち</div>
+      </section>
+    </div>
+
+    <div class="sticky-col">
+      <div id="result">
+        <div class="tabs">
+          <button type="button" class="tab on" data-tab="bank">銀行提出用</button>
+          <button type="button" class="tab" data-tab="slack">社内Slack</button>
+        </div>
+        <div class="tab-body on" id="tab-bank"></div>
+        <div class="tab-body" id="tab-slack"></div>
+        <div class="tab-note">※Excel／PDFは原本が同じなので、PDFはお客様への概算提示にもそのまま使えます。</div>
+        <div class="tab-note" id="draftState" style="margin-top:4px"></div>
+      </div>
+      <div id="fallback"></div>
+    </div>
+  </div>
+</main>
+
+<div class="bar">
+  <div class="inner">
+    <button type="button" class="sub-btn" id="clearDraft">クリア</button>
+    <button type="button" class="sub-btn" id="runCheck">チェック</button>
+    <button type="button" class="send-btn" id="send">この内容で2系統を作成</button>
+  </div>
+</div>
+
+<script>
+  var BOOT = {"channel":"#17_仕入物件-資金計画","testMode":false,"form":{},"lists":{"kinds":["中古戸建","新築戸建","マンション","土地"],"rateTypes":["変動金利","全期間固定","段階金利","固定期間選択"]}};;
+</script>
+<script>
+/* ===== GitHub Pages 版：GAS Web アプリを API として呼ぶ（google.script.run 互換） =====
+ *  - Content-Type: text/plain（プリフライトを避ける）＋ credentials: 'omit'
+ *  - action = サーバー関数名。{action, payload|editId|limit, args} を JSON で送る
+ */
+var GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyYuD-0YaApPoP5W6J0C9wyJf89F2Cu8Jpa433HDEavMMnDjkh3m_XI_DBNhtmIuQVf/exec';
+(function () {
+  'use strict';
+  var TIMEOUT_MS = 180000;
+  function send(fn, args, ok, fail) {
+    var body = { action: fn, args: args };
+    if (fn === 'submitFromForm') body.payload = args[0] || {};
+    else if (fn === 'getSubmission') body.editId = args[0] || '';
+    else if (fn === 'listRecentSubmissions') body.limit = args[0] || 20;
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, TIMEOUT_MS) : null;
+    fetch(GAS_API_URL, {
+      method: 'POST',
+      credentials: 'omit',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      if (!r.ok) throw new Error('サーバー応答 ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      if (timer) clearTimeout(timer);
+      if (ok) ok(d);
+    }).catch(function (e) {
+      if (timer) clearTimeout(timer);
+      if (fail) fail(e);
+    });
+  }
+  function runner() {
+    var ok = null, fail = null;
+    var api = {
+      withSuccessHandler: function (f) { ok = f; return api; },
+      withFailureHandler: function (f) { fail = f; return api; }
+    };
+    ['submitFromForm', 'getSubmission', 'listRecentSubmissions'].forEach(function (fn) {
+      api[fn] = function () {
+        send(fn, Array.prototype.slice.call(arguments), ok, fail);
+        return api;
+      };
+    });
+    return api;
+  }
+  window.google = window.google || {};
+  window.google.script = window.google.script || {};
+  window.google.script.run = runner();
+})();
+</script>
+<script>
+
+var CalcCore = (function () {
+  'use strict';
+
+  function num(v) {
+    if (v === null || v === undefined) return 0;
+    if (typeof v === 'number') return isFinite(v) ? v : 0;
+    var s = String(v).replace(/,/g, '').replace(/，/g, '').trim();
+    if (s === '' || s === '未定' || s === '-') return 0;
+    var n = Number(s);
+    return isFinite(n) ? n : 0;
+  }
+  function numOrNull(v) {
+    if (v === null || v === undefined) return null;
+    var s = String(v).replace(/,/g, '').trim();
+    if (s === '' || s === '未定' || s === '-') return null;
+    var n = Number(s);
+    return isFinite(n) ? n : null;
+  }
+  function round6(v) { return Math.round(v * 1e6) / 1e6; }
+  function round1(v) { return Math.round(round6(v) * 10) / 10; }
+  function ceilMan(v) { return Math.ceil(round6(v) * 10 - 1e-9) / 10; }
+  function ceilYen(v) { return Math.ceil(round6(v) / 1000) * 1000; }
+
+   
+  function brokerageFee(priceTotalMan) {
+    return ceilMan((num(priceTotalMan) * 0.03 + 6) * 1.1);
+  }
+
+   
+  function pmt(ratePct, years, principalYen) {
+    var n = Math.round(num(years) * 12);
+    var p = num(principalYen);
+    if (n <= 0 || p <= 0) return 0;
+    var r = num(ratePct) / 100 / 12;
+    if (r === 0) return p / n;
+    return p * r / (1 - Math.pow(1 + r, -n));
+  }
+
+   
+  function cumprinc(ratePct, years, principalYen, startPeriod, endPeriod) {
+    var n = Math.round(num(years) * 12);
+    var p = num(principalYen);
+    if (n <= 0 || p <= 0) return 0;
+    var r = num(ratePct) / 100 / 12;
+    var pay = r === 0 ? p / n : p * r / (1 - Math.pow(1 + r, -n));
+    var bal = p, total = 0;
+    for (var k = 1; k <= n; k++) {
+      var principal = pay - bal * r;
+      if (k >= startPeriod && k <= endPeriod) total += principal;
+      bal -= principal;
+      if (k >= endPeriod) break;
+    }
+    return -total;
+  }
+
+   
+  function secondYearMonthly(loan, firstYearPeriods) {
+    var fp = firstYearPeriods || 12;
+    var p = num(loan.amount) * 10000;
+    var years = Math.round(num(loan.years));
+    if (p <= 0 || years <= 0 || years * 12 <= fp) return 0;
+    var paid = -cumprinc(loan.rate1, years, p, 1, fp);
+    var remain = p - paid;
+    var rate2 = (loan.rate2 === null || loan.rate2 === undefined || loan.rate2 === '') ? loan.rate1 : loan.rate2;
+    return pmt(rate2, years - Math.floor(fp / 12), remain);
+  }
+
+   
+  function costsTotal(lines) {
+    var t = 0;
+    for (var i = 0; i < lines.length; i++) t += num(lines[i].value);
+    return round1(t);
+  }
+
+   
+  function patternTotals(loans, grandTotalMan) {
+    var rows = [], sumM1 = 0, sumM2 = 0, borrow = 0, any = false;
+    for (var i = 0; i < loans.length; i++) {
+      var l = loans[i];
+      var amt = num(l.amount);
+      if (amt <= 0) continue;
+      any = true;
+      var p = amt * 10000;
+      var m1 = pmt(l.rate1, l.years, p);
+      var m2 = secondYearMonthly(l, 12);
+      sumM1 += m1; sumM2 += m2; borrow += amt;
+      rows.push({
+        no: rows.length + 1, bank: l.bank || '', amount: amt, rateType: l.rateType,
+        years: Math.round(num(l.years)), rate1: num(l.rate1),
+        rate2: (l.rate2 === null || l.rate2 === undefined || l.rate2 === '') ? num(l.rate1) : num(l.rate2),
+        monthly1: Math.round(m1), monthly2: Math.round(m2)
+      });
+    }
+    borrow = round1(borrow);
+    return {
+      rows: rows,
+      borrowTotal: borrow,
+      ownFunds: any ? round1(num(grandTotalMan) - borrow) : null,
+      monthly1: sumM1 ? ceilYen(sumM1) : 0,
+      monthly2: sumM2 ? ceilYen(sumM2) : 0
+    };
+  }
+
+   
+  function maxLoanYears(age, upper) {
+    if (age === null || age === undefined || age === '') return null;
+    var u = upper || 35;
+    return (79 - age) >= u ? u : (79 - age);
+  }
+
+  function ageAt(birth, today) {
+    if (!birth || !today) return null;
+    var b = birth instanceof Date ? birth : new Date(birth);
+    var t = today instanceof Date ? today : new Date(today);
+    if (isNaN(b.getTime()) || isNaN(t.getTime())) return null;
+    var y = t.getFullYear() - b.getFullYear();
+    if ((t.getMonth() < b.getMonth()) || (t.getMonth() === b.getMonth() && t.getDate() < b.getDate())) y--;
+    return y >= 0 ? y : null;
+  }
+
+  function eraOf(date) {
+    var d = date instanceof Date ? date : new Date(date);
+    if (isNaN(d.getTime())) return null;
+    var y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate();
+    if (y > 2019 || (y === 2019 && (m > 5 || (m === 5 && day >= 1)))) return { era: '令和', year: y - 2018, month: m, day: day };
+    if (y > 1989 || (y === 1989 && (m > 1 || (m === 1 && day >= 8)))) return { era: '平成', year: y - 1988, month: m, day: day };
+    return { era: '昭和', year: y - 1925, month: m, day: day };
+  }
+
+  
+
+  var PROFIT_TARGET_MAN = 650;
+  var PURCHASE_METHODS = ['ローン併用', '現金物件（キャッシュ購入）'];
+
+  function isCashPurchase(method) {
+    var s = String(method === null || method === undefined ? '' : method);
+    return s.indexOf('現金') >= 0 || /^cash$/i.test(s);
+  }
+
+   
+  function fmtMan(v) {
+    var n = round1(num(v));
+    var neg = n < 0;
+    var a = Math.abs(n);
+    var s = (Math.round(a * 10) % 10 === 0) ? String(Math.round(a)) : a.toFixed(1);
+    var parts = s.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + parts.join('.');
+  }
+
+  
+
+  function profitTarget(grossMan, targetMan) {
+    var target = round1(num(targetMan === null || targetMan === undefined ? PROFIT_TARGET_MAN : targetMan));
+    var gross = round1(num(grossMan));
+    var diff = round1(gross - target);
+    if (gross <= 0) {
+      return { target: target, gross: gross, status: 'deficit', diff: diff,
+               shortfall: round1(-diff), label: '🔴 赤字（歩合0円）' };
+    }
+    if (gross >= target) {
+      return { target: target, gross: gross, status: 'achieved', diff: diff, shortfall: 0,
+               label: '🎯 利益目標 ' + fmtMan(target) + '万円以上：達成（+' + fmtMan(diff) + '万円）' };
+    }
+    return { target: target, gross: gross, status: 'short', diff: diff,
+             shortfall: round1(target - gross),
+             label: '⚠️ 利益目標 ' + fmtMan(target) + '万円未満（あと' + fmtMan(target - gross) + '万円）' };
+  }
+
+   
+  function cashPattern(grandTotalMan) {
+    return { no: 1, rows: [], borrowTotal: 0, ownFunds: round1(num(grandTotalMan)),
+             monthly1: 0, monthly2: 0, cash: true };
+  }
+
+  var RATES = { solo: 22, with: 22, split: 22, buy_only: 10, sell_only: 22, reform: 18, shibosai: 5 };
+  var LABELS = {
+    solo: '単独', with: '担当同行', split: 'ブツ上げ', buy_only: 'ブツ上げのみ',
+    sell_only: '販売のみ（不動産）', reform: 'リフォーム', shibosai: '私募債'
+  };
+  var CAP = 110;
+
+   
+  function commission(o) {
+    o = o || {};
+    var kind = o.kind || 'solo';
+    var rate = RATES[kind] === undefined ? 22 : RATES[kind];
+    var sell = num(o.sell) || num(o.priceTotal);
+    var buy = num(o.buy), exp = num(o.expense);
+    var cbFixed = !(o.cb === null || o.cb === undefined || String(o.cb).trim() === '' || String(o.cb).trim() === '未定');
+    var cb = cbFixed ? num(o.cb) : 0;
+    var gross = round1(sell - buy - exp - cb);
+    var rawPool = round1(gross * rate / 100);
+    var deficit = gross <= 0;
+    var excluded = o.target === '対象外';
+    var pool = (deficit || excluded) ? 0 : round1(Math.min(CAP, Math.max(0, rawPool)));
+    var capped = !deficit && !excluded && rawPool > CAP;
+
+    var splitBuy = null, splitSell = null;
+    if (kind === 'split' && pool > 0) {
+      splitBuy = round1(pool * 10 / 22);
+      splitSell = round1(pool - splitBuy);
+    }
+    var base = kind === 'split' ? (splitSell || 0) : pool;
+    var roles = [];
+    if (pool > 0) {
+      if (kind === 'split' && splitBuy && o.buyOwner) roles.push(['ブツ上げ', o.buyOwner, splitBuy]);
+      var named = [['担当', o.owner, 25], ['同行①', o.with1, 18], ['同行②', o.with2, 30], ['業務', o.ops, 21]];
+      for (var i = 0; i < named.length; i++) {
+        if (!named[i][1]) continue;
+        if (kind === 'split' && named[i][0] === '担当' && named[i][1] === o.buyOwner) continue;
+        roles.push([named[i][0], named[i][1], round1(base * named[i][2] / 100)]);
+      }
+    }
+    return {
+      label: LABELS[kind], rate: rate, sell: sell, buy: buy, expense: exp,
+      cb: cb, cbFixed: cbFixed, gross: gross, rawPool: rawPool, pool: pool,
+      capped: capped, deficit: deficit, excluded: excluded,
+      splitBuy: splitBuy, splitSell: splitSell, roles: roles,
+      profit: profitTarget(gross),
+      payMonth: o.settleDate ? (String(o.settleDate).slice(0, 4) + '年' + Number(String(o.settleDate).slice(5, 7)) + '月末') : ''
+    };
+  }
+
+  
+
+  function outlay(o) {
+    o = o || {};
+    var buy = round1(num(o.buy));
+    var ev = round1(o.evidence ? num(o.evidenceAmount) : 0);
+    var dep = round1(o.deposit ? num(o.depositAmount) : 0);
+    return { buy: buy, evidence: ev, deposit: dep, total: round1(buy + ev + dep) };
+  }
+
+   
+  function totals(o) {
+    var price = round1(num(o.building) + num(o.land));
+    var costs = costsTotal(o.costLines || []);
+    var pricePlusCosts = round1(price + costs);
+    var optionTotal = round1(num(o.optionWork) + num(o.omatome));
+    var grand = round1(pricePlusCosts + optionTotal);
+    return {
+      price: price, costs: costs, pricePlusCosts: pricePlusCosts,
+      optionTotal: optionTotal, grand: grand
+    };
+  }
+
+  return {
+    num: num, numOrNull: numOrNull, round1: round1, ceilMan: ceilMan, ceilYen: ceilYen,
+    brokerageFee: brokerageFee, pmt: pmt, cumprinc: cumprinc,
+    secondYearMonthly: secondYearMonthly, costsTotal: costsTotal,
+    patternTotals: patternTotals, maxLoanYears: maxLoanYears, ageAt: ageAt, eraOf: eraOf,
+    commission: commission, totals: totals, outlay: outlay,
+    isCashPurchase: isCashPurchase, cashPattern: cashPattern, profitTarget: profitTarget,
+    fmtMan: fmtMan,
+    RATES: RATES, LABELS: LABELS, CAP: CAP,
+    PROFIT_TARGET_MAN: PROFIT_TARGET_MAN, PURCHASE_METHODS: PURCHASE_METHODS
+  };
+})();
+if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore; }
+</script>
+<script>
+(function () {
+  var P = CalcCore;
+  var TYPES = ['中古戸建', '新築戸建', 'マンション', '土地'];
+  var RATE_TYPES = ['変動金利', '全期間固定', '段階金利', '固定期間選択'];
+  var ERAS = ['昭和', '平成', '令和'];
+  var COST_KEYS = ['stamp','hyoji','touki','tax_prorated','tax_spare1','tax_spare2',
+    'loan_doc','loan_stamp','fee1','fee2','fee3','financing_fee','guarantee1','guarantee2',
+    'fire_insurance','flat_danshin','flat_cert','loan_spare','brokerage','mgmt_prorated',
+    'extra_work','price_reduction'];
+  var COST_LABELS = {
+    stamp:'契約時印紙代', hyoji:'表示登記料', touki:'登記費用(保存、設定など)+-10万前後',
+    tax_prorated:'固定資産税等日割', tax_spare1:'（予備）', tax_spare2:'（予備）',
+    loan_doc:'ローン事務書類作成費用(10万ｻｰﾋﾞｽ)', loan_stamp:'ローン契約印紙代',
+    fee1:'住宅ローン融資事務手数料①', fee2:'住宅ローン融資事務手数料②', fee3:'住宅ローン融資事務手数料③',
+    financing_fee:'融資手数料', guarantee1:'保証料①', guarantee2:'保証料②（諸費用分）',
+    fire_insurance:'火災保険（任意）', flat_danshin:'フラット団体信用生命保険料',
+    flat_cert:'フラット適合証明書代', loan_spare:'（予備）',
+    brokerage:'仲介手数料(3%+6万)+税', mgmt_prorated:'管理費・修繕積立金日割',
+    extra_work:'追加工事', price_reduction:'値引き保証'
+  };
+  var TEXT_KEYS = ['caseNo','customer','propertyName','staff','birthYear','birthMonth','birthDay',
+    'income','building','land','optionWork','omatome','commBuy','commCustomerCb','depositAmount',
+    'settleAmount','sellPrice','commExpense',
+     
+    'evidenceAdvanceAmount','evidenceAdvanceMethod','evidenceAdvanceMemo',
+    'depositAdvanceAmount','depositAdvanceTiming','depositAdvanceMemo',
+    'reformLoanAmount','reformLoanLenderDetail'];
+  var DATE_KEYS = ['createdDate','buyDate','depositDate','settleDate','fundDeadline','commFixDeadline',
+    'abDeadline','evidenceAdvanceFrom','evidenceAdvanceTo'];
+  var ALL_IDS = TEXT_KEYS.concat(COST_KEYS, DATE_KEYS,
+    ['propertyType','purchaseMethod','birthEra','dealType','fundMethod','commTarget','commKind','commOwner','commWith1','commWith2','commOps','buyOwner','fundMemo',
+     'evidenceAdvance','depositAdvance','reformLoanLender']);
+   
+  var LOAN_IDS = [];
+  (function () {
+    for (var p = 1; p <= 3; p++) {
+      var n = p === 1 ? 3 : 1;
+      for (var i = 1; i <= n; i++) {
+        ['bank', 'amt', 'years', 'rate'].forEach(function (k) {
+          LOAN_IDS.push('p' + p + '_' + k + i + (k === 'rate' ? 'a' : ''));
+          if (k === 'rate') LOAN_IDS.push('p' + p + '_rate' + i + 'b');
+        });
+      }
+    }
+  })();
+  function typeId(p, i) { return 'p' + p + '_type' + i; }
+  var FORM_IDS = ALL_IDS.concat(LOAN_IDS);
+
+  function $(id) { return document.getElementById(id); }
+  function val(id) { var el = $(id); return el ? el.value : ''; }
+  function setVal(id, v) { var el = $(id); if (el) el.value = (v === null || v === undefined) ? '' : v; }
+  function group(n) {
+    var s = String(n).split('.');
+    s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return s.join('.');
+  }
+  function fmt(v) {
+    var n = Number(v);
+    if (!isFinite(n)) return '—';
+    var r = Math.round(n * 10) / 10;
+    return group(r === Math.floor(r) ? String(Math.round(r)) : r.toFixed(1));
+  }
+  function fmtYen(v) { return group(Math.round(Number(v || 0))); }
+   
+  function isCash() { return P.isCashPurchase(val('purchaseMethod')); }
+
+  
+
+  var OUTPUT_MODES = ['both', 'bank', 'internal'];
+  var MODE_LABEL = { both: '両方', bank: '銀行用だけ', internal: '社内用だけ' };
+  var MODE_SEND_LABEL = {
+    both: 'この内容で2系統を作成',
+    bank: '銀行提出用を作成',
+    internal: '社内用（#17）を送信'
+  };
+  var _outputMode = 'both';
+  function currentMode() { return _outputMode; }
+  function modeLabel(m) { return MODE_LABEL[m || _outputMode] || MODE_LABEL.both; }
+  function sendLabel(m) { return MODE_SEND_LABEL[m || _outputMode] || MODE_SEND_LABEL.both; }
+  function activateTab(name) {
+    document.querySelectorAll('.tab').forEach(function (x) {
+      x.classList.toggle('on', x.getAttribute('data-tab') === name);
+    });
+    document.querySelectorAll('.tab-body').forEach(function (x) {
+      x.classList.toggle('on', x.id === 'tab-' + name);
+    });
+  }
+   
+  function setOutputMode(mode, opts) {
+    _outputMode = OUTPUT_MODES.indexOf(mode) >= 0 ? mode : 'both';
+    document.querySelectorAll('.mode-btn').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-mode') === _outputMode);
+    });
+    document.querySelectorAll('.sec-bank').forEach(function (s) {
+      s.classList.toggle('hidden', _outputMode === 'internal');
+    });
+    document.querySelectorAll('.sec-internal').forEach(function (s) {
+      s.classList.toggle('hidden', _outputMode === 'bank');
+    });
+    activateTab(_outputMode === 'internal' ? 'slack' : 'bank');
+    var sb = $('send'); if (sb) sb.textContent = sendLabel();
+    var note = $('modeNote');
+    if (note) {
+      note.textContent = _outputMode === 'bank'
+        ? '銀行用だけ：銀行提出用Excel／PDFを作ります。社内用（#17・#15）は作りません。'
+        : _outputMode === 'internal'
+          ? '社内用だけ：社内シートと#17投稿を作ります。銀行提出用Excel／PDFは作りません。01はお客様名・物件・担当で足ります。'
+          : '両方＝銀行提出用Excel／PDF ＆ 社内用（#17・#15）。銀行用だけ＝Excel／PDFのみ。社内用だけ＝社内記録・#17投稿のみ。';
+    }
+    if (!(opts && opts.silent)) render();
+    return _outputMode;
+  }
+
+  function fillLists() {
+    var pt = $('propertyType');
+    TYPES.forEach(function (v) { var o = document.createElement('option'); o.value = v; o.textContent = v; pt.appendChild(o); });
+    var be = $('birthEra');
+    ERAS.forEach(function (v) { var o = document.createElement('option'); o.value = v; o.textContent = v; be.appendChild(o); });
+    for (var p = 1; p <= 3; p++) {
+      var n = p === 1 ? 3 : 1;
+      for (var i = 1; i <= n; i++) {
+        var sel = $('p' + p + '_type' + i);
+        RATE_TYPES.forEach(function (v) { var o = document.createElement('option'); o.value = v; o.textContent = v; sel.appendChild(o); });
+        sel.value = p === 2 ? '全期間固定' : '変動金利';
+      }
+    }
+  }
+
+  function costLines() {
+    var _price = P.num(val('building')) + P.num(val('land')); return COST_KEYS.map(function (k) { var _v = (k === 'brokerage' && !val('brokerage')) ? P.brokerageFee(_price) : P.num(val(k)); return { key: k, value: _v }; });
+  }
+
+  function birthDate() {
+    var era = val('birthEra'), y = val('birthYear'), m = val('birthMonth'), d = val('birthDay');
+    if (!era || !y || !m || !d) return null;
+    var base = { '昭和': 1925, '平成': 1988, '令和': 2018 }[era];
+    var date = new Date(base + Number(y), Number(m) - 1, Number(d));
+    return isNaN(date.getTime()) ? null : date;
+  }
+
+  function today() {
+    var d = val('createdDate');
+    if (d) return new Date(d + 'T00:00:00');
+    return new Date();
+  }
+
+  function loansOf(p) {
+    var n = p === 1 ? 3 : 1, out = [];
+    for (var i = 1; i <= n; i++) {
+      var amt = P.num(val('p' + p + '_amt' + i));
+      var bank = val('p' + p + '_bank' + i);
+      if (!amt && !bank) continue;
+      out.push({
+        bank: bank, amount: amt, rateType: $('p' + p + '_type' + i).value,
+        years: P.num(val('p' + p + '_years' + i)),
+        rate1: P.num(val('p' + p + '_rate' + i + 'a')),
+        rate2: P.num(val('p' + p + '_rate' + i + 'b'))
+      });
+    }
+    return out;
+  }
+
+  function model() {
+    var t = P.totals({ building: val('building'), land: val('land'), costLines: costLines(),
+                       optionWork: val('optionWork'), omatome: val('omatome') });
+    var patterns = isCash()
+      ? [P.cashPattern(t.grand)]
+      : [1, 2, 3].map(function (no) {
+          var r = P.patternTotals(loansOf(no), t.grand);
+          r.no = no;
+          return r;
+        });
+    var age = P.ageAt(birthDate(), today());
+    var comm = P.commission({
+      sell: val('sellPrice'), priceTotal: t.price, buy: val('commBuy'), expense: val('commExpense'),
+      cb: val('commCustomerCb'), kind: $('commKind').value, target: $('commTarget').value,
+      buyOwner: val('buyOwner'), owner: val('commOwner'), with1: val('commWith1'),
+      with2: val('commWith2'), ops: val('commOps'), settleDate: val('settleDate')
+    });
+    var out = P.outlay({
+      buy: val('commBuy'),
+      evidence: val('evidenceAdvance') === 'あり', evidenceAmount: val('evidenceAdvanceAmount'),
+      deposit: val('depositAdvance') === 'あり', depositAmount: val('depositAdvanceAmount')
+    });
+    return { totals: t, patterns: patterns, age: age, maxYears: P.maxLoanYears(age), comm: comm, outlay: out };
+  }
+
+   
+  function validation(m) {
+    var mode = currentMode();
+    var errs = [], warns = [];
+    if (!val('customer')) errs.push('お客様名が未入力です');
+     
+    if (mode !== 'internal') {
+      if (P.num(val('building')) + P.num(val('land')) <= 0) errs.push('購入価格（建物＋土地）が未入力です');
+      if (!val('income')) warns.push('年収が未入力です（銀行用では必須）');
+       
+      if (isCash()) {
+        if (loansOf(1).length || loansOf(2).length || loansOf(3).length) {
+          warns.push('現金物件：借入行は使いません（借入0・自己資金＝総必要資金で出力します）');
+        }
+      } else {
+        m.patterns.forEach(function (pt) {
+          pt.rows.forEach(function (r) {
+            if (!r.bank) errs.push('パターン' + pt.no + '：金融機関名が未入力です');
+            if (!(r.years > 0)) errs.push('パターン' + pt.no + '：期間が未入力です');
+            if (!(r.rate1 > 0)) errs.push('パターン' + pt.no + '：金利が未入力です');
+          });
+        });
+        if (m.maxYears !== null) {
+          m.patterns.forEach(function (pt) {
+            pt.rows.forEach(function (r) {
+              if (r.years > m.maxYears) warns.push('パターン' + pt.no + '：期間' + r.years + '年は最長' + m.maxYears + '年を超えています');
+            });
+          });
+        }
+      }
+    }
+     
+    if (mode !== 'bank') {
+      if (val('dealType') === '自社買取（仕入れ）') {
+        if (!val('buyDate')) errs.push('仕入れ案件：買い付け時期が未入力です');
+        if (!P.num(val('commBuy'))) errs.push('仕入れ案件：仕入れ値が未入力です');
+        if (!val('depositDate')) errs.push('仕入れ案件：手付金の予定日が未入力です');
+        if (!val('settleDate')) errs.push('仕入れ案件：残代金・決済の予定日が未入力です');
+        if (!val('fundDeadline')) errs.push('仕入れ案件：資金確認の期限が未入力です');
+        if (!val('fundMethod')) errs.push('仕入れ案件：資金調達方法が未入力です');
+        if (val('depositDate') && val('settleDate') && val('depositDate') > val('settleDate')) errs.push('手付金の予定日が決済日より後です');
+        if (!val('abDeadline')) warns.push('AB間 物件のケツ（決済期限）が未入力です');
+      }
+      if (val('evidenceAdvance') === 'あり') {
+        if (!P.num(val('evidenceAdvanceAmount'))) errs.push('エビデンス立替：立替金額が未入力です');
+        if (val('evidenceAdvanceFrom') && val('evidenceAdvanceTo') && val('evidenceAdvanceFrom') > val('evidenceAdvanceTo')) {
+          errs.push('エビデンス立替：開始日が終了日より後です');
+        }
+        if (!val('evidenceAdvanceMethod')) warns.push('エビデンス立替：回収方法が未入力です');
+      }
+      if (val('depositAdvance') === 'あり') {
+        if (!P.num(val('depositAdvanceAmount'))) errs.push('手付金立替：立替金額が未入力です');
+        if (!val('depositAdvanceTiming')) warns.push('手付金立替：回収タイミングが未入力です');
+      }
+      var _sell = P.num(val('sellPrice')) || P.num(val('building')) + P.num(val('land'));
+      if (P.num(val('reformLoanAmount')) > _sell) warns.push('リフォームローンがBC間販売価格を超えています');
+      if (P.num(val('reformLoanAmount')) > 0 && !val('reformLoanLender')) warns.push('リフォームローンの借入先・信販区分が未選択です');
+      if (!m.comm.cbFixed) warns.push('お客様キャッシュバックが未定（0円で仮計算）');
+      if (m.comm.deficit) warns.push('赤字案件：歩合は0円です');
+    }
+    return { errors: errs, warnings: warns };
+  }
+
+  
+
+  function renderBank(m) {
+    var html = ['<div class="doc">',
+      '<div class="d-head">銀行提出用「資金計画書」（Excel FM シート）</div>',
+      '<div class="d-meta">数式46本はそのまま。入力セルだけを書き換えてExcel／PDFを出力します（同じPDFをお客様への概算提示にも使えます）。</div>',
+      '<div class="d-sec"><div class="d-title">書き込むセル</div>'];
+    var rows = [
+      ['J1 物件種別', val('propertyType')], ['A5 お客様名', val('customer')],
+      ['AH5 年収', val('income') ? fmt(val('income')) + '万円' : '—'],
+      ['G10 購入価格', fmt(val('building')) + '万円'], ['S10 土地', fmt(val('land')) + '万円'],
+      ['O25 仲介手数料', (val('brokerage') ? fmt(val('brokerage')) : fmt(P.brokerageFee(m.totals.price))) + '万円']
+    ];
+    rows.forEach(function (r) {
+      html.push('<div class="kv"><span class="k">' + r[0] + '</span><span class="v">' + r[1] + '</span></div>');
+    });
+    html.push('</div><div class="d-sec"><div class="d-title">諸費用 22枠（O14〜AF26）</div>');
+    COST_KEYS.forEach(function (k) {
+      var v = k === 'brokerage' && !val('brokerage') ? P.brokerageFee(m.totals.price) : P.num(val(k));
+      html.push('<div class="kv"><span class="k">' + (COST_LABELS[k] || k) + '</span><span class="v">' + fmt(v) + '万円</span></div>');
+    });
+    html.push('</div><div class="d-sec"><div class="d-title">数式がはじき出す値</div>');
+    if (isCash()) {
+      html.push('<div class="kv"><span class="k">借入総額（現金物件）</span><span class="v">0万円</span></div>');
+      html.push('<div class="kv"><span class="k">自己資金（＝総必要資金）</span><span class="v green">' + fmt(m.totals.grand) + '万円</span></div>');
+      html.push('<div class="kv"><span class="k">毎月返済額</span><span class="v">0円（ローンなし）</span></div>');
+    }
+    html.push('<div class="kv"><span class="k">AD10 購入価格＋土地</span><span class="v">' + fmt(m.totals.price) + '万円</span></div>');
+    html.push('<div class="kv"><span class="k">AD27 諸費用小計</span><span class="v">' + fmt(m.totals.costs) + '万円</span></div>');
+    html.push('<div class="kv"><span class="k">AB29 物件価格＋諸費用</span><span class="v">' + fmt(m.totals.pricePlusCosts) + '万円</span></div>');
+    html.push('<div class="kv"><span class="k">AD33 オプション工事他</span><span class="v">' + fmt(m.totals.optionTotal) + '万円</span></div>');
+    html.push('<div class="kv"><span class="k">AB35 総合計</span><span class="v green">' + fmt(m.totals.grand) + '万円</span></div>');
+    m.patterns.forEach(function (pt) {
+      if (!pt.rows.length) return;
+      html.push('<div class="kv"><span class="k">G4' + (pt.no === 1 ? '5' : pt.no === 2 ? '5' : '5') + ' 借入総額（P' + pt.no + '）</span><span class="v">' + fmt(pt.borrowTotal) + '万円</span></div>');
+      html.push('<div class="kv"><span class="k">自己資金（P' + pt.no + '）</span><span class="v">' + (pt.ownFunds === null ? '—' : fmt(pt.ownFunds) + '万円') + '</span></div>');
+      html.push('<div class="kv"><span class="k">毎月返済額（P' + pt.no + '）</span><span class="v">' + fmtYen(pt.monthly1) + '円 ／ ' + fmtYen(pt.monthly2) + '円</span></div>');
+    });
+    html.push('</div><div class="d-meta" style="margin-top:8px">※社内項目はシートに入れません（検査済み）。</div></div>');
+    $('tab-bank').innerHTML = html.join('');
+  }
+
+   
+  function fmtMD(v) {
+    var s = String(v || '');
+    var m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (!m) return '—';
+    return Number(m[2]) + '/' + ('0' + Number(m[3])).slice(-2);
+  }
+  function amtMan(v) {
+    return (v === '' || v === null || v === undefined) ? '—' : fmt(v) + '万円';
+  }
+
+  
+
+  function slackInline(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/\*([^*\n]+)\*/g, '<strong>$1</strong>');
+  }
+  function slackPreviewHtml(text) {
+    var out = ['<div class="slack-preview">'];
+    String(text || '').split('\n').forEach(function (line) {
+      var s = String(line).replace(/\s+$/, '').replace(/^\s+/, '');
+      if (!s) { out.push('<div class="sp-gap"></div>'); return; }
+      var cls = 'sp-line';
+      if (s.indexOf('📄') === 0) cls += ' sp-head';
+      else if (s.indexOf('🔒') === 0 || s.indexOf('🏦') === 0 || s.indexOf('💼') === 0) cls += ' sp-sect';
+      else if (s.indexOf('👤') === 0 || s.indexOf('🔖') === 0) cls += ' sp-who';
+      else if (s.indexOf('📎') === 0 || s.indexOf('【') === 0) cls += ' sp-foot';
+      out.push('<div class="' + cls + '">' + slackInline(s) + '</div>');
+    });
+    out.push('</div>');
+    return out.join('');
+  }
+
+  function renderSlack(m) {
+    var c = m.comm;
+    var o = m.outlay;
+    var bankOn = currentMode() !== 'internal';
+    var L = [];
+     
+    L.push('📄 *資金計画書*' + (val('caseNo') ? '｜' + val('caseNo') : '') +
+      (val('propertyName') ? (val('caseNo') ? ' ' : '｜') + val('propertyName') : ''));
+    L.push('👤 ' + (val('customer') ? val('customer') + ' 様' : '—') +
+      (val('staff') ? '｜担当 ' + val('staff') : ''));
+    if (val('dealType')) L.push('🔖 ' + val('dealType'));
+    if (m.totals.price || m.totals.costs) {
+      L.push('💴 物件価格 ' + fmt(m.totals.price) + '万円｜諸費用 ' + fmt(m.totals.costs) + '万円');
+    }
+    L.push('💰 総必要資金 *' + fmt(m.totals.grand) + '万円*');
+    if (bankOn) {
+      var pats = m.patterns.filter(function (pt) { return pt.rows.length; });
+      if (isCash()) {
+        L.push('');
+        L.push('🏦 *銀行提出用*');
+        L.push('借入 0万円（現金購入）｜自己資金 ' + fmt(m.totals.grand) + '万円');
+        L.push('月々 0円｜ローンなし');
+      } else if (pats.length) {
+        L.push('');
+        L.push('🏦 *銀行提出用*');
+        pats.forEach(function (pt) {
+          var r = pt.rows[0];
+          L.push((pats.length > 1 ? 'パターン' + pt.no + '｜' : '') +
+            '借入 ' + fmt(pt.borrowTotal) + '万円｜自己資金 ' +
+            (pt.ownFunds === null ? '—' : fmt(pt.ownFunds) + '万円'));
+          L.push('月々 ' + fmtYen(pt.monthly1) + '円｜' + r.bank + ' ' + r.rate1.toFixed(3) + '%・' +
+            r.years + '年・' + r.rateType);
+        });
+      }
+    }
+    L.push('');
+    L.push('🔒 *会社の手出し（AB・BC）*');
+    L.push('AB仕入 ' + (P.num(val('commBuy')) ? fmt(val('commBuy')) + '万円' : '未入力'));
+    L.push('買付 ' + fmtMD(val('buyDate')) + '｜ケツ ' + fmtMD(val('abDeadline')));
+    L.push('購入方法 ' + (isCash() ? '現金物件（キャッシュ購入）｜お客様ローンなし' : 'ローン併用'));
+    L.push('リフォーム・諸経費（諸々込み）' + fmt(c.expense) + '万円');
+    var _bcSell = P.num(val('sellPrice')) || m.totals.price;
+    if (P.num(val('reformLoanAmount'))) {
+      L.push('BC販売 ' + fmt(_bcSell) + '万円');
+      L.push('リフォームローン ' + fmt(val('reformLoanAmount')) + '万円（' +
+        (val('reformLoanLender') || '借入先未選択') +
+        (val('reformLoanLenderDetail') ? '・' + val('reformLoanLenderDetail') : '') + '）');
+    } else if (isCash()) {
+      L.push('BC販売 ' + fmt(_bcSell) + '万円｜リフォームローン なし（キャッシュ購入）');
+    } else {
+      L.push('BC販売 ' + fmt(_bcSell) + '万円｜リフォームローン なし');
+    }
+    if (val('evidenceAdvance') === 'あり') {
+      L.push('エビデンス立替 あり ' + amtMan(val('evidenceAdvanceAmount')) +
+        (val('evidenceAdvanceFrom') || val('evidenceAdvanceTo')
+          ? '（' + fmtMD(val('evidenceAdvanceFrom')) + '〜' + fmtMD(val('evidenceAdvanceTo')) + '）' : '') +
+        (val('evidenceAdvanceMethod') ? '｜回収 ' + val('evidenceAdvanceMethod') : '') +
+        (val('evidenceAdvanceMemo') ? '｜' + val('evidenceAdvanceMemo') : ''));
+    }
+    if (val('depositAdvance') === 'あり') {
+      L.push('手付金立替 あり ' + amtMan(val('depositAdvanceAmount')) +
+        (val('depositAdvanceTiming') ? '｜回収 ' + val('depositAdvanceTiming') : '') +
+        (val('depositAdvanceMemo') ? '｜' + val('depositAdvanceMemo') : ''));
+    }
+    if (val('evidenceAdvance') !== 'あり' && val('depositAdvance') !== 'あり') {
+      L.push('エビデンス立替 なし｜手付金立替 なし');
+    }
+    L.push('*総必要手出し ' + fmt(o.total) + '万円*');
+    if (o.evidence || o.deposit) {
+      L.push('内訳 仕入 ' + fmt(o.buy) + '＋エビデンス ' + fmt(o.evidence) + '＋手付 ' + fmt(o.deposit));
+    }
+    L.push('手付 ' + (val('depositDate') ? fmtMD(val('depositDate')) + ' ' + amtMan(val('depositAmount')) : '—') +
+      '｜決済 ' + (val('settleDate') ? fmtMD(val('settleDate')) + ' ' + amtMan(val('settleAmount')) : '—'));
+    L.push('資金確認 ' + fmtMD(val('fundDeadline')) + '｜調達 ' + (val('fundMethod') || '—'));
+    if (val('fundMemo')) L.push('メモ ' + val('fundMemo'));
+    L.push('');
+    L.push('💼 *収支・歩合（#15連携）*');
+    L.push('⏳ 社長 事前承認待ち');
+    L.push('*想定粗利 ' + fmt(c.gross) + '万円' + (c.gross <= 0 ? '（赤字）' : '') + '*');
+    L.push(c.profit.label);
+    L.push('売価 ' + fmt(c.sell) + ' − 仕入 ' + fmt(c.buy) + ' − リフォーム・諸経費 ' + fmt(c.expense) +
+      (c.cbFixed ? ' − CB ' + fmt(c.cb) : ''));
+    if (!c.buy) L.push('※仕入れ値が未入力のため仮計算（要確認）');
+    if (c.deficit || c.excluded) {
+      L.push('歩合原資 0円（' + (c.excluded ? '歩合対象外' : '赤字のため対象外') + '）');
+    } else {
+      L.push('歩合原資 ' + fmt(c.pool) + '万円（' + c.label + ' ' + c.rate + '%' +
+        (c.capped ? '・上限適用' : '') + '）');
+      if (c.roles.length) {
+        L.push('配分目安 ' + c.roles.map(function (r) { return r[0] + ' ' + r[1] + ' ' + fmt(r[2]) + '万円'; }).join('｜'));
+      }
+    }
+    L.push('お客様CB ' + (c.cbFixed ? fmt(c.cb) + '万円' : '未定（0円仮計算）'));
+    L.push('確定 ' + fmtMD(val('commFixDeadline')) + '（販売契約前は無効）');
+    L.push('支給 ' + (c.payMonth ? c.payMonth : '決済月') + '（月末締め・当月末払い）');
+    L.push('');
+    if (currentMode() === 'internal') {
+      L.push('📎 社内用のみ作成（銀行提出用なし）');
+    } else {
+      L.push('📎 銀行提出用Excel／PDF を添付');
+    }
+    L.push(val('dealType') === '自社買取（仕入れ）'
+      ? '【次のアクション】TO：長谷川社長 事前承認 → #23 振込依頼（手付 ' + fmtMD(val('depositDate')) + '）'
+      : '【次のアクション】お客様へ資金計画を提示 → 進展時は #03 商談報告・#04 案件相談シートへ');
+    var text = L.join('\n');
+     
+    $('tab-slack').innerHTML = slackPreviewHtml(text);
+    return text;
+  }
+
+  function render() {
+    var m = model();
+    $('priceView').textContent = fmt(m.totals.price) + '万円';
+    $('costsView').textContent = fmt(m.totals.costs) + '万円';
+    $('grandView').textContent = fmt(m.totals.grand) + '万円';
+    $('ageView').textContent = m.age === null ? '—' : m.age + '歳';
+    $('maxYearsView').textContent = m.maxYears === null ? '—' : m.maxYears + '年';
+    $('grossView').textContent = fmt(m.comm.gross) + '万円';
+    $('grossView').classList.toggle('neg', m.comm.gross <= 0);
+    if ($('buyPriceView')) $('buyPriceView').textContent = P.num(val('commBuy')) ? fmt(val('commBuy')) + '万円' : '未入力';
+    if ($('bcSellView')) $('bcSellView').textContent = fmt(m.comm.sell) + '万円';
+    if ($('profitView')) {
+      var _pr = m.comm.profit;
+      $('profitView').textContent = _pr.label;
+      $('profitView').classList.toggle('neg', _pr.status === 'deficit');
+      $('profitView').classList.toggle('warn', _pr.status === 'short');
+      $('profitView').classList.toggle('neutral', _pr.status !== 'deficit' && _pr.status !== 'short');
+    }
+    if ($('cashNote')) $('cashNote').style.display = isCash() ? '' : 'none';
+    if ($('cashLoanRow')) {
+      $('cashLoanRow').style.display = isCash() ? '' : 'none';
+      if (isCash() && $('cashLoanView')) {
+        $('cashLoanView').textContent = P.num(val('reformLoanAmount'))
+          ? fmt(val('reformLoanAmount')) + '万円（任意・別枠）' : 'なし（キャッシュ購入）';
+      }
+    }
+    $('poolView').textContent = m.comm.pool + '万円' + (m.comm.capped ? '（上限）' : '') + (m.comm.deficit ? '（赤字0円）' : '');
+    $('poolView').classList.toggle('neg', m.comm.deficit || m.comm.excluded);
+    var _bcSell = P.num(val('sellPrice')) || m.totals.price;
+    if ($('bcRemainView')) $('bcRemainView').textContent = fmt(P.round1(_bcSell - P.num(val('reformLoanAmount')))) + '万円';
+    if ($('outlayView')) {
+      $('outlayView').textContent = fmt(m.outlay.total) + '万円（仕入 ' + fmt(m.outlay.buy) +
+        '＋エビデンス ' + fmt(m.outlay.evidence) + '＋手付立替 ' + fmt(m.outlay.deposit) + '）';
+    }
+    renderBank(m); renderSlack(m);
+    return m;
+  }
+
+  
+
+  var _editId = '';
+  function setEditState(info) {
+    _editId = info && info.editId ? String(info.editId) : '';
+    var bar = $('editBar');
+    if (!bar) return;
+    if (!_editId) { bar.style.display = 'none'; return; }
+    bar.style.display = '';
+    var d = $('editDetail');
+    if (d) {
+      d.textContent = (info.label || '送信済みの内容') + '／' +
+        (info.revision ? '修正' + info.revision + '回目として' : '') +
+        '保存すると #17 の同じ投稿を更新します（新しい投稿は増やしません）';
+    }
+  }
+  function clearEditState() {
+    setEditState(null);
+    var sel = $('recentSelect'); if (sel) sel.value = '';
+    setDraftState('新規入力にもどしました');
+  }
+   
+  function applyPayload(p, edit) {
+    p = p || {};
+    Object.keys(p).forEach(function (k) {
+      if (k === 'patterns' || k === 'editId' || k === 'outputMode') return;
+      if ($(k)) setVal(k, p[k]);
+    });
+    (p.patterns || []).forEach(function (pt) {
+      var n = pt.no === 1 ? 3 : 1;
+      for (var i = 1; i <= n; i++) {
+        var l = (pt.loans || [])[i - 1];
+        setVal('p' + pt.no + '_bank' + i, l ? l.bank : '');
+        setVal('p' + pt.no + '_amt' + i, l ? l.amount : '');
+        setVal('p' + pt.no + '_years' + i, l ? l.years : '');
+        setVal('p' + pt.no + '_rate' + i + 'a', l ? l.rate1 : '');
+        setVal('p' + pt.no + '_rate' + i + 'b', l ? l.rate2 : '');
+        var ty = $('p' + pt.no + '_type' + i);
+        if (ty) ty.value = (l && l.rateType) || (pt.no === 2 ? '全期間固定' : '変動金利');
+      }
+    });
+    if (p.outputMode) setOutputMode(p.outputMode, { silent: true });
+    setEditState(edit || null);
+    render();
+    return true;
+  }
+  function loadSubmission(id) {
+    if (!id) { setDraftState('編集する送信を選んでください'); return; }
+    if (!apiOk()) { setDraftState('この画面では過去の送信を読み込めません（本番のフォームで使えます）'); return; }
+    setDraftState('読み込み中…');
+    google.script.run.withSuccessHandler(function (r) {
+      if (r && r.ok && r.record) {
+        applyPayload(r.record.payload, r.record.edit);
+        setDraftState('送信済みの内容を読み込みました');
+      } else {
+        setDraftState('読み込めませんでした：' + ((r && r.message) || '対象が見つかりません'));
+      }
+    }).withFailureHandler(function (e) {
+      setDraftState('読み込めませんでした：' + ((e && e.message) || e));
+    }).getSubmission(id);
+  }
+  function loadRecentList() {
+    if (!apiOk()) return;
+    var bar = $('recentBar'); if (bar) bar.style.display = '';
+    google.script.run.withSuccessHandler(function (r) {
+      var sel = $('recentSelect'); if (!sel) return;
+      sel.innerHTML = '';
+      var head = document.createElement('option');
+      head.value = ''; head.textContent = '— 選んでください —'; sel.appendChild(head);
+      ((r && r.records) || []).forEach(function (rec) {
+        var o = document.createElement('option');
+        o.value = rec.editId;
+        o.textContent = (rec.caseNo ? rec.caseNo + ' ' : '') + (rec.customer || 'お客様') +
+          ' 様／' + (rec.updatedAt || rec.createdAt || '') + (rec.revision ? '・修正' + rec.revision : '');
+        sel.appendChild(o);
+      });
+    }).withFailureHandler(function () {}).listRecentSubmissions(20);
+  }
+
+  function payload() {
+    var p = {};
+    ALL_IDS.forEach(function (id) { if ($(id)) p[id] = val(id); });
+    p.birthday = '';
+    p.company = '株式会社Martial Arts';
+    p.outputMode = currentMode();
+    if (_editId) p.editId = _editId;
+    p.patterns = [1, 2, 3].map(function (no) {
+      return { no: no, label: no === 1 ? 'ペアローン' : '', loans: loansOf(no) };
+    });
+    return p;
+  }
+  function showResult(ok, title, body) {
+    var box = $('result');
+    box.classList.toggle('err', !ok);
+    var h = '<div style="padding:10px 12px;border-bottom:1px solid #E8E3D8"><h3 class="' + (ok ? 'ok' : 'ng') + '">' + title + '</h3>' + (body || '') + '</div>';
+    box.insertAdjacentHTML('afterbegin', '');
+    var existing = box.querySelector('.res-head');
+    if (existing) existing.remove();
+    box.insertAdjacentHTML('afterbegin', '<div class="res-head">' + h + '</div>');
+  }
+
+  function precheck() {
+    var m = render();
+    var v = validation(m);
+    var body = '';
+    if (v.errors.length) body += '<ul class="err-list">' + v.errors.map(function (e) { return '<li>' + e + '</li>'; }).join('') + '</ul>';
+    if (v.warnings.length) body += '<ul class="warn-list">' + v.warnings.map(function (e) { return '<li>' + e + '</li>'; }).join('') + '</ul>';
+    var okTitle = currentMode() === 'bank' ? 'チェックOK（銀行提出用を作成できます）'
+      : currentMode() === 'internal' ? 'チェックOK（社内用を送信できます）'
+      : 'チェックOK（2系統を作成できます）';
+    showResult(v.errors.length === 0, v.errors.length ? '入力に不足があります（' + v.errors.length + '件）' : okTitle, body);
+    return v;
+  }
+
+  
+
+  var DRAFT_KEY = 'shikin_v11_draft_2';
+  var _draftTimer = null;
+  function draftStore() {
+    try {
+      if (typeof BOOT !== 'undefined' && BOOT) return window.localStorage;
+      return window.sessionStorage;
+    } catch (e) { return null; }
+  }
+  function clock() {
+    try { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); } catch (e) { return ''; }
+  }
+  function setDraftState(t) { var el = $('draftState'); if (el) el.textContent = t; }
+  function draftObject() {
+    var o = {};
+    FORM_IDS.forEach(function (id) { if ($(id)) o[id] = val(id); });
+    for (var p = 1; p <= 3; p++) {
+      for (var i = 1; i <= (p === 1 ? 3 : 1); i++) {
+        var t = $(typeId(p, i));
+        if (t) o[typeId(p, i)] = t.value;
+      }
+    }
+    o.outputMode = currentMode();
+    return o;
+  }
+  function saveDraft() {
+    var s = draftStore(); if (!s) return;
+    try { s.setItem(DRAFT_KEY, JSON.stringify(draftObject())); setDraftState('自動保存 ' + clock()); } catch (e) {}
+  }
+  function scheduleSave() {
+    if (typeof setTimeout === 'function') {
+      if (_draftTimer) clearTimeout(_draftTimer);
+      _draftTimer = setTimeout(saveDraft, 350);
+    } else { saveDraft(); }
+  }
+  function restoreDraft() {
+    var s = draftStore(); if (!s) return false;
+    try {
+      var raw = s.getItem(DRAFT_KEY); if (!raw) return false;
+      var o = JSON.parse(raw); var any = false;
+      Object.keys(o).forEach(function (k) { if ($(k)) { setVal(k, o[k]); any = true; } });
+      if (o.outputMode) { setOutputMode(o.outputMode, { silent: true }); any = true; }
+      if (any) { setDraftState('前回の入力を復元しました'); render(); }
+      return any;
+    } catch (e) { return false; }
+  }
+  function clearDraft() {
+    var s = draftStore(); if (s) { try { s.removeItem(DRAFT_KEY); } catch (e) {} }
+    FORM_IDS.forEach(function (id) { if (id !== 'createdDate') setVal(id, ''); });
+    for (var p = 1; p <= 3; p++) {
+      for (var i = 1; i <= (p === 1 ? 3 : 1); i++) {
+        var t = $(typeId(p, i)); if (t) t.value = (p === 2 ? '全期間固定' : '変動金利');
+      }
+    }
+    setVal('createdDate', new Date().toISOString().slice(0, 10));
+    setVal('evidenceAdvance', 'なし');
+    setVal('depositAdvance', 'なし');
+    setVal('purchaseMethod', 'ローン併用');
+    document.querySelectorAll('.preset-btn').forEach(function (b) { b.classList.remove('on'); });
+    setOutputMode('both', { silent: true });
+    setDraftState('下書きを消しました');
+    var f = $('fallback'); if (f) f.innerHTML = '';
+    render();
+  }
+
+   
+  function esc(t) {
+    return String(t === null || t === undefined ? '' : t)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  
+
+  function copyText(text, btn) {
+    var ok = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      if (document.body) document.body.appendChild(ta);
+      ta.focus(); if (ta.select) ta.select();
+      ok = !!(document.execCommand && document.execCommand('copy'));
+      if (ta.parentNode) ta.parentNode.removeChild(ta);
+    } catch (e) { ok = false; }
+    if (btn) btn.textContent = ok ? 'コピーしました' : '文面を長押しでコピー';
+  }
+  function downloadFile(name, text, mime) {
+    try {
+      var blob = new Blob([text], { type: mime });
+      var w = window.URL || window.webkitURL;
+      var url = w.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      if (document.body) document.body.appendChild(a);
+      if (a.click) a.click();
+      if (typeof setTimeout === 'function') setTimeout(function () { try { w.revokeObjectURL(url); } catch (e) {} }, 1500);
+      return true;
+    } catch (e) { return false; }
+  }
+  function csvCell(v) {
+    var s = String(v === null || v === undefined ? '' : v);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function summaryCsv(m) {
+    var rows = [['区分', '項目', '値']];
+    rows.push(['基本', '案件No', val('caseNo')]);
+    rows.push(['基本', 'お客様', val('customer')]);
+    rows.push(['基本', '物件名', val('propertyName')]);
+    rows.push(['基本', '担当', val('staff')]);
+    rows.push(['金額', '物件価格（万円）', m.totals.price]);
+    COST_KEYS.forEach(function (k) {
+      var v = k === 'brokerage' && !val('brokerage') ? P.brokerageFee(m.totals.price) : P.num(val(k));
+      rows.push(['諸費用', COST_LABELS[k] || k, v]);
+    });
+    rows.push(['金額', '諸費用 小計（万円）', m.totals.costs]);
+    rows.push(['金額', '総必要資金（万円）', m.totals.grand]);
+    m.patterns.forEach(function (pt) {
+      if (!pt.rows.length) return;
+      rows.push(['資金計画', 'パターン' + pt.no + ' 借入総額（万円）', pt.borrowTotal]);
+      rows.push(['資金計画', 'パターン' + pt.no + ' 自己資金（万円）', pt.ownFunds === null ? '' : pt.ownFunds]);
+      rows.push(['資金計画', 'パターン' + pt.no + ' 毎月返済額（円）', pt.monthly1]);
+    });
+    return '\ufeff' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+  }
+  function fileBase() {
+    var d = val('createdDate') ? val('createdDate').replace(/-/g, '') : new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    return d + '_' + (val('caseNo') ? val('caseNo') + '_' : '') + (val('customer') || '案件');
+  }
+  function stepList(steps) {
+    if (!steps) return '';
+    return '<div style="margin-top:6px">' + ['bankExcel', 'sheet', 'slack'].map(function (k) {
+      var s = steps[k]; if (!s) return '';
+       
+      var mark = s.skipped ? '－' : (s.ok ? '✓' : '✕');
+      var cls = s.skipped ? '' : (s.ok ? 'ok' : 'ng');
+      return '<div class="step-line ' + cls + '">' + mark + ' ' +
+        esc(s.label || k) + '：' + esc(s.message || '') + '</div>';
+    }).join('') + '</div>';
+  }
+  function showFallback(opt) {
+    var box = $('fallback'); if (!box) return;
+    opt = opt || {};
+    var failed = opt.failed || [];
+    var list = failed.map(function (f) { return '<li><b>' + esc(f.label) + '</b>：' + esc(f.message || '') + '</li>'; }).join('');
+    var guide = (opt.guidance || []).map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('');
+     
+    var hasText = !!opt.slackText;
+    box.innerHTML =
+      '<div class="fb">' +
+      '<div class="fb-head">' + esc(opt.title || 'フォールバック') + '</div>' +
+      (opt.detail ? '<div class="fb-detail">' + esc(opt.detail) + '</div>' : '') +
+      (list ? '<ul class="fb-list">' + list + '</ul>' : '') +
+      (guide ? '<ul class="fb-guide">' + guide + '</ul>' : '') +
+      '<div class="fb-actions">' +
+      (hasText ? '<button type="button" data-fb="copy" class="primary">Slack文面をコピー</button>' : '') +
+      '<button type="button" data-fb="json">入力JSONを保存</button>' +
+      '<button type="button" data-fb="csv">CSVを保存</button>' +
+      (opt.canRetry ? '<button type="button" data-fb="retry">同じ内容でもう一度作成</button>' : '') +
+      '</div>' +
+      '<p class="fb-note">' + (opt.test ? 'テスト画面のため実際の送信はしていません。' : 'コピーボタンが効かない端末では、下の文面を長押ししてコピーしてください。') + '</p>' +
+      (hasText ? '<details class="fb-details"><summary>Slack文面を表示（長押しでコピー）</summary>' +
+        '<pre class="plain">' + esc(opt.slackText) + '</pre></details>' : '') +
+      '</div>';
+    if (!box.querySelectorAll) return;
+    box.querySelectorAll('[data-fb]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var act = b.getAttribute('data-fb');
+        if (act === 'copy') copyText(opt.slackText || renderSlack(model()), b);
+        else if (act === 'json') downloadFile(fileBase() + '_入力.json', JSON.stringify(opt.payload || payload(), null, 2), 'application/json');
+        else if (act === 'csv') downloadFile(fileBase() + '_資金計画.csv', summaryCsv(model()), 'text/csv;charset=utf-8');
+        else if (act === 'retry') send(false);
+      });
+    });
+  }
+   
+  function editLinkHtml(r) {
+    var e = r && r.edit;
+    if (!e || !e.url) return '';
+    return '<p class="edit-link"><a href="' + e.url + '" target="_blank" rel="noopener">✏️ この内容を編集する</a>' +
+      (e.isEdit
+        ? '（<b>修正' + e.revision + '回目</b>として #17 の同じ投稿を更新しました）'
+        : '（投稿はそのまま・内容だけ更新できます）') + '</p>';
+  }
+  function handleResult(r, p, slackText) {
+    if (!r) {
+      showResult(false, '作成できませんでした（応答がありません）', '<p>入力は残っています。もう一度お試しください。</p>');
+      showFallback({ title: '応答なし', detail: 'サーバーから結果が返りませんでした。', slackText: slackText, payload: p, failed: [{ label: '全体', message: '応答なし' }], canRetry: true });
+      return;
+    }
+    var st = r.steps || {};
+    var files = r.files || [];
+    var links = files.map(function (f) { return '<a href="' + f.url + '" target="_blank">' + esc(f.name) + '</a>'; }).join(' / ');
+    var hasStepMsg = st && ['bankExcel', 'sheet', 'slack'].some(function (k) { return st[k] && st[k].message; });
+    if (!r.ok) {
+      showResult(false, '作成できませんでした（入力は残っています）', '<p>' + esc(r.message || '') + '</p>' + (hasStepMsg ? stepList(st) : ''));
+      showFallback({
+        title: '作成できなかったときの復旧', detail: r.message || '',
+        slackText: (r.recovery && r.recovery.slackText) || slackText,
+        payload: (r.recovery && r.recovery.payload) || p,
+        failed: (r.recovery && r.recovery.failed) || [],
+        guidance: (r.recovery && r.recovery.guidance) || [], canRetry: true
+      });
+      return;
+    }
+    var failed = (r.recovery && r.recovery.failed) || [];
+    if (!failed.length) {
+      var isEditDone = !!(r.edit && r.edit.isEdit);
+      var doneTitle = currentMode() === 'bank'
+        ? '銀行提出用（Excel／PDF）を作成しました'
+        : isEditDone
+          ? '#17 の投稿を更新しました（修正' + r.edit.revision + '回目・新しい投稿はしていません）'
+          : currentMode() === 'internal'
+            ? '社内用を記録して #17 に投稿しました'
+            : '作成して #17 に投稿しました';
+      showResult(true, doneTitle, '<p style="font-size:12px">' + links + '</p>' + stepList(st) + editLinkHtml(r));
+      var fb = $('fallback'); if (fb) fb.innerHTML = '';
+      return;
+    }
+    showResult(false, '一部の処理だけ完了しました（入力は残っています）', '<p>' + esc(r.message || '') + '</p>' + (links ? '<p style="font-size:12px">' + links + '</p>' : '') + stepList(st) + editLinkHtml(r));
+    showFallback({
+      title: '失敗した処理のリカバリ', detail: r.message || '',
+      slackText: (r.recovery && r.recovery.slackText) || slackText,
+      payload: (r.recovery && r.recovery.payload) || p,
+      failed: failed, guidance: (r.recovery && r.recovery.guidance) || [], canRetry: true
+    });
+  }
+  function apiOk() { return !!(typeof google !== 'undefined' && google.script && google.script.run); }
+
+   
+  function send(isTest) {
+    var v = precheck();
+    var fb = $('fallback'); if (fb) fb.innerHTML = '';
+    if (v.errors.length) { $('result').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    var m = model();
+    var p = payload();
+    var slackText = renderSlack(m);
+    var btn = $('send');
+    if (!apiOk() || isTest) {
+      var testLine = currentMode() === 'bank'
+        ? '本番のApps Scriptでは、ここで①銀行提出用Excel／PDFの作成だけを実行します（社内シート・#17投稿はしません）。'
+        : currentMode() === 'internal'
+          ? '本番のApps Scriptでは、ここで②社内シート記録・③#17投稿だけを実行します（銀行提出用は作りません）。'
+          : '本番のApps Scriptでは、ここで ①銀行提出用Excel／PDFの作成 ②社内シート記録 ③#17投稿 を実行します';
+      showResult(true, 'テスト表示：この内容で作成されます（' + modeLabel() + '）',
+        '<p style="font-size:11.5px;color:#5A6370;margin:6px 0 0">' + testLine + '（テスト画面では送信しません）。</p>');
+      showFallback({
+        title: 'テスト画面のフォールバック（送信していません）',
+        detail: '通信できないとき・一部の処理が失敗したときは、この画面から文面コピーと入力の保存ができます。',
+        slackText: slackText, payload: p, failed: [], guidance: [], canRetry: false, test: true
+      });
+      return;
+    }
+    btn.disabled = true; btn.textContent = '作成中…';
+    google.script.run.withSuccessHandler(function (r) {
+      btn.disabled = false; btn.textContent = sendLabel();
+      handleResult(r, p, slackText);
+    }).withFailureHandler(function (e) {
+      btn.disabled = false; btn.textContent = sendLabel();
+      var msg = String((e && e.message) || e || '通信エラー');
+      showResult(false, '通信できませんでした（入力は残っています）', '<p>' + esc(msg) + '</p>');
+      showFallback({
+        title: '通信エラー時のフォールバック',
+        detail: 'サーバーに届きませんでした。入力はこの端末に自動保存されています。',
+        slackText: slackText, payload: p,
+        failed: [{ key: 'all', label: '全体', message: msg }],
+        guidance: ['通信が戻ったら「同じ内容でもう一度作成」を押してください。', '二重登録を避けるため、社内用タブと #17 の最新を確認してから再送してください。'],
+        canRetry: true
+      });
+    }).submitFromForm(p);
+  }
+
+   
+  var PRESETS = {
+    solo: {
+      dealType:'自社買取（仕入れ）', caseNo:'No.906', customer:'熊谷 太郎', propertyName:'熊谷市中央 中古戸建',
+      propertyType:'中古戸建', staff:'武田', createdDate:'2026-12-04', birthEra:'平成', birthYear:'6', birthMonth:'7', birthDay:'21',
+      income:'480', building:'2500', land:'0', stamp:'2', touki:'40', tax_prorated:'15', fee1:'16',
+      guarantee1:'54', guarantee2:'5', fire_insurance:'35', loan_stamp:'1', brokerage:'', mgmt_prorated:'',
+      optionWork:'', omatome:'', p1_bank1:'埼玉りそな銀行', p1_amt1:'2400', p1_type1:'変動金利', p1_years1:'35', p1_rate1a:'0.47', p1_rate1b:'0.55',
+      buyDate:'2026-12-04', commBuy:'1800', commCustomerCb:'', depositDate:'2026-12-05', depositAmount:'150',
+      settleDate:'2026-12-25', settleAmount:'1650', fundDeadline:'2026-12-20', fundMethod:'バックファイナンス（融資）',
+      commKind:'solo', commTarget:'対象', commExpense:'150', commOwner:'武田', commOps:'小久保', buyOwner:'',
+      sellPrice:'2500', commFixDeadline:'2026-12-20', fundMemo:'',
+      abDeadline:'2026-12-20', evidenceAdvance:'なし', evidenceAdvanceAmount:'', evidenceAdvanceFrom:'', evidenceAdvanceTo:'',
+      evidenceAdvanceMethod:'', evidenceAdvanceMemo:'', depositAdvance:'なし', depositAdvanceAmount:'',
+      depositAdvanceTiming:'', depositAdvanceMemo:'', reformLoanAmount:'', reformLoanLender:'', reformLoanLenderDetail:''
+    },
+    with: {
+      dealType:'自社買取（仕入れ）', caseNo:'No.908', customer:'大宮 花子', propertyName:'さいたま市大宮区 マンション',
+      propertyType:'マンション', staff:'坂本', createdDate:'2026-12-04', birthEra:'昭和', birthYear:'58', birthMonth:'5', birthDay:'12',
+      income:'520', building:'2600', land:'0', stamp:'2', touki:'42', tax_prorated:'16', fee1:'16',
+      guarantee1:'56', guarantee2:'5', fire_insurance:'18', loan_stamp:'1', brokerage:'', mgmt_prorated:'8',
+      optionWork:'', omatome:'', p1_bank1:'みずほ銀行', p1_amt1:'2500', p1_type1:'変動金利', p1_years1:'35', p1_rate1a:'0.375', p1_rate1b:'0.475',
+      buyDate:'2026-12-04', commBuy:'1800', commCustomerCb:'50', depositDate:'2026-12-06', depositAmount:'150',
+      settleDate:'2026-12-26', settleAmount:'1650', fundDeadline:'2026-12-20', fundMethod:'一部キャッシュ＋融資',
+      commKind:'with', commTarget:'対象', commExpense:'150', commOwner:'坂本', commWith1:'菊池', commOps:'小久保', buyOwner:'',
+      sellPrice:'2600', commFixDeadline:'2026-12-20', fundMemo:'',
+      abDeadline:'2026-12-26', evidenceAdvance:'あり', evidenceAdvanceAmount:'100', evidenceAdvanceFrom:'2026-12-06', evidenceAdvanceTo:'2026-12-26',
+      evidenceAdvanceMethod:'決済時に相殺', evidenceAdvanceMemo:'見せ金として', depositAdvance:'なし', depositAdvanceAmount:'',
+      depositAdvanceTiming:'', depositAdvanceMemo:'', reformLoanAmount:'200', reformLoanLender:'銀行', reformLoanLenderDetail:'みずほ銀行'
+    },
+    split: {
+      dealType:'自社買取（仕入れ）', caseNo:'No.909', customer:'川越 次郎', propertyName:'川越市新富町 戸建',
+      propertyType:'中古戸建', staff:'菊池', createdDate:'2026-12-04', birthEra:'平成', birthYear:'2', birthMonth:'3', birthDay:'8',
+      income:'560', building:'2500', land:'0', stamp:'2', touki:'40', tax_prorated:'15', fee1:'',
+      guarantee1:'', guarantee2:'', fire_insurance:'35', loan_stamp:'', brokerage:'', mgmt_prorated:'',
+      optionWork:'0', omatome:'0', p1_bank1:'埼玉りそな銀行', p1_amt1:'1300', p1_type1:'変動金利', p1_years1:'35', p1_rate1a:'0.470', p1_rate1b:'0.550',
+      p1_bank2:'フラット35', p1_amt2:'1100', p1_type2:'全期間固定', p1_years2:'35', p1_rate2a:'1.700', p1_rate2b:'1.700',
+      buyDate:'2026-12-05', commBuy:'1800', commCustomerCb:'50', depositDate:'2026-12-08', depositAmount:'200',
+      settleDate:'2026-12-28', settleAmount:'1600', fundDeadline:'2026-12-22', fundMethod:'キャッシュ（自己資金）',
+      commKind:'split', commTarget:'対象', commExpense:'150', buyOwner:'武田', commOwner:'菊池', commOps:'小久保',
+      sellPrice:'2500', commFixDeadline:'2026-12-22', fundMemo:'自己資金＋銀行事前審査OK（12/2）',
+      abDeadline:'2026-12-28', evidenceAdvance:'あり', evidenceAdvanceAmount:'200', evidenceAdvanceFrom:'2026-12-08', evidenceAdvanceTo:'2026-12-28',
+      evidenceAdvanceMethod:'決済時に相殺', evidenceAdvanceMemo:'金融機関の見せ金', depositAdvance:'あり', depositAdvanceAmount:'50',
+      depositAdvanceTiming:'手付受領時', depositAdvanceMemo:'お客様の手付を立替', reformLoanAmount:'300', reformLoanLender:'アプラス', reformLoanLenderDetail:'アプラス リフォームローン'
+    },
+    red: {
+      dealType:'自社買取（仕入れ）', caseNo:'No.910', customer:'所沢 三郎', propertyName:'所沢市並木 再生案件',
+      propertyType:'中古戸建', staff:'嶺田', createdDate:'2026-12-04', birthEra:'昭和', birthYear:'40', birthMonth:'11', birthDay:'2',
+      income:'420', building:'1900', land:'0', stamp:'2', touki:'38', tax_prorated:'12', fee1:'',
+      guarantee1:'', guarantee2:'', fire_insurance:'35', loan_stamp:'', brokerage:'', mgmt_prorated:'',
+      optionWork:'', omatome:'', p1_bank1:'住信SBIネット銀行', p1_amt1:'1700', p1_type1:'全期間固定', p1_years1:'35', p1_rate1a:'0.39', p1_rate1b:'0.39',
+      buyDate:'2026-12-04', commBuy:'1800', commCustomerCb:'35', depositDate:'2026-12-07', depositAmount:'100',
+      settleDate:'2026-12-24', settleAmount:'1700', fundDeadline:'2026-12-18', fundMethod:'キャッシュ（自己資金）',
+      commKind:'solo', commTarget:'対象', commExpense:'150', commOwner:'嶺田', commOps:'', buyOwner:'',
+      sellPrice:'1900', commFixDeadline:'2026-12-18', fundMemo:'',
+      abDeadline:'2026-12-24', evidenceAdvance:'なし', evidenceAdvanceAmount:'', evidenceAdvanceFrom:'', evidenceAdvanceTo:'',
+      evidenceAdvanceMethod:'', evidenceAdvanceMemo:'', depositAdvance:'なし', depositAdvanceAmount:'',
+      depositAdvanceTiming:'', depositAdvanceMemo:'', reformLoanAmount:'', reformLoanLender:'', reformLoanLenderDetail:''
+    },
+    cash: {
+      dealType:'自社買取（仕入れ）', caseNo:'No.911', customer:'朝霞 四郎', propertyName:'朝霞市本町 中古戸建（現金購入）',
+      propertyType:'中古戸建', purchaseMethod:'現金物件（キャッシュ購入）', staff:'武田',
+      createdDate:'2026-12-04', birthEra:'平成', birthYear:'3', birthMonth:'9', birthDay:'14',
+      income:'600', building:'3400', land:'0', stamp:'2', touki:'45', tax_prorated:'18', fee1:'',
+      guarantee1:'', guarantee2:'', fire_insurance:'40', loan_stamp:'', brokerage:'', mgmt_prorated:'',
+      optionWork:'', omatome:'',
+      buyDate:'2026-12-04', commBuy:'2400', commCustomerCb:'', depositDate:'2026-12-05', depositAmount:'300',
+      settleDate:'2026-12-25', settleAmount:'2100', fundDeadline:'2026-12-20', fundMethod:'キャッシュ（自己資金）',
+      commKind:'solo', commTarget:'対象', commExpense:'300', commOwner:'武田', commOps:'小久保', buyOwner:'',
+      sellPrice:'3400', commFixDeadline:'2026-12-20', fundMemo:'お客様はキャッシュ購入（ローンなし）',
+      abDeadline:'2026-12-25', evidenceAdvance:'なし', evidenceAdvanceAmount:'', evidenceAdvanceFrom:'', evidenceAdvanceTo:'',
+      evidenceAdvanceMethod:'', evidenceAdvanceMemo:'', depositAdvance:'なし', depositAdvanceAmount:'',
+      depositAdvanceTiming:'', depositAdvanceMemo:'', reformLoanAmount:'', reformLoanLender:'', reformLoanLenderDetail:''
+    }
+  };
+
+  function applyPreset(name, persist) {
+    var d = PRESETS[name] || {};
+    FORM_IDS.forEach(function (id) { setVal(id, d[id] !== undefined ? d[id] : (id === 'createdDate' ? (val('createdDate') || '2026-12-04') : '')); });
+    for (var p = 1; p <= 3; p++) {
+      var n = p === 1 ? 3 : 1;
+      for (var i = 1; i <= n; i++) {
+        var sel = $(typeId(p, i));
+        if (sel) sel.value = d[typeId(p, i)] || (p === 2 ? '全期間固定' : '変動金利');
+      }
+    }
+    setVal('evidenceAdvance', d.evidenceAdvance || 'なし');
+    setVal('depositAdvance', d.depositAdvance || 'なし');
+    setVal('purchaseMethod', d.purchaseMethod || 'ローン併用');
+    setVal('reformLoanLender', d.reformLoanLender || '');
+    document.querySelectorAll('.preset-btn').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === name); });
+    render();
+    if (persist) saveDraft();
+  }
+
+   
+  document.querySelectorAll('.preset-btn').forEach(function (b) {
+    b.addEventListener('click', function () { applyPreset(this.getAttribute('data-preset'), true); });
+  });
+  document.querySelectorAll('.tab').forEach(function (t) {
+    t.addEventListener('click', function () { activateTab(this.getAttribute('data-tab')); });
+  });
+  document.querySelectorAll('.mode-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      setOutputMode(this.getAttribute('data-mode'));
+      scheduleSave();
+    });
+  });
+  $('autoBrokerage').addEventListener('click', function () {
+    setVal('brokerage', P.brokerageFee(P.num(val('building')) + P.num(val('land'))));
+    render(); scheduleSave();
+  });
+  document.querySelectorAll('[data-suggest]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var field = this.getAttribute('data-suggest');
+      var borrow = 0;
+      [1, 2, 3].forEach(function (p) { [1, 2, 3].forEach(function (i) { borrow += P.num(val('p' + p + '_amt' + i)); }); });
+      if (field === 'guarantee1') setVal('guarantee1', Math.round(borrow * 20620 / 100 / 10000 * 10) / 10);
+      render(); scheduleSave();
+    });
+  });
+  FORM_IDS.forEach(function (id) {
+    var el = $(id);
+    if (!el) return;
+    el.addEventListener('input', function () { render(); scheduleSave(); });
+    el.addEventListener('change', function () { render(); scheduleSave(); });
+  });
+  for (var _p = 1; _p <= 3; _p++) {
+    for (var _i = 1; _i <= (_p === 1 ? 3 : 1); _i++) {
+      var _sel = $(typeId(_p, _i));
+      if (_sel) _sel.addEventListener('change', function () { render(); scheduleSave(); });
+    }
+  }
+  $('runCheck').addEventListener('click', precheck);
+  $('send').addEventListener('click', function () { send(false); });
+  if ($('clearDraft')) $('clearDraft').addEventListener('click', clearDraft);
+  if ($('editCancel')) $('editCancel').addEventListener('click', clearEditState);
+  if ($('recentLoad')) $('recentLoad').addEventListener('click', function () { loadSubmission(val('recentSelect')); });
+
+  fillLists();
+  setOutputMode(currentMode(), { silent: true });
+  var _restored = restoreDraft();
+  if (!_restored) {
+    if (typeof BOOT !== 'undefined' && BOOT && BOOT.payload) {
+      applyPayload(BOOT.payload, BOOT.edit || null);
+    } else if (typeof BOOT !== 'undefined' && BOOT && BOOT.form) {
+      Object.keys(BOOT.form).forEach(function (k) { setVal(k, BOOT.form[k]); });
+    } else {
+      setVal('createdDate', new Date().toISOString().slice(0, 10));
+    }
+    if (!(typeof BOOT !== 'undefined' && BOOT && (BOOT.payload || BOOT.form))) applyPreset('solo', false);
+  }
+   
+  if (typeof BOOT !== 'undefined' && BOOT && BOOT.edit && BOOT.payload) {
+    applyPayload(BOOT.payload, BOOT.edit);
+    setDraftState('送信済みの内容を編集しています');
+  } else if (typeof BOOT !== 'undefined' && BOOT && BOOT.editError) {
+    setDraftState(BOOT.editError);
+  }
+  if (!val('purchaseMethod')) setVal('purchaseMethod', 'ローン併用');
+  if (typeof BOOT !== 'undefined' && BOOT && BOOT.testMode) {   }
+
+  /* GitHub Pages 版：?edit=<editId> で開いたら、その送信内容を API から読み込んで復元する */
+  (function () {
+    var eid = '';
+    try {
+      var m = /[?&]edit=([^&]+)/.exec(String(location.search || ''));
+      if (m) eid = decodeURIComponent(m[1]);
+    } catch (e) { eid = ''; }
+    if (eid) setTimeout(function () { loadSubmission(eid); }, 0);
+  })();
+  loadRecentList();
+})();
+</script>
+</body>
+</html>
+
