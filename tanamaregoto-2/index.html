@@ -374,7 +374,7 @@
   <div class="poster" id="poster">
     <p class="brand">MARTIAL ARTS</p>
     <h1>「でも」を、<br>「こそ」に。</h1>
-    <p class="lede">社員のみなさんへ — 第二章・<span class="nw">約40秒のショートメッセージ</span></p>
+    <p class="lede">社員のみなさんへ — 第二章・<span class="nw">約60秒のショートメッセージ</span></p>
     <button class="start" data-act="start">
       <svg viewBox="0 0 24 24" style="width:18px;height:18px" aria-hidden="true"><path d="M8 4.8v14.4L19.5 12z" fill="currentColor"/></svg>
       再生する
@@ -413,10 +413,10 @@
   var flash   = document.getElementById('flash');
 
   /* ---------- scenario ---------- */
-  /* 各シーンの表示秒数（標準速度）。narr-*.mp3 の実測長 + 余白で設定
-     narr: 5.37 / 5.23 / 3.57 / 8.75 / 7.10 / 6.39 秒（無音をカットした実ファイル）
-     合計 40.1 秒 */
-  var DUR   = [5.92, 5.78, 4.17, 9.30, 7.65, 7.29];
+  /* 各シーンの表示秒数（標準速度）。narr-*.mp3 の実測長 + 余韻 0.9〜1.0 秒
+     narr: 7.53 / 8.68 / 9.51 / 10.83 / 9.62 / 10.46 秒
+     合計 56.6 秒 → 表示 62.1 秒 */
+  var DUR   = [8.43, 9.58, 10.41, 11.73, 10.52, 11.46];
   var IMG   = ['assets/bg1.jpg','assets/bg3.jpg','assets/bg4.jpg','assets/bg2.jpg','assets/bg5.jpg','assets/bg1.jpg'];
   var POS   = ['center 45%','center 55%','center 50%','center 50%','center 52%','center 35%'];
   var KB    = ['kb-a','kb-b','kb-c','kb-d','kb-b','kb-c'];
@@ -451,7 +451,7 @@
   var bgm = (function(){
     var el = bgmAudio;
     var enabled = true, active = false, rampTimer = null;
-    var VOL = 0.35, DUCK = 0.14, QUIET = 0.0001;
+    var VOL = 0.32, DUCK = 0.12, QUIET = 0.0001;
 
     if(el){
       el.loop = true;
@@ -547,7 +547,7 @@
   })();
 
   /* =========================================================
-     Narration — 実ファイルMP3（edge-tts / ja-JP-NanamiNeural）
+     Narration — 実ファイルMP3（edge-tts / ja-JP-KeitaNeural）
      iOS Safari はシーンごとに new Audio() で要素を作ると再生が
      ブロックされるため、<audio id="narrAudio"> 1つだけを使い回す。
      最初の play() は「再生する」クリックハンドラ内の同期処理で
