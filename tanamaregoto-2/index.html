@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#05070b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="株式会社Martial Arts 社員のみなさんへ — 「でも」を「こそ」に変える。第二章。">
+<title>「でも」を「こそ」に変える。｜株式会社Martial Arts</title>
+<link rel="icon" href="data:,">
+<link rel="preload" as="image" href="assets/bg1.jpg">
+<link rel="preload" as="image" href="assets/bg2.jpg">
+<link rel="preload" as="image" href="assets/bg3.jpg">
+<link rel="preload" as="image" href="assets/bg4.jpg">
+<link rel="prefetch" href="assets/narr-1.mp3">
+<link rel="prefetch" href="assets/narr-2.mp3">
+<link rel="prefetch" href="assets/narr-3.mp3">
+<link rel="prefetch" href="assets/narr-4.mp3">
+<link rel="prefetch" href="assets/narr-5.mp3">
+<link rel="prefetch" href="assets/narr-6.mp3">
+<style>
+  :root{
+    --bg:#05070b;
+    --ink:#ffffff;
+    --gold:#c8a34f;
+    --gold-soft:#e9d7a6;
+    --ts:1;
+    --sans:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,system-ui,sans-serif;
+    --serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Times New Roman",serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);
+    font-family:var(--sans);overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+  body{position:fixed;inset:0;width:100%}
+  button{font-family:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+
+  /* ---------- stage ---------- */
+  .stage{position:absolute;inset:0;overflow:hidden;isolation:isolate;background:#05070b;
+    height:100vh;height:100dvh}
+  .bgs{position:absolute;inset:-3%;overflow:hidden;z-index:0}
+  .bg{position:absolute;inset:0;background-size:cover;background-position:center center;
+    background-color:#070a10;opacity:0;transition:opacity 1.15s ease;will-change:opacity,transform;
+    transform:scale(1.05);backface-visibility:hidden}
+  .bg.kb-a{animation:kbA var(--dur,6s) linear both}
+  .bg.kb-b{animation:kbB var(--dur,6s) linear both}
+  .bg.kb-c{animation:kbC var(--dur,6s) linear both}
+  .bg.kb-d{animation:kbD var(--dur,6s) linear both}
+  @keyframes kbA{from{transform:scale(1.04) translate3d(0,0,0)}to{transform:scale(1.15) translate3d(-1.2%,-1.4%,0)}}
+  @keyframes kbB{from{transform:scale(1.13) translate3d(1%,1.2%,0)}to{transform:scale(1.03) translate3d(0,0,0)}}
+  @keyframes kbC{from{transform:scale(1.05) translate3d(-1%,0.8%,0)}to{transform:scale(1.16) translate3d(0.8%,-1%,0)}}
+  @keyframes kbD{from{transform:scale(1.14) translate3d(0.6%,-1.2%,0)}to{transform:scale(1.04) translate3d(-0.8%,0.6%,0)}}
+
+  .scrim{position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:
+      radial-gradient(120% 95% at 50% 42%,rgba(3,6,12,0) 0%,rgba(3,6,12,.18) 52%,rgba(3,6,12,.72) 88%,rgba(3,6,12,.9) 100%),
+      linear-gradient(to top,rgba(3,6,12,.9) 0%,rgba(3,6,12,.42) 34%,rgba(3,6,12,.12) 62%,rgba(3,6,12,.5) 100%);
+  }
+  /* extra shade behind the words, so white type stays readable on any frame */
+  .scrim::after{content:"";position:absolute;inset:0}
+  @media (min-aspect-ratio: 1/1){
+    .scrim::after{background:
+      linear-gradient(97deg,rgba(3,6,12,.70) 0%,rgba(3,6,12,.52) 34%,rgba(3,6,12,.16) 60%,rgba(3,6,12,0) 76%)}
+  }
+  @media (max-aspect-ratio: 1/1){
+    .scrim::after{background:
+      radial-gradient(88% 58% at 50% 52%,rgba(3,6,12,.62) 0%,rgba(3,6,12,.34) 58%,rgba(3,6,12,.12) 100%)}
+  }
+  .grain{position:absolute;inset:-40%;z-index:2;pointer-events:none;opacity:.09;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");
+    animation:grainShift 1.1s steps(3) infinite}
+  @keyframes grainShift{0%{transform:translate3d(0,0,0)}33%{transform:translate3d(-2%,1%,0)}66%{transform:translate3d(1%,-2%,0)}100%{transform:translate3d(0,0,0)}}
+
+  /* ---------- top mark ---------- */
+  .mark{position:absolute;top:calc(18px + env(safe-area-inset-top));left:0;right:0;z-index:6;
+    display:flex;justify-content:center;pointer-events:none;opacity:.62;
+    font-size:10px;letter-spacing:.42em;text-transform:uppercase;font-weight:700;color:#f2e6c8;
+    text-shadow:0 1px 12px rgba(0,0,0,.6)}
+  .mark span{display:flex;align-items:center;gap:.7em}
+  .mark i{width:4px;height:4px;border-radius:50%;background:var(--gold);display:block;box-shadow:0 0 10px rgba(200,163,79,.9)}
+
+  /* ---------- scenes ---------- */
+  .scenes{position:absolute;inset:0;z-index:4}
+  .scene{position:absolute;inset:0;z-index:1;display:flex;align-items:center;
+    padding:calc(84px + env(safe-area-inset-top)) clamp(24px,8vw,140px) calc(126px + env(safe-area-inset-bottom));
+    opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s}
+  .scene.on{opacity:1;visibility:visible;z-index:2;transition:opacity .7s ease}
+  .txt{max-width:min(1000px,92%)}
+  .kicker{margin:0 0 clamp(14px,2.4vh,26px);font-size:clamp(10px,1.05vw,12.5px);font-weight:700;
+    letter-spacing:.44em;color:var(--gold-soft);text-transform:uppercase;opacity:.9}
+  .h{margin:0;font-family:var(--serif);font-weight:600;letter-spacing:.025em;line-height:1.52;
+    font-size:calc(clamp(25px,4.4vw,54px) * var(--ts));
+    text-shadow:0 2px 30px rgba(0,0,0,.62),0 1px 3px rgba(0,0,0,.4)}
+  .h .ln{display:block;white-space:nowrap}
+  .nw{white-space:nowrap}
+  .h.big{font-size:calc(clamp(32px,6.4vw,82px) * var(--ts));line-height:1.42;letter-spacing:.04em}
+  .sub{margin:clamp(16px,2.8vh,28px) 0 0;font-size:calc(clamp(13px,1.5vw,19px) * var(--ts));
+    line-height:1.9;color:rgba(255,255,255,.8);letter-spacing:.06em;font-weight:500;
+    text-shadow:0 1px 16px rgba(0,0,0,.6)}
+  .sign{margin:clamp(20px,3.4vh,34px) 0 0;padding-top:clamp(14px,2.2vh,20px);
+    border-top:1px solid rgba(200,163,79,.5);display:inline-block;
+    font-size:calc(clamp(13px,1.4vw,16px) * var(--ts));letter-spacing:.14em;color:rgba(255,255,255,.82)}
+  .sign b{font-family:var(--serif);font-weight:600;font-size:1.18em;letter-spacing:.16em;color:#fff}
+  .rule{width:clamp(34px,4.4vw,58px);height:2px;background:linear-gradient(90deg,var(--gold),rgba(200,163,79,0));
+    margin:0 0 clamp(18px,3vh,28px);border-radius:2px}
+
+  /* text reveal: transitions, so a paused frame always shows its words */
+  .kicker,.rule,.ln,.sub,.sign{opacity:0;transform:translateY(20px);filter:blur(8px);
+    transition:opacity 1.05s cubic-bezier(.22,.61,.36,1),
+               transform 1.05s cubic-bezier(.22,.61,.36,1),
+               filter 1.05s cubic-bezier(.22,.61,.36,1)}
+  .scene.on .kicker{opacity:.9;transform:none;filter:none;transition-delay:.18s}
+  .scene.on .rule{opacity:1;transform:none;filter:none;transition-delay:.24s}
+  .scene.on .ln:nth-child(1){opacity:1;transform:none;filter:none;transition-delay:.34s}
+  .scene.on .ln:nth-child(2){opacity:1;transform:none;filter:none;transition-delay:.60s}
+  .scene.on .ln:nth-child(3){opacity:1;transform:none;filter:none;transition-delay:.86s}
+  .scene.on .ln:nth-child(4){opacity:1;transform:none;filter:none;transition-delay:1.1s}
+  .scene.on .sub{opacity:1;transform:none;filter:none;transition-delay:1.15s}
+  .scene.on .sign{opacity:1;transform:none;filter:none;transition-delay:1.3s}
+
+  .stage.paused .bg{animation-play-state:paused}
+
+  /* ---------- chrome ---------- */
+  .chrome{position:absolute;left:0;right:0;bottom:0;z-index:20;
+    padding:44px max(16px,4vw) calc(12px + env(safe-area-inset-bottom));
+    background:linear-gradient(to top,rgba(4,6,11,.94) 0%,rgba(4,6,11,.72) 46%,rgba(4,6,11,0) 100%);
+    transition:opacity .4s ease,transform .4s ease}
+  .stage.hide-ui .chrome{opacity:0;transform:translateY(12px);pointer-events:none}
+  .stage.pre .chrome{opacity:0;pointer-events:none}
+  .stage.pre .mark{opacity:0}
+  .progress{position:relative;height:24px;display:flex;align-items:center;cursor:pointer;
+    max-width:1100px;margin:0 auto;touch-action:none}
+  .track{position:relative;width:100%;height:3px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
+  .fill{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:99px;
+    background:linear-gradient(90deg,#b8913f,var(--gold-soft));box-shadow:0 0 12px rgba(200,163,79,.55)}
+  .tick{position:absolute;top:0;bottom:0;width:1px;background:rgba(5,7,11,.85)}
+  .knob{position:absolute;top:50%;width:10px;height:10px;margin-left:-5px;margin-top:-5px;border-radius:50%;
+    background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.18),0 2px 8px rgba(0,0,0,.5);pointer-events:none}
+
+  .btns{display:flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:1100px;margin:2px auto 0}
+  .btn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 11px;border-radius:10px;
+    font-size:12px;font-weight:700;letter-spacing:.02em;color:rgba(255,255,255,.9);
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+    transition:background .2s,border-color .2s,color .2s;white-space:nowrap}
+  .btn:hover{background:rgba(255,255,255,.14)}
+  .btn:active{transform:translateY(1px)}
+  .btn svg{width:17px;height:17px;display:block;flex:none}
+  .btn.play{width:46px;height:46px;justify-content:center;padding:0;border-radius:50%;
+    background:#fff;color:#101318;border-color:#fff}
+  .btn.play svg{width:19px;height:19px}
+  .btn.on{background:rgba(200,163,79,.22);border-color:rgba(200,163,79,.66);color:#f6ead0}
+  .sep{width:1px;height:22px;background:rgba(255,255,255,.16);margin:0 5px}
+  .grow{flex:1 1 auto}
+  .lbl{opacity:.55;font-weight:600;font-size:11px;letter-spacing:.08em}
+  .t{font-weight:700;font-size:10.5px;letter-spacing:.06em;opacity:.95}
+  .hidden{display:none !important}
+
+  /* ---------- poster ---------- */
+  .poster{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;
+    padding:calc(56px + env(safe-area-inset-top)) 24px calc(40px + env(safe-area-inset-bottom));
+    background:radial-gradient(120% 100% at 50% 40%,rgba(4,6,11,.3) 0%,rgba(4,6,11,.56) 58%,rgba(4,6,11,.9) 100%);
+    backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
+    transition:opacity .8s ease,visibility 0s linear .8s}
+  .poster.gone{opacity:0;visibility:hidden}
+  .poster .brand{margin:0 0 22px;font-size:11px;font-weight:700;letter-spacing:.46em;color:var(--gold-soft);opacity:.9}
+  .poster h1{margin:0;font-family:var(--serif);font-weight:600;letter-spacing:.05em;line-height:1.42;
+    font-size:clamp(30px,7.2vw,64px);text-shadow:0 4px 40px rgba(0,0,0,.6)}
+  .poster .lede{margin:18px 0 0;font-size:clamp(12px,1.5vw,15px);letter-spacing:.1em;color:rgba(255,255,255,.72)}
+  .poster .start{margin:clamp(26px,5vh,40px) 0 0;display:inline-flex;align-items:center;gap:10px;
+    height:56px;padding:0 30px;border-radius:99px;background:#fff;color:#101318;
+    font-size:15px;font-weight:800;letter-spacing:.06em;box-shadow:0 12px 40px rgba(0,0,0,.45);
+    transition:transform .25s,box-shadow .25s}
+  .poster .start:hover{transform:translateY(-2px);box-shadow:0 16px 48px rgba(0,0,0,.55)}
+  .poster .opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:clamp(20px,3.4vh,30px)}
+  .poster .btn{height:34px;font-size:11.5px;background:rgba(255,255,255,.08)}
+  .poster .note{margin:clamp(18px,3vh,26px) 0 0;font-size:11.5px;line-height:1.8;color:rgba(255,255,255,.5);letter-spacing:.03em}
+  .poster .note.mute-hint{margin:6px 0 0;font-size:10.5px;color:rgba(255,255,255,.42);text-wrap:balance}
+  .stage.recording .poster .note.mute-hint{display:none}
+
+  /* ---------- end card ---------- */
+  .endcard{position:absolute;left:0;right:0;bottom:calc(132px + env(safe-area-inset-bottom));z-index:21;
+    display:flex;justify-content:center;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s linear .6s}
+  .endcard.show{opacity:1;visibility:visible;transition:opacity .6s}
+  .endcard .btn{height:44px;padding:0 20px;font-size:12.5px;border-radius:99px}
+  .stage.recording .endcard{display:none}
+
+  /* ---------- landscape / portrait tuning ---------- */
+  @media (min-aspect-ratio: 1/1){
+    .scene{justify-content:flex-start}
+    .txt{max-width:min(860px,72%)}
+  }
+  @media (max-aspect-ratio: 1/1){
+    .scene{justify-content:center;text-align:center;align-items:center;
+      padding:calc(78px + env(safe-area-inset-top)) 22px calc(150px + env(safe-area-inset-bottom))}
+    .txt{max-width:100%}
+    .kicker{letter-spacing:.36em}
+    .h .ln{white-space:normal}
+    .sign{margin-left:auto;margin-right:auto}
+    .rule{margin-left:auto;margin-right:auto}
+    .btns{justify-content:center}
+    .btn .lbl{display:none}
+    .btn{padding:0 10px}
+  }
+  @media (max-width: 560px){
+    .btns{gap:5px}
+    .btn{height:36px;padding:0 9px;font-size:11px}
+    .btn .t{font-size:9.5px}
+    .btn.play{width:44px;height:44px}
+    .sep{margin:0 2px}
+    .chrome{padding-top:34px}
+    #fsBtn{display:none}
+  }
+  @media (max-height: 480px) and (min-aspect-ratio: 1/1){
+    .scene{padding-top:calc(58px + env(safe-area-inset-top));padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+    .kicker{margin-bottom:10px}
+    .h{font-size:calc(clamp(20px,3vw,38px) * var(--ts))}
+    .h.big{font-size:calc(clamp(24px,4vw,46px) * var(--ts))}
+  }
+  .stage.idle{cursor:none}
+  .flash{position:absolute;inset:0;z-index:15;background:#fff;opacity:0;pointer-events:none}
+  .flash.go{animation:flash 1.1s ease forwards}
+  @keyframes flash{0%{opacity:.72}100%{opacity:0}}
+  @media (prefers-reduced-motion: reduce){
+    .grain{animation:none}
+    .bg{animation:none !important;transform:scale(1.05)}
+  }
+</style>
+</head>
+<body>
+<audio id="bgmAudio" src="assets/bgm.wav" loop playsinline preload="auto"></audio>
+<audio id="narrAudio" playsinline preload="auto"></audio>
+<div class="stage" id="stage">
+  <div class="bgs" id="bgs">
+    <div class="bg" id="bgA"></div>
+    <div class="bg" id="bgB"></div>
+  </div>
+  <div class="scrim"></div>
+  <div class="grain"></div>
+  <div class="flash" id="flash"></div>
+
+  <div class="mark"><span><i></i>Martial Arts<i></i></span></div>
+
+  <div class="scenes" id="scenes">
+
+    <section class="scene" data-i="0">
+      <div class="txt">
+        <p class="kicker">Chapter 2 — Message to the team</p>
+        <h2 class="h">
+          <span class="ln"><span class="nw">株式会社 Martial Arts</span></span>
+          <span class="ln">のみなさんへ</span>
+        </h2>
+        <p class="sub">社長からのショートメッセージ・第二章です。</p>
+      </div>
+    </section>
+
+    <section class="scene" data-i="1">
+      <div class="txt">
+        <div class="rule"></div>
+        <h2 class="h big">
+          <span class="ln">「でも時間がない」</span>
+          <span class="ln">「でも難しい」。</span>
+        </h2>
+        <p class="sub">その口癖は、ほとんど「できない理由」。</p>
+      </div>
+    </section>
+
+    <section class="scene" data-i="2">
+      <div class="txt">
+        <h2 class="h">
+          <span class="ln">できない理由の横に、</span>
+          <span class="ln">動くヒントが</span>
+          <span class="ln">落ちている。</span>
+        </h2>
+        <p class="sub">視線を少し変えるだけで、道は見える。</p>
+      </div>
+    </section>
+
+    <section class="scene" data-i="3">
+      <div class="txt">
+        <h2 class="h big">
+          <span class="ln">「でも」を、</span>
+          <span class="ln">「こそ」に変える。</span>
+        </h2>
+        <p class="sub">忙しいからこそ。初めてだからこそ。<br>言葉が変われば、次の一歩が動き出す。</p>
+      </div>
+    </section>
+
+    <section class="scene" data-i="4">
+      <div class="txt">
+        <h2 class="h">
+          <span class="ln">できない理由ではなく、</span>
+          <span class="ln">できる工夫を</span>
+          <span class="ln">ひとつ探そう。</span>
+        </h2>
+        <p class="sub">動き出した人から、仕事は面白くなる。</p>
+      </div>
+    </section>
+
+    <section class="scene" data-i="5">
+      <div class="txt">
+        <h2 class="h big">
+          <span class="ln">今日も、</span>
+          <span class="ln">「だからこそ」で。</span>
+          <span class="ln">最高の一日を。</span>
+        </h2>
+        <p class="sign">株式会社 Martial Arts　代表　<b>長谷川 光</b></p>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="endcard" id="endcard">
+    <button class="btn on" data-act="restart" aria-label="もう一度最初から">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1.8L7.2 6 12 10.2V7a5.2 5.2 0 1 1-5.1 6.4H4.7A7.4 7.4 0 1 0 12 5Z" fill="currentColor"/></svg>
+      もう一度見る
+    </button>
+  </div>
+
+  <div class="chrome" id="chrome">
+    <div class="progress" id="progress" role="slider" aria-label="再生位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <div class="knob" id="knob"></div>
+    </div>
+    <div class="btns">
+      <button class="btn" data-act="prev" aria-label="前へ">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h2v14H7zM20 5v14L9.6 12z" fill="currentColor"/></svg>
+        <span class="lbl">前へ</span>
+      </button>
+      <button class="btn play" id="playBtn" data-act="toggle" aria-label="再生">
+        <svg id="icoPlay" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.8v14.4L19.5 12z" fill="currentColor"/></svg>
+        <svg id="icoPause" class="hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.8 4.8h4v14.4h-4zM13.2 4.8h4v14.4h-4z" fill="currentColor"/></svg>
+      </button>
+      <button class="btn" data-act="next" aria-label="次へ">
+        <span class="lbl">次へ</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5h-2v14h2zM4 5v14l10.4-7z" fill="currentColor"/></svg>
+      </button>
+      <button class="btn" data-act="restart" aria-label="もう一度最初から">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1.8L7.2 6 12 10.2V7a5.2 5.2 0 1 1-5.1 6.4H4.7A7.4 7.4 0 1 0 12 5Z" fill="currentColor"/></svg>
+        <span class="lbl">最初から</span>
+      </button>
+      <div class="sep"></div>
+      <button class="btn" data-act="size" aria-label="文字サイズ">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h9v2.2H8.6V18H6.4V8.2H3zM13.6 11h7v2h-2.4v5h-2.2v-5h-2.4z" fill="currentColor"/></svg>
+        <span id="sizeLbl">文字 標準</span>
+      </button>
+      <button class="btn" data-act="speed" aria-label="再生速度">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 8 8h-2.2A5.8 5.8 0 1 1 12 6.2V9l4-3.5L12 2z" fill="currentColor"/></svg>
+        <span id="speedLbl">速度 標準</span>
+      </button>
+      <button class="btn" data-act="record" aria-label="録画モード">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>
+        <span id="recLbl">録画モード</span>
+      </button>
+      <div class="sep"></div>
+      <button class="btn on" data-act="bgm" aria-label="BGM ON" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.2a2.7 2.7 0 1 1-1.8-2.5V6.2l9-2v11a2.7 2.7 0 1 1-1.8-2.5V6.9L9 8.2z" fill="currentColor"/></svg>
+        <span class="t">BGM</span>
+      </button>
+      <button class="btn on" data-act="narr" aria-label="ナレーション ON" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.6h3.2L12 5.4v13.2L7.2 14.4H4zM15.4 8.6a4.6 4.6 0 0 1 0 6.8l1.3 1.3a6.4 6.4 0 0 0 0-9.4zm2.6-2.4a8 8 0 0 1 0 11.6l1.3 1.3a9.8 9.8 0 0 0 0-14.2z" fill="currentColor"/></svg>
+        <span class="t">音声</span>
+      </button>
+      <span class="grow"></span>
+      <button class="btn" data-act="fs" id="fsBtn" aria-label="全画面">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5v2H6v3zm11-5h5v5h-2V6h-3zM6 15v3h3v2H4v-5zm12 0h2v5h-5v-2h3z" fill="currentColor"/></svg>
+        <span class="lbl">全画面</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="poster" id="poster">
+    <p class="brand">MARTIAL ARTS</p>
+    <h1>「でも」を、<br>「こそ」に。</h1>
+    <p class="lede">社員のみなさんへ — 第二章・約40秒のショートメッセージ</p>
+    <button class="start" data-act="start">
+      <svg viewBox="0 0 24 24" style="width:18px;height:18px" aria-hidden="true"><path d="M8 4.8v14.4L19.5 12z" fill="currentColor"/></svg>
+      再生する
+    </button>
+    <div class="opts">
+      <button class="btn" data-act="size"><span id="sizeLbl2">文字 標準</span></button>
+      <button class="btn" data-act="speed"><span id="speedLbl2">速度 標準</span></button>
+      <button class="btn" data-act="record"><span id="recLbl2">録画モード</span></button>
+      <button class="btn on" data-act="bgm" aria-label="BGM ON" aria-pressed="true"><span class="t">BGM</span></button>
+      <button class="btn on" data-act="narr" aria-label="ナレーション ON" aria-pressed="true"><span class="t">ナレーション</span></button>
+    </div>
+    <p class="note">BGMとナレーション付きで再生します。iPhoneの画面録画をしながら再生すると、そのまま動画になります。<br>再生中は画面をタップすると操作バーが出ます。</p>
+    <p class="note mute-hint">※ 音が出ない場合はiPhoneの消音（マナー）モードを解除してください</p>
+  </div>
+</div>
+
+<noscript><p style="padding:24px;font-family:sans-serif;color:#fff">このページの再生にはJavaScriptが必要です。</p></noscript>
+
+<script>
+(function(){
+  "use strict";
+
+  var stage   = document.getElementById('stage');
+  var poster  = document.getElementById('poster');
+  var chrome  = document.getElementById('chrome');
+  var fill    = document.getElementById('fill');
+  var knob    = document.getElementById('knob');
+  var progress= document.getElementById('progress');
+  var playBtn = document.getElementById('playBtn');
+  var icoPlay = document.getElementById('icoPlay');
+  var icoPause= document.getElementById('icoPause');
+  var endcard = document.getElementById('endcard');
+  var scenes  = Array.prototype.slice.call(document.querySelectorAll('.scene'));
+  var bgA     = document.getElementById('bgA');
+  var bgB     = document.getElementById('bgB');
+  var flash   = document.getElementById('flash');
+
+  /* ---------- scenario ---------- */
+  /* 各シーンの表示秒数（標準速度）。narr-*.mp3 の実測長 + 余白で設定
+     narr: 5.37 / 5.23 / 3.57 / 8.75 / 7.10 / 6.21 秒（無音をカットした実ファイル）
+     合計 40.6 秒 */
+  var DUR   = [5.92, 5.78, 4.17, 9.30, 7.65, 7.81];
+  var IMG   = ['assets/bg1.jpg','assets/bg3.jpg','assets/bg4.jpg','assets/bg2.jpg','assets/bg4.jpg','assets/bg1.jpg'];
+  var POS   = ['center 45%','center 55%','center 50%','center 50%','center 62%','center 35%'];
+  var KB    = ['kb-a','kb-b','kb-c','kb-d','kb-b','kb-a'];
+
+  var SPEEDS = { normal:1, slow:1.28 };
+  var speed  = 'normal';
+  var size   = 'normal';
+  var recording = false;
+
+  var totalStd = DUR.reduce(function(a,b){return a+b;},0);
+
+  /* ---------- state ---------- */
+  var idx = 0;
+  var elapsed = 0;
+  var playing = false;
+  var started = false;
+  var ended = false;
+  var last = 0;
+  var raf = null;
+  var frontEl = null;     // which bg layer is showing on top
+  var chromeTimer = null;
+  var dragging = false;
+
+  /* =========================================================
+     BGM — 実ファイル assets/bgm.wav を <audio> 要素で鳴らす
+     iOS Safari は AudioContext 単体だと消音スイッチやメディア
+     セッションの都合で無音になることが多いので、実ファイルを
+     HTML5 <audio> で再生する。play() は必ずユーザー操作の
+     クリックハンドラ内（同期）で呼ぶ。
+     ========================================================= */
+  var bgmAudio = document.getElementById('bgmAudio');
+  var bgm = (function(){
+    var el = bgmAudio;
+    var enabled = true, active = false, rampTimer = null;
+    var VOL = 0.35, DUCK = 0.14, QUIET = 0.0001;
+
+    if(el){
+      el.loop = true;
+      el.preload = 'auto';
+      try{ el.setAttribute('playsinline', ''); }catch(e){}
+      try{ el.volume = VOL; }catch(e){}
+    }
+
+    function playEl(){
+      if(!el) return;
+      try{
+        var p = el.play();
+        if(p && typeof p.then === 'function' && typeof p.catch === 'function'){ p.catch(function(){}); }
+      }catch(e){}
+    }
+
+    function rampTo(to, ms){
+      if(!el) return;
+      if(rampTimer){ window.clearInterval(rampTimer); rampTimer = null; }
+      var from = to, t0 = Date.now(), dur = Math.max(40, ms || 300);
+      try{ from = el.volume; }catch(e){}
+      if(Math.abs(from - to) < 0.001){ try{ el.volume = to; }catch(e){} return; }
+      rampTimer = window.setInterval(function(){
+        var p = Math.min(1, (Date.now() - t0) / dur);
+        try{ el.volume = from + (to - from) * p; }catch(e){}
+        if(p >= 1){ window.clearInterval(rampTimer); rampTimer = null; }
+      }, 30);
+    }
+
+    /* クリックハンドラの先頭で同期に呼ぶ（iOSのメディア再生セッションを開く） */
+    function begin(){
+      if(!el) return;
+      active = true;
+      try{ el.muted = false; }catch(e){}
+      try{ el.volume = enabled ? VOL : QUIET; }catch(e){}
+      playEl();
+    }
+
+    function run(){
+      if(!el) return;
+      if(!active){ begin(); return; }
+      if(!enabled) return;
+      try{ el.muted = false; }catch(e){}
+      if(el.paused) playEl();
+      rampTo(VOL, 600);
+    }
+
+    function pause(){
+      active = false;
+      if(rampTimer){ window.clearInterval(rampTimer); rampTimer = null; }
+      if(!el) return;
+      try{ el.pause(); }catch(e){}
+    }
+
+    function reset(){
+      active = false;
+      if(rampTimer){ window.clearInterval(rampTimer); rampTimer = null; }
+      if(!el) return;
+      try{ el.pause(); el.currentTime = 0; }catch(e){}
+      try{ el.volume = enabled ? VOL : QUIET; }catch(e){}
+    }
+
+    function finish(){
+      if(!el) return;
+      active = false;
+      rampTo(QUIET, 1200);
+      window.setTimeout(function(){
+        if(active || !el) return;                 /* 途中で再生し直されていたら触らない */
+        try{ el.pause(); el.currentTime = 0; }catch(e){}
+        try{ el.volume = enabled ? VOL : QUIET; }catch(e){}
+      }, 1300);
+    }
+
+    function setEnabled(on){
+      enabled = !!on;
+      if(!el) return;
+      rampTo(enabled ? VOL : QUIET, 400);
+      if(!enabled){
+        try{ el.muted = true; el.pause(); }catch(e){}
+        return;
+      }
+      try{ el.muted = false; }catch(e){}
+      if(active) playEl();
+    }
+
+    function duck(){ if(el && active && enabled) rampTo(DUCK, 320); }
+    function unduck(){ if(el && active && enabled) rampTo(VOL, 700); }
+
+    return { begin: begin, run: run, pause: pause, reset: reset, finish: finish,
+             setEnabled: setEnabled, duck: duck, unduck: unduck,
+             isEnabled: function(){ return enabled; },
+             available: !!el };
+  })();
+
+  /* =========================================================
+     Narration — 実ファイルMP3（edge-tts / ja-JP-NanamiNeural）
+     iOS Safari はシーンごとに new Audio() で要素を作ると再生が
+     ブロックされるため、<audio id="narrAudio"> 1つだけを使い回す。
+     最初の play() は「再生する」クリックハンドラ内の同期処理で
+     呼び、BGM と同時にメディアセッションを開いておく。
+     ========================================================= */
+  var narrAudio = document.getElementById('narrAudio');
+  var narr = (function(){
+    var el = narrAudio;
+    var enabled = true;
+    var SRC = [
+      'assets/narr-1.mp3','assets/narr-2.mp3','assets/narr-3.mp3',
+      'assets/narr-4.mp3','assets/narr-5.mp3','assets/narr-6.mp3'
+    ];
+    var cur = -1;
+
+    if(el){
+      try{ el.preload = 'auto'; }catch(e){}
+      try{ el.setAttribute('playsinline',''); }catch(e){}
+      try{ el.setAttribute('webkit-playsinline',''); }catch(e){}
+    }
+
+    function rate(){
+      if(!el) return;
+      var r = (speed === 'slow') ? 0.82 : 1.0;
+      try{ el.defaultPlaybackRate = r; }catch(e){}
+      try{ el.playbackRate = r; }catch(e){}
+    }
+
+    function playEl(){
+      if(!el) return;
+      try{
+        var p = el.play();
+        if(p && typeof p.then === 'function' && typeof p.catch === 'function'){ p.catch(function(){}); }
+      }catch(e){}
+    }
+
+    function playSrc(i){
+      if(!el) return;
+      try{ el.pause(); }catch(e){}
+      try{ el.src = SRC[i]; }catch(e){}
+      try{ el.currentTime = 0; }catch(e){}
+      rate();
+      playEl();
+      cur = i;
+    }
+
+    /* そのシーンのナレーションを鳴らす（同じシーンで鳴っていれば触らない） */
+    function playAt(i){
+      if(!el || !enabled) return false;
+      if(i == null || i < 0 || i >= SRC.length) return false;
+      try{ el.muted = false; }catch(e){}
+      if(cur === i){
+        rate();
+        if(el.paused) playEl();
+        return true;
+      }
+      playSrc(i);
+      return true;
+    }
+
+    function pause(){
+      if(!el) return;
+      try{ el.pause(); }catch(e){}
+      cur = -1;                       /* 再開したら今のシーンを頭から読み直す */
+    }
+
+    function stop(){
+      if(!el) return;
+      try{ el.pause(); }catch(e){}
+      try{ el.currentTime = 0; }catch(e){}
+      cur = -1;
+    }
+
+    function setEnabled(on){
+      enabled = !!on;
+      if(!el) return;
+      if(enabled){
+        try{ el.muted = false; }catch(e){}
+      }else{
+        try{ el.muted = true; }catch(e){}
+        try{ el.pause(); }catch(e){}
+        cur = -1;
+      }
+    }
+
+    return {
+      available: !!el,
+      playAt: playAt,
+      pause: pause,
+      stop: stop,
+      setEnabled: setEnabled,
+      rate: rate,
+      isEnabled: function(){ return enabled; }
+    };
+  })();
+
+  function sceneDur(i){ return DUR[i] * SPEEDS[speed]; }
+  function totalDur(){ return totalStd * SPEEDS[speed]; }
+
+  /* ---------- background ---------- */
+  function setBg(i){
+    var next = (frontEl === bgA) ? bgB : bgA;
+    var prev = frontEl;
+    next.className = 'bg ' + KB[i];
+    next.style.backgroundImage = 'url("' + IMG[i] + '")';
+    next.style.backgroundPosition = POS[i];
+    next.style.setProperty('--dur', sceneDur(i).toFixed(2) + 's');
+    next.style.zIndex = '3';
+    next.style.opacity = '0';
+    // force a style flush so the fade-in and the Ken Burns move start cleanly
+    void next.offsetWidth;
+    next.style.opacity = '1';
+    if(prev){
+      prev.style.zIndex = '2';
+      window.setTimeout(function(){
+        if(prev !== frontEl) prev.style.opacity = '0';
+      }, 1250);
+    }
+    frontEl = next;
+  }
+
+  /* ---------- scenes ---------- */
+  function showScene(i, keepBg){
+    idx = Math.max(0, Math.min(scenes.length - 1, i));
+    scenes.forEach(function(s, n){ s.classList.toggle('on', n === idx); });
+    if(!keepBg) setBg(idx);
+    elapsed = 0;
+    updateProgress();
+    if(playing) narr.playAt(idx);
+    window.requestAnimationFrame(fitText);
+  }
+
+  /* shrink a headline only as much as needed so no authored line breaks mid-word */
+  function fitText(){
+    scenes.forEach(function(sc){
+      var h = sc.querySelector('.h');
+      var box = sc.querySelector('.txt');
+      if(!h || !box) return;
+      h.style.fontSize = '';
+      var avail = box.clientWidth;
+      if(!avail) return;
+      var guard = 0;
+      while(h.scrollWidth > avail + 1 && guard < 16){
+        var fs = parseFloat(window.getComputedStyle(h).fontSize);
+        if(!fs) break;
+        h.style.fontSize = (fs - 1) + 'px';
+        guard++;
+      }
+    });
+  }
+
+  /* ---------- progress ---------- */
+  function globalTime(){
+    var t = 0;
+    for(var i=0;i<idx;i++) t += sceneDur(i);
+    return t + Math.min(elapsed, sceneDur(idx));
+  }
+  function updateProgress(){
+    var pct = Math.max(0, Math.min(100, (globalTime()/totalDur())*100));
+    fill.style.width = pct + '%';
+    knob.style.left = pct + '%';
+    progress.setAttribute('aria-valuenow', Math.round(pct));
+  }
+
+  /* ---------- playback ---------- */
+  function tick(now){
+    if(!playing) return;
+    var dt = (now - last) / 1000;
+    last = now;
+    if(dt > 0.5) dt = 0.5;              // tab was asleep
+    elapsed += dt;
+    if(elapsed >= sceneDur(idx)){
+      if(idx < scenes.length - 1){
+        showScene(idx + 1);
+        raf = requestAnimationFrame(tick);
+        return;
+      } else {
+        elapsed = sceneDur(idx);
+        updateProgress();
+        finish();
+        return;
+      }
+    }
+    updateProgress();
+    raf = requestAnimationFrame(tick);
+  }
+
+  function play(){
+    if(ended){ restart(); return; }
+    if(!started) start();
+    if(playing) return;
+    playing = true;
+    stage.classList.remove('paused');
+    last = performance.now();
+    bgm.run();
+    narr.playAt(idx);                     /* クリック直後の同期呼び出しでそのまま鳴らす */
+    icoPlay.classList.add('hidden');
+    icoPause.classList.remove('hidden');
+    playBtn.setAttribute('aria-label','一時停止');
+    raf = requestAnimationFrame(tick);
+    scheduleHide();
+  }
+
+  function pause(){
+    if(!playing) return;
+    playing = false;
+    stage.classList.add('paused');
+    if(raf) cancelAnimationFrame(raf);
+    raf = null;
+    narr.pause();
+    bgm.pause();
+    icoPlay.classList.remove('hidden');
+    icoPause.classList.add('hidden');
+    playBtn.setAttribute('aria-label','再生');
+    showChrome(true);
+    clearTimeout(chromeTimer);
+  }
+
+  function toggle(){ playing ? pause() : play(); }
+
+  function start(){
+    started = true;
+    stage.classList.remove('pre');
+    poster.classList.add('gone');
+    showScene(0);
+    var f = 0;
+    flash.classList.remove('go'); void flash.offsetWidth;
+    flash.classList.add('go');
+  }
+
+  function restart(){
+    ended = false;
+    endcard.classList.remove('show');
+    bgm.reset();
+    started = true;
+    stage.classList.remove('pre');
+    poster.classList.add('gone');
+    showScene(0);
+    stage.classList.remove('paused');
+    playing = false;
+    play();
+  }
+
+  function finish(){
+    playing = false;
+    ended = true;
+    narr.stop();
+    bgm.finish();
+    stage.classList.add('paused');
+    showChrome(true);
+    clearTimeout(chromeTimer);
+    icoPlay.classList.remove('hidden');
+    icoPause.classList.add('hidden');
+    playBtn.setAttribute('aria-label','再生');
+    if(!recording) endcard.classList.add('show');
+    else stage.classList.add('hide-ui');
+  }
+
+  function goPrev(){
+    if(elapsed > 1.2){ showScene(idx); }
+    else { showScene(idx - 1); }
+    if(!playing && started && !ended) { /* stay paused */ }
+    if(playing){ stage.classList.remove('paused'); last = performance.now(); }
+  }
+  function goNext(){
+    if(idx < scenes.length - 1){ showScene(idx + 1); }
+    else { showScene(scenes.length - 1); }
+    if(playing){ stage.classList.remove('paused'); last = performance.now(); }
+  }
+
+  /* ---------- chrome visibility ---------- */
+  function showChrome(sticky){
+    stage.classList.remove('hide-ui');
+    stage.classList.remove('idle');
+    clearTimeout(chromeTimer);
+    if(playing && !sticky) scheduleHide();
+  }
+  function scheduleHide(){
+    clearTimeout(chromeTimer);
+    chromeTimer = window.setTimeout(function(){
+      if(playing && !ended){
+        stage.classList.add('hide-ui');
+        stage.classList.add('idle');
+      }
+    }, recording ? 1200 : 3000);
+  }
+
+  /* ---------- seek ---------- */
+  function seekTo(ratio){
+    var t = Math.max(0, Math.min(1, ratio)) * totalDur();
+    var acc = 0, target = 0;
+    for(var i=0;i<DUR.length;i++){
+      var d = sceneDur(i);
+      if(t < acc + d || i === DUR.length - 1){ target = i; break; }
+      acc += d;
+    }
+    var wasPlaying = playing;
+    if(wasPlaying) pause();
+    ended = false;
+    endcard.classList.remove('show');
+    showScene(target);
+    elapsed = Math.max(0, Math.min(sceneDur(target) - 0.05, t - acc));
+    updateProgress();
+    if(wasPlaying) play();
+  }
+
+  progress.addEventListener('pointerdown', function(e){
+    dragging = true;
+    progress.setPointerCapture && progress.setPointerCapture(e.pointerId);
+    handleSeek(e);
+  });
+  progress.addEventListener('pointermove', function(e){ if(dragging) handleSeek(e); });
+  progress.addEventListener('pointerup', function(e){ dragging = false; });
+  progress.addEventListener('pointercancel', function(){ dragging = false; });
+  progress.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowRight'){ seekTo((globalTime()+3)/totalDur()); e.preventDefault(); }
+    if(e.key === 'ArrowLeft'){ seekTo((globalTime()-3)/totalDur()); e.preventDefault(); }
+  });
+  function handleSeek(e){
+    var r = progress.getBoundingClientRect();
+    seekTo((e.clientX - r.left) / r.width);
+  }
+
+  /* ---------- options ---------- */
+  function setSize(){
+    size = size === 'normal' ? 'large' : 'normal';
+    document.documentElement.style.setProperty('--ts', size === 'large' ? '1.2' : '1');
+    var label = size === 'large' ? '文字 大' : '文字 標準';
+    document.getElementById('sizeLbl').textContent = label;
+    document.getElementById('sizeLbl2').textContent = label;
+    window.requestAnimationFrame(fitText);
+    showChrome(true);
+  }
+  function setSpeed(){
+    var wasPlaying = playing;
+    var frac = sceneDur(idx) > 0 ? Math.min(1, elapsed / sceneDur(idx)) : 0;
+    speed = speed === 'normal' ? 'slow' : 'normal';
+    var label = speed === 'slow' ? '速度 ゆっくり' : '速度 標準';
+    document.getElementById('speedLbl').textContent = label;
+    document.getElementById('speedLbl2').textContent = label;
+    document.querySelectorAll('[data-act="speed"]').forEach(function(b){
+      b.classList.toggle('on', speed === 'slow');
+    });
+    if(wasPlaying){ pause(); }
+    showScene(idx);
+    elapsed = frac * sceneDur(idx);
+    updateProgress();
+    if(wasPlaying) play();
+    showChrome(true);
+  }
+  function setRecord(){
+    recording = !recording;
+    stage.classList.toggle('recording', recording);
+    var label = recording ? '録画モード ON' : '録画モード';
+    ['recLbl','recLbl2'].forEach(function(id){
+      var el = document.getElementById(id); if(el) el.textContent = label;
+    });
+    document.querySelectorAll('[data-act="record"]').forEach(function(b){
+      b.classList.toggle('on', recording);
+    });
+    if(recording && playing){ scheduleHide(); }
+    showChrome(true);
+  }
+  function toggleBgm(){
+    bgm.setEnabled(!bgm.isEnabled());
+    syncAudioBtns();
+    showChrome(true);
+  }
+  function toggleNarr(){
+    var on = !narr.isEnabled();
+    narr.setEnabled(on);
+    if(on && playing) narr.playAt(idx);
+    syncAudioBtns();
+    showChrome(true);
+  }
+  function syncAudioBtns(){
+    var b = bgm.isEnabled();
+    var n = narr.isEnabled() && narr.available;
+    document.querySelectorAll('[data-act="bgm"]').forEach(function(el){
+      el.classList.toggle('on', b);
+      el.setAttribute('aria-pressed', b ? 'true' : 'false');
+      el.setAttribute('aria-label', b ? 'BGM ON' : 'BGM OFF');
+    });
+    document.querySelectorAll('[data-act="narr"]').forEach(function(el){
+      el.classList.toggle('on', n);
+      el.setAttribute('aria-pressed', n ? 'true' : 'false');
+      el.setAttribute('aria-label', n ? 'ナレーション ON' : 'ナレーション OFF');
+    });
+  }
+  function toggleFullscreen(){
+    var d = document.documentElement;
+    if(!document.fullscreenElement){
+      (d.requestFullscreen || d.webkitRequestFullscreen || function(){}).call(d);
+    } else {
+      (document.exitFullscreen || document.webkitExitFullscreen || function(){}).call(document);
+    }
+  }
+
+  /* ---------- wiring ---------- */
+  document.addEventListener('click', function(e){
+    var el = e.target.closest('[data-act]');
+    if(!el) return;
+    var act = el.getAttribute('data-act');
+    if(act === 'start'){ bgm.begin(); start(); play(); return; }
+    if(act === 'toggle'){ toggle(); return; }
+    if(act === 'prev'){ goPrev(); showChrome(true); return; }
+    if(act === 'next'){ goNext(); showChrome(true); return; }
+    if(act === 'restart'){ restart(); return; }
+    if(act === 'size'){ setSize(); return; }
+    if(act === 'speed'){ setSpeed(); return; }
+    if(act === 'record'){ setRecord(); return; }
+    if(act === 'bgm'){ toggleBgm(); return; }
+    if(act === 'narr'){ toggleNarr(); return; }
+    if(act === 'fs'){ toggleFullscreen(); return; }
+  });
+
+  /* tap on the stage: reveal chrome, or toggle playback */
+  var downX = 0, downY = 0, downT = 0;
+  stage.addEventListener('pointerdown', function(e){
+    downX = e.clientX; downY = e.clientY; downT = Date.now();
+  });
+  stage.addEventListener('pointerup', function(e){
+    if(e.target.closest('[data-act]') || e.target.closest('.progress') || e.target.closest('.poster')) return;
+    var dx = Math.abs(e.clientX - downX), dy = Math.abs(e.clientY - downY);
+    var quick = Date.now() - downT < 700;
+    if(dx > 45 && quick){                       // swipe
+      if(dx > dy){ goNext(); showChrome(true); }
+      return;
+    }
+    if(dx > 12 || dy > 12) return;
+    if(!started){ return; }
+    if(stage.classList.contains('hide-ui')){ showChrome(false); return; }
+    if(ended){ restart(); return; }
+    toggle();
+  });
+
+  document.addEventListener('mousemove', function(){
+    if(playing) showChrome(false);
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === ' ' || e.key === 'k'){ e.preventDefault(); if(!started){bgm.begin();start();play();} else toggle(); }
+    else if(e.key === 'ArrowRight'){ e.preventDefault(); goNext(); showChrome(true); }
+    else if(e.key === 'ArrowLeft'){ e.preventDefault(); goPrev(); showChrome(true); }
+    else if(e.key === 'r' || e.key === 'R'){ restart(); }
+    else if(e.key === 'f' || e.key === 'F'){ toggleFullscreen(); }
+    else if(e.key === 'h' || e.key === 'H'){ stage.classList.toggle('hide-ui'); }
+    else if(e.key === 'm' || e.key === 'M'){ toggleBgm(); }
+    else if(e.key === 'n' || e.key === 'N'){ toggleNarr(); }
+  });
+
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden && playing) pause();
+  });
+
+  var rzTimer = null;
+  window.addEventListener('resize', function(){
+    clearTimeout(rzTimer);
+    rzTimer = setTimeout(function(){ fitText(); updateProgress(); }, 150);
+  });
+  window.addEventListener('orientationchange', function(){ setTimeout(fitText, 300); });
+
+  /* fullscreen not available on iPhone Safari: hide the button */
+  if(!(document.fullscreenEnabled || document.webkitFullscreenEnabled)){
+    var fsBtn = document.getElementById('fsBtn');
+    if(fsBtn) fsBtn.classList.add('hidden');
+  }
+
+  /* ---------- boot ---------- */
+  stage.classList.add('pre');
+  // scene marks on the progress bar
+  (function buildTicks(){
+    var track = document.querySelector('.track');
+    var acc = 0;
+    for(var i = 0; i < DUR.length - 1; i++){
+      acc += DUR[i];
+      var t = document.createElement('div');
+      t.className = 'tick';
+      t.style.left = ((acc / totalStd) * 100).toFixed(3) + '%';
+      track.appendChild(t);
+    }
+  })();
+  IMG.forEach(function(src){ var im = new Image(); im.src = src; });
+  bgA.style.backgroundImage = 'url("' + IMG[0] + '")';
+  bgA.style.backgroundPosition = POS[0];
+  bgA.style.opacity = '1';
+  bgA.style.zIndex = '2';
+  frontEl = bgA;
+  showScene(0, true);
+  scenes[0].classList.remove('on');   // keep scene 1's words for the first press of play
+  stage.classList.remove('paused');
+  updateProgress();
+  if(!narr.available){
+    document.querySelectorAll('[data-act="narr"]').forEach(function(el){ el.classList.add('hidden'); });
+  }
+  syncAudioBtns();
+})();
+</script>
+</body>
+</html>
