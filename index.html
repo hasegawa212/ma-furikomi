@@ -193,9 +193,15 @@
       <div class="sec"><div class="no">1</div><h2>申請者と支払内容</h2></div>
 
       <div class="field">
-        <label>投稿者名／担当者名（半角ｶﾀｶﾅ）<span class="req">必須</span></label>
-        <input type="text" id="staff" placeholder="ｺｸﾎﾞ" autocomplete="off">
-        <p class="hint">例：ｺｸﾎﾞ ／ ﾊｾｶﾞﾜ ／ ｳｴﾀﾞｱﾕﾑ　※全角でも自動で半角になり、Slack投稿の一番上に表示されます</p>
+        <label>投稿者名（フォームを打った人・半角ｶﾀｶﾅ）<span class="req">必須</span></label>
+        <input type="text" id="poster" placeholder="ｺｸﾎﾞ" autocomplete="off">
+        <p class="hint">例：ｺｸﾎﾞ ／ ﾊｾｶﾞﾜ　※誰がフォームを投稿したかSlackの一番上に表示されます</p>
+      </div>
+
+      <div class="field">
+        <label>案件担当者名（半角ｶﾀｶﾅ）<span class="req">必須</span></label>
+        <input type="text" id="staff" placeholder="ﾔﾌﾞ" autocomplete="off">
+        <p class="hint">例：ﾔﾌﾞ ／ ｳｴﾀﾞｱﾕﾑ ／ ｺﾊﾞﾔｼ　※案件の営業担当者（全角でも自動で半角になります）</p>
       </div>
 
       <div class="field">
@@ -432,7 +438,7 @@
       </div>
 
       <div class="field">
-        <label>同行者（半角ｶﾀｶﾅ）<span class="opt">任意</span></label>
+        <label>案件同行者（半角ｶﾀｶﾅ）<span class="opt">任意</span></label>
         <input type="text" id="companion" placeholder="ﾀｹﾀﾞ" autocomplete="off">
         <p class="hint">未入力なら「なし」で投稿されます（全角は自動で半角に）</p>
       </div>
@@ -829,7 +835,7 @@ function slackPreviewText(p){
 
   var L = [];
   L.push('<@'+PV_FILEBOT+'|file-bot-2>');
-  L.push('👤【投稿者：'+(normKana(p.staff) || '-')+'】');
+  L.push('👤【投稿者：'+(normKana(p.poster || p.staff) || '-')+'】');
   if(pvNeedsCeo(type)){
     L.push('🚨【要・代表承認：'+type+'】');
     L.push('<@'+PV_CEO_UID+'|長谷川代表> 承認をお願いします');
@@ -888,7 +894,7 @@ function slackPreviewText(p){
   L.push('📝 案件名・内訳');
   L.push(String(project || '-').replace(/\r?\n/g, ' / '));
 
-  L.push('👥 同行者');
+  L.push('👥 案件同行者');
   L.push(pvCompanion(p.companion) || 'なし');
 
   L.push('🟢 緊急度');
@@ -897,7 +903,7 @@ function slackPreviewText(p){
   L.push('📣 振込依頼投稿の報告先');
   L.push(pvReport(p.report));
 
-  L.push('👤 担当者名（半角ｶﾀｶﾅ）');
+  L.push('👤 案件担当者（半角ｶﾀｶﾅ）');
   L.push(normKana(p.staff) || '-');
 
   if(type === '手付金'){
@@ -1446,6 +1452,7 @@ function collectPayload(){
   }
 
   return {
+    poster: el('poster').value,
     staff: el('staff').value,
     type: checkedVal('type'),
     urgency: checkedVal('urgency'),
@@ -1481,7 +1488,8 @@ el('submitBtn').addEventListener('click', function(){
   if(isSubmitting) return;
   var errs=[];
   var data = collectPayload();
-  if(!data.staff.trim()) errs.push('投稿者名（担当者名）');
+  if(!data.poster.trim()) errs.push('投稿者名');
+  if(!data.staff.trim()) errs.push('案件担当者名');
   if(!data.vendor.trim()) errs.push('取引先名');
   if(!normDigits(data.amount)) errs.push('請求金額');
   if(!data.due) errs.push('支払期日');
@@ -1599,7 +1607,7 @@ function todayStr(){ var d=new Date(); var m=('0'+(d.getMonth()+1)).slice(-2); v
 function resetForm(){
   isSubmitting = false;
   var sb=el('submitBtn'); if(sb){ sb.disabled=false; sb.textContent='この内容で送信する'; }
-  ['staff','vendor','amount','bank','branch','accNo','accName','project','companion','note','due','want','dueTime','wantTime','kanriNo','noufuNo','kakuninNo','contractDate','settleDate','collectDue','handoverDue','settlementDate','incomingAmount','incomingFrom'].forEach(function(id){ if(el(id)) el(id).value=''; });
+  ['poster','staff','vendor','amount','bank','branch','accNo','accName','project','companion','note','due','want','dueTime','wantTime','kanriNo','noufuNo','kakuninNo','contractDate','settleDate','collectDue','handoverDue','settlementDate','incomingAmount','incomingFrom'].forEach(function(id){ if(el(id)) el(id).value=''; });
   extraItems = [];
   renderExtraItems();
   if(el('saleDeal')) el('saleDeal').checked = false;
