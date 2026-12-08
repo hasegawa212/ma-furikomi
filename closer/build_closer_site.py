@@ -3,15 +3,16 @@ from pathlib import Path
 
 appts_json = Path("work/closer-fair/appts_export.json").read_text(encoding="utf-8").strip()
 
-# 12/1〜12/8 #03_商談報告 実測26件（構造化メッセージ集計）
+# 12/1〜12/8 #03_商談報告＋代表直決（#05_議事録・私募債・買取）実測集計
 dec_summary = {
-    "label": "2026年12月（12/1〜12/8 #03_商談報告 実測）",
-    "total": 26,
-    "exec": 10,
+    "label": "2026年12月（12/1〜12/8 #03_商談報告＋代表直決 実測）",
+    "total": 28,
+    "exec": 12,
     "revisit": 14,
     "stop": 0,
     "other": 2,
     "by_rep": [
+        {"rep": "長谷川光（代表直決含む）", "total": 5, "exec": 5, "revisit": 0, "stop": 0, "other": 0},
         {"rep": "犬塚", "total": 5, "exec": 1, "revisit": 3, "stop": 0, "other": 1},
         {"rep": "坂本", "total": 4, "exec": 3, "revisit": 1, "stop": 0, "other": 0},
         {"rep": "小林", "total": 4, "exec": 1, "revisit": 2, "stop": 0, "other": 1},
@@ -19,15 +20,13 @@ dec_summary = {
         {"rep": "菊池", "total": 3, "exec": 0, "revisit": 3, "stop": 0, "other": 0},
         {"rep": "武田", "total": 1, "exec": 1, "revisit": 0, "stop": 0, "other": 0},
         {"rep": "藪", "total": 1, "exec": 1, "revisit": 0, "stop": 0, "other": 0},
-        {"rep": "長谷川光", "total": 1, "exec": 1, "revisit": 0, "stop": 0, "other": 0},
         {"rep": "佐藤", "total": 1, "exec": 0, "revisit": 1, "stop": 0, "other": 0},
-        {"rep": "その他/連名", "total": 2, "exec": 2, "revisit": 0, "stop": 0, "other": 0},
     ],
 }
 
-# 10/1〜12/7 #03_商談報告 通期219件
+# 10/1〜12/7 #03_商談報告 通期219件＋代表直決
 all_summary = {
-    "label": "直近通期（10/1〜12/7 #03_商談報告 219件）",
+    "label": "直近通期（10/1〜12/7 #03_商談報告 219件＋代表関与）",
     "total": 219,
     "exec": 51,
     "revisit": 151,
@@ -39,6 +38,7 @@ all_summary = {
         {"rep": "坂本（関与商談）", "total": 39, "exec": 9, "revisit": 27, "stop": 3, "other": 0},
         {"rep": "菊池（関与商談）", "total": 25, "exec": 12, "revisit": 11, "stop": 2, "other": 0},
         {"rep": "小林（関与商談）", "total": 25, "exec": 6, "revisit": 18, "stop": 1, "other": 0},
+        {"rep": "長谷川光（代表・#03担当分＋直決）", "total": 14, "exec": 8, "revisit": 6, "stop": 0, "other": 0},
     ],
 }
 
