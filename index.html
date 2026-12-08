@@ -193,9 +193,9 @@
       <div class="sec"><div class="no">1</div><h2>申請者と支払内容</h2></div>
 
       <div class="field">
-        <label>担当者名（半角ｶﾀｶﾅ）<span class="req">必須</span></label>
+        <label>投稿者名／担当者名（半角ｶﾀｶﾅ）<span class="req">必須</span></label>
         <input type="text" id="staff" placeholder="ｺｸﾎﾞ" autocomplete="off">
-        <p class="hint">例：ｺｸﾎﾞ ／ ﾊｾｶﾞﾜ ／ ｳｴﾀﾞｱﾕﾑ　※全角で入力しても自動で半角になります</p>
+        <p class="hint">例：ｺｸﾎﾞ ／ ﾊｾｶﾞﾜ ／ ｳｴﾀﾞｱﾕﾑ　※全角でも自動で半角になり、Slack投稿の一番上に表示されます</p>
       </div>
 
       <div class="field">
@@ -1481,7 +1481,7 @@ el('submitBtn').addEventListener('click', function(){
   if(isSubmitting) return;
   var errs=[];
   var data = collectPayload();
-  if(!data.staff.trim()) errs.push('担当者名');
+  if(!data.staff.trim()) errs.push('投稿者名（担当者名）');
   if(!data.vendor.trim()) errs.push('取引先名');
   if(!normDigits(data.amount)) errs.push('請求金額');
   if(!data.due) errs.push('支払期日');
