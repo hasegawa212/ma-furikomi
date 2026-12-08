@@ -829,6 +829,7 @@ function slackPreviewText(p){
 
   var L = [];
   L.push('<@'+PV_FILEBOT+'|file-bot-2>');
+  L.push('👤【投稿者：'+(normKana(p.staff) || '-')+'】');
   if(pvNeedsCeo(type)){
     L.push('🚨【要・代表承認：'+type+'】');
     L.push('<@'+PV_CEO_UID+'|長谷川代表> 承認をお願いします');
@@ -1474,7 +1475,10 @@ function collectPayload(){
   };
 }
 
+var isSubmitting = false;
+
 el('submitBtn').addEventListener('click', function(){
+  if(isSubmitting) return;
   var errs=[];
   var data = collectPayload();
   if(!data.staff.trim()) errs.push('担当者名');
@@ -1540,12 +1544,14 @@ el('submitBtn').addEventListener('click', function(){
   }
   eb.className='banner err';
 
+  isSubmitting = true;
   var btn=el('submitBtn'); btn.disabled=true; btn.textContent='送信中…';
   var payload = data;
 
   function send(files){
     payload.files = files;
     gasCall('submitRequest', { payload: payload }).then(function(res){
+      isSubmitting = false;
       btn.disabled=false; btn.textContent='この内容で送信する';
       if(!res || !res.ok){
         eb.className='banner err show';
@@ -1570,6 +1576,7 @@ el('submitBtn').addEventListener('click', function(){
       }     if(res.pdfUrl){ var a=el('donePdf'); a.href=res.pdfUrl; a.style.display='inline-flex'; }
       window.scrollTo({top:0,behavior:'smooth'});
     }).catch(function(err){
+      isSubmitting = false;
       btn.disabled=false; btn.textContent='この内容で送信する';
       eb.className='banner err show';
       eb.innerHTML='通信エラー：'+esc(err.message)+'　（電波の良い場所でもう一度送信してください）';
@@ -1583,13 +1590,15 @@ el('submitBtn').addEventListener('click', function(){
       var b64 = String(rd.result).split(',')[1];
       send([{name: selectedFile.name, mime: selectedFile.type || 'application/pdf', data: b64}]);
     };
-    rd.onerror = function(){ btn.disabled=false; btn.textContent='この内容で送信する'; eb.className='banner err show'; eb.innerHTML='ファイルの読み込みに失敗しました'; };
+    rd.onerror = function(){ isSubmitting = false; btn.disabled=false; btn.textContent='この内容で送信する'; eb.className='banner err show'; eb.innerHTML='ファイルの読み込みに失敗しました'; };
     rd.readAsDataURL(selectedFile);
   } else { send([]); }
 });
 
 function todayStr(){ var d=new Date(); var m=('0'+(d.getMonth()+1)).slice(-2); var dd=('0'+d.getDate()).slice(-2); return d.getFullYear()+'-'+m+'-'+dd; }
 function resetForm(){
+  isSubmitting = false;
+  var sb=el('submitBtn'); if(sb){ sb.disabled=false; sb.textContent='この内容で送信する'; }
   ['staff','vendor','amount','bank','branch','accNo','accName','project','companion','note','due','want','dueTime','wantTime','kanriNo','noufuNo','kakuninNo','contractDate','settleDate','collectDue','handoverDue','settlementDate','incomingAmount','incomingFrom'].forEach(function(id){ if(el(id)) el(id).value=''; });
   extraItems = [];
   renderExtraItems();
