@@ -28,11 +28,11 @@ function classifyDealOutcome(resultText) {
   for (var i = 0; i < stopWords.length; i++) {
     if (t.indexOf(stopWords[i]) !== -1) return '打ち切り';
   }
-  var revisitWords = ['再訪', '再度', '追客', '再提案', '検討', '持ち帰り', '保留'];
+  var revisitWords = ['再訪', '再度', '追客', '再提案', '提案', '検討', '持ち帰り', '保留'];
   for (var j = 0; j < revisitWords.length; j++) {
     if (t.indexOf(revisitWords[j]) !== -1) return '再訪';
   }
-  var execWords = ['成約', '契約', '申込', '申し込み', '確定', '進行', '振込', '審査', '着工', 'あんしん'];
+  var execWords = ['成約', '契約', '申込', '申し込み', '確定', '進行', '振込', '現金振替', '審査', '着工', 'あんしん'];
   for (var k = 0; k < execWords.length; k++) {
     if (t.indexOf(execWords[k]) !== -1) return '実行';
   }
