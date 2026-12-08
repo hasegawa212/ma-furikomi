@@ -835,7 +835,9 @@ function slackPreviewText(p){
 
   var L = [];
   L.push('<@'+PV_FILEBOT+'|file-bot-2>');
-  L.push('👤【投稿者：'+(normKana(p.poster || p.staff) || '-')+'】');
+  L.push('📣━━━━━━━━━━━━━━');
+  L.push('*👤 投稿者：'+(normKana(p.poster || p.staff) || '-')+'*');
+  L.push('━━━━━━━━━━━━━━');
   if(pvNeedsCeo(type)){
     L.push('🚨【要・代表承認：'+type+'】');
     L.push('<@'+PV_CEO_UID+'|長谷川代表> 承認をお願いします');
