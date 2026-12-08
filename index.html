@@ -193,15 +193,47 @@
       <div class="sec"><div class="no">1</div><h2>申請者と支払内容</h2></div>
 
       <div class="field">
-        <label>投稿者名（フォームを打った人・半角ｶﾀｶﾅ）<span class="req">必須</span></label>
-        <input type="text" id="poster" placeholder="ｺｸﾎﾞ" autocomplete="off">
-        <p class="hint">例：ｺｸﾎﾞ ／ ﾊｾｶﾞﾜ　※誰がフォームを投稿したかSlackの一番上に表示されます</p>
+        <label>投稿者名（フォームを打った人）<span class="req">必須</span></label>
+        <div class="choices grid" id="posterChoices">
+          <label class="choice"><input type="radio" name="posterPick" value="ｺｸﾎﾞ"><span>小久保 亮子<small>総務課長</small></span></label>
+          <label class="choice"><input type="radio" name="posterPick" value="ﾊｾｶﾞﾜ"><span>長谷川 光<small>代表取締役</small></span></label>
+          <label class="choice"><input type="radio" name="posterPick" value="ﾀｹﾀﾞ"><span>武田 勇成<small>常務</small></span></label>
+          <label class="choice"><input type="radio" name="posterPick" value="ﾐﾈﾀ"><span>嶺田 勝<small>事業本部長</small></span></label>
+          <label class="choice"><input type="radio" name="posterPick" value="ﾉﾀﾆ"><span>野谷 滋<small>建築取締役</small></span></label>
+          <label class="choice"><input type="radio" name="posterPick" value="ｳｴﾀﾞｱﾕﾑ"><span>上田 歩<small>営業課長</small></span></label>
+          <label class="choice"><input type="radio" name="posterPick" value="ｻｶﾓﾄ"><span>坂本 塁<small>係長</small></span></label>
+          <label class="choice"><input type="radio" name="posterPick" value="ｺﾊﾞﾔｼ"><span>小林 駿<small>係長</small></span></label>
+          <label class="choice"><input type="radio" name="posterPick" value="ｷｸﾁ"><span>菊池 優心<small>主任</small></span></label>
+          <label class="choice"><input type="radio" name="posterPick" value="ｲﾇﾂﾞｶ"><span>犬塚 淳宏<small>主任</small></span></label>
+          <label class="choice"><input type="radio" name="posterPick" value="ﾔﾌﾞ"><span>藪 龍之輔<small>業務主任</small></span></label>
+          <label class="choice"><input type="radio" name="posterPick" value="__OTHER__"><span>その他<small>手入力する</small></span></label>
+        </div>
+        <div id="posterOtherWrap" style="display:none;margin-top:8px">
+          <input type="text" id="poster" placeholder="ｺｸﾎﾞ" autocomplete="off">
+        </div>
+        <p class="hint">※誰がフォームを投稿したかSlackの一番上に太字で大きく表示されます</p>
       </div>
 
       <div class="field">
-        <label>案件担当者名（半角ｶﾀｶﾅ）<span class="req">必須</span></label>
-        <input type="text" id="staff" placeholder="ﾔﾌﾞ" autocomplete="off">
-        <p class="hint">例：ﾔﾌﾞ ／ ｳｴﾀﾞｱﾕﾑ ／ ｺﾊﾞﾔｼ　※案件の営業担当者（全角でも自動で半角になります）</p>
+        <label>案件担当者名<span class="req">必須</span></label>
+        <div class="choices grid" id="staffChoices">
+          <label class="choice"><input type="radio" name="staffPick" value="ﾊｾｶﾞﾜ"><span>長谷川 光<small>代表取締役</small></span></label>
+          <label class="choice"><input type="radio" name="staffPick" value="ﾀｹﾀﾞ"><span>武田 勇成<small>常務</small></span></label>
+          <label class="choice"><input type="radio" name="staffPick" value="ﾐﾈﾀ"><span>嶺田 勝<small>事業本部長</small></span></label>
+          <label class="choice"><input type="radio" name="staffPick" value="ﾉﾀﾆ"><span>野谷 滋<small>建築取締役</small></span></label>
+          <label class="choice"><input type="radio" name="staffPick" value="ｺｸﾎﾞ"><span>小久保 亮子<small>総務課長</small></span></label>
+          <label class="choice"><input type="radio" name="staffPick" value="ｳｴﾀﾞｱﾕﾑ"><span>上田 歩<small>営業課長</small></span></label>
+          <label class="choice"><input type="radio" name="staffPick" value="ｻｶﾓﾄ"><span>坂本 塁<small>係長</small></span></label>
+          <label class="choice"><input type="radio" name="staffPick" value="ｺﾊﾞﾔｼ"><span>小林 駿<small>係長</small></span></label>
+          <label class="choice"><input type="radio" name="staffPick" value="ｷｸﾁ"><span>菊池 優心<small>主任</small></span></label>
+          <label class="choice"><input type="radio" name="staffPick" value="ｲﾇﾂﾞｶ"><span>犬塚 淳宏<small>主任</small></span></label>
+          <label class="choice"><input type="radio" name="staffPick" value="ﾔﾌﾞ"><span>藪 龍之輔<small>業務主任</small></span></label>
+          <label class="choice"><input type="radio" name="staffPick" value="__OTHER__"><span>その他<small>手入力する</small></span></label>
+        </div>
+        <div id="staffOtherWrap" style="display:none;margin-top:8px">
+          <input type="text" id="staff" placeholder="例：ｻﾄｳ（半角ｶﾀｶﾅ）" autocomplete="off">
+        </div>
+        <p class="hint">※この案件の担当者（一般社員やその他の方は「その他」から入力）</p>
       </div>
 
       <div class="field">
@@ -438,9 +470,26 @@
       </div>
 
       <div class="field">
-        <label>案件同行者（半角ｶﾀｶﾅ）<span class="opt">任意</span></label>
-        <input type="text" id="companion" placeholder="ﾀｹﾀﾞ" autocomplete="off">
-        <p class="hint">未入力なら「なし」で投稿されます（全角は自動で半角に）</p>
+        <label>案件同行者<span class="opt">任意</span></label>
+        <div class="choices grid" id="companionChoices">
+          <label class="choice on"><input type="radio" name="companionPick" value="" checked><span>なし<small>同行者なし</small></span></label>
+          <label class="choice"><input type="radio" name="companionPick" value="ﾊｾｶﾞﾜ"><span>長谷川 光<small>代表取締役</small></span></label>
+          <label class="choice"><input type="radio" name="companionPick" value="ﾀｹﾀﾞ"><span>武田 勇成<small>常務</small></span></label>
+          <label class="choice"><input type="radio" name="companionPick" value="ﾐﾈﾀ"><span>嶺田 勝<small>事業本部長</small></span></label>
+          <label class="choice"><input type="radio" name="companionPick" value="ﾉﾀﾆ"><span>野谷 滋<small>建築取締役</small></span></label>
+          <label class="choice"><input type="radio" name="companionPick" value="ｺｸﾎﾞ"><span>小久保 亮子<small>総務課長</small></span></label>
+          <label class="choice"><input type="radio" name="companionPick" value="ｳｴﾀﾞｱﾕﾑ"><span>上田 歩<small>営業課長</small></span></label>
+          <label class="choice"><input type="radio" name="companionPick" value="ｻｶﾓﾄ"><span>坂本 塁<small>係長</small></span></label>
+          <label class="choice"><input type="radio" name="companionPick" value="ｺﾊﾞﾔｼ"><span>小林 駿<small>係長</small></span></label>
+          <label class="choice"><input type="radio" name="companionPick" value="ｷｸﾁ"><span>菊池 優心<small>主任</small></span></label>
+          <label class="choice"><input type="radio" name="companionPick" value="ｲﾇﾂﾞｶ"><span>犬塚 淳宏<small>主任</small></span></label>
+          <label class="choice"><input type="radio" name="companionPick" value="ﾔﾌﾞ"><span>藪 龍之輔<small>業務主任</small></span></label>
+          <label class="choice"><input type="radio" name="companionPick" value="__OTHER__"><span>その他<small>手入力する</small></span></label>
+        </div>
+        <div id="companionOtherWrap" style="display:none;margin-top:8px">
+          <input type="text" id="companion" placeholder="例：ｻﾄｳ（半角ｶﾀｶﾅ）" autocomplete="off">
+        </div>
+        <p class="hint">※同行者がいない場合は「なし」のままでOKです</p>
       </div>
 
       <div class="field">
@@ -1622,6 +1671,8 @@ function resetForm(){
   el('errBanner').className='banner err'; el('errBanner').innerHTML='';
   setRadio('type','その他'); setRadio('urgency','通常');
   setRadio('payer','ｶﾌﾞｼｷｶﾞｲｼｬﾏｰｼｬﾙｱｰﾂ'); setRadio('accType','普通');
+  setRadio('posterPick','__NONE__'); setRadio('staffPick','__NONE__'); setRadio('companionPick','');
+  ['posterOtherWrap','staffOtherWrap','companionOtherWrap'].forEach(function(id){ if(el(id)) el(id).style.display='none'; });
   document.querySelectorAll('input[name="report"]').forEach(function(x){ x.checked = (x.value==='CEO'); });
   syncBand();
   el('viewDone').style.display='none'; el('viewForm').style.display='block'; el('footbar').style.display='flex';
@@ -1630,6 +1681,25 @@ function resetForm(){
 function setRadio(name, value){
   document.querySelectorAll('input[name="'+name+'"]').forEach(function(x){ x.checked = (x.value===value); });
 }
+function bindPersonPicker(radioName, inputId, wrapId){
+  document.querySelectorAll('input[name="'+radioName+'"]').forEach(function(r){
+    r.addEventListener('change', function(){
+      var wrap = el(wrapId), inp = el(inputId);
+      if(this.value === '__OTHER__'){
+        if(wrap) wrap.style.display = 'block';
+        if(inp){ inp.value = ''; inp.focus(); }
+      } else {
+        if(wrap) wrap.style.display = 'none';
+        if(inp) inp.value = this.value;
+      }
+      markChoices();
+      refreshPreviewIfShown();
+    });
+  });
+}
+bindPersonPicker('posterPick', 'poster', 'posterOtherWrap');
+bindPersonPicker('staffPick', 'staff', 'staffOtherWrap');
+bindPersonPicker('companionPick', 'companion', 'companionOtherWrap');
 el('amount').addEventListener('input', function(){ el('amountYen').textContent = yen(normDigits(this.value)); syncBand(); });
 
 /* ======== ボード ======== */
