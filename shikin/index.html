@@ -53,6 +53,11 @@
   .calc-val.neutral{background:#F4F6F9;color:#1F242B}
   .calc-val.warn{background:#FFFBF0;color:#8A5A12}
   .mini-btn{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 8px;font-size:11px;font-weight:700;cursor:pointer}
+  .row.row-wide{flex-wrap:wrap}
+  .row.row-wide>label{flex:1 1 100%;margin:0 0 3px}
+  .quick-row{display:flex;flex-wrap:wrap;gap:5px;flex:1 1 auto;min-width:0}
+  .chip-btn{border:1px solid var(--line);background:var(--wash);color:#1F242B;border-radius:7px;padding:4px 8px;font-size:11.5px;font-weight:700;cursor:pointer}
+  .chip-btn.on{border-color:var(--gold);background:var(--cream);color:#7A591C}
   .req-badge{background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px}
   .sub-head{padding:6px 13px;font-size:11px;font-weight:800;color:#5A451A;background:#FFFBF0;border-bottom:1px solid #F1E6C8}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0}
@@ -83,13 +88,17 @@
   .kv .v{font-weight:700;text-align:right;font-size:12px;flex:0 0 auto;max-width:60%;word-break:break-word}
   .kv .v.red{color:var(--red)}.kv .v.green{color:var(--green)}
   .plain{margin:8px 0 0;padding:9px 10px;background:#F4F5F7;border:1px solid #DCE1E8;border-radius:7px;font-size:11.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word;user-select:text;-webkit-user-select:text;font-family:inherit}
-  .slack-preview{background:#fff;border:1px solid #DCE1E8;border-radius:10px;padding:12px 14px;font-size:12.5px;line-height:1.7;color:#1F242B;word-break:break-word;user-select:text;-webkit-user-select:text}
+  .slack-preview{background:#fff;border:1px solid #DCE1E8;border-radius:10px;padding:14px 15px;font-size:13px;line-height:1.65;color:#1F242B;word-break:break-word;user-select:text;-webkit-user-select:text}
   .slack-preview .sp-line{margin:1px 0}
-  .slack-preview .sp-head{font-size:14px;font-weight:800;line-height:1.45;margin:0 0 7px}
-  .slack-preview .sp-who{font-size:12px;color:#39414C}
-  .slack-preview .sp-sect{border-top:1px solid #EAE5DA;margin:12px 0 0;padding:9px 0 1px;font-weight:800;font-size:12.5px;color:#111}
-  .slack-preview .sp-gap{height:7px}
-  .slack-preview .sp-foot{color:#5A6370;font-size:11.5px;margin-top:2px}
+  .slack-preview .sp-head{font-size:17px;font-weight:800;line-height:1.35;margin:0 0 2px}
+  .slack-preview .sp-who{font-size:15px;font-weight:800;line-height:1.4;color:#111;margin:0 0 5px}
+  .slack-preview .sp-meta{font-size:11px;color:#6A7078;line-height:1.5}
+  .slack-preview .sp-sect{margin:10px 0 0;font-weight:800;font-size:13px;color:#111}
+  .slack-preview .sp-sub{font-size:12.5px;color:#39414C;line-height:1.55}
+  .slack-preview .sp-gap{height:8px}
+  .slack-preview .sp-rule{border-top:1px solid #E3E6EA;margin:11px 0 0}
+  .slack-preview .sp-foot{color:#5A6370;font-size:11.5px;margin-top:7px;line-height:1.5}
+  .slack-preview .sp-link{font-size:12px;color:#1264A3;margin-top:7px}
   .bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:9px 14px calc(11px + env(safe-area-inset-bottom))}
   .bar .inner{max-width:1080px;margin:0 auto;display:flex;gap:8px}
   button.send-btn{flex:1;border:0;border-radius:9px;padding:12px;font-size:14.5px;font-weight:800;color:#fff;background:var(--ink);cursor:pointer}
@@ -150,7 +159,7 @@
   <div class="badge-test" id="modeBadge">Martial Arts 資金計画書</div>
   <h1>資金計画書（銀行提出用・社内）</h1>
   <p>1回の入力で ①銀行提出用Excel／PDF（原本FM・22枠） ②#17 事前資金確認＋#15 歩合（社内用） をつくります。お客様への概算提示は①のPDFをそのまま使えます（原本が同じため）。</p>
-  <p style="margin:4px 0 0;font-size:10.5px;color:#9AA3AE">v11.8</p>
+  <p style="margin:4px 0 0;font-size:10.5px;color:#9AA3AE">v11.9.1</p>
 </header>
 
 <main>
@@ -188,6 +197,8 @@
         <div class="row"><label>物件種別</label><select id="propertyType"></select></div>
         <div class="row"><label>購入方法（お客様）</label><select id="purchaseMethod"><option value="ローン併用">ローン併用</option><option value="現金物件（キャッシュ購入）">現金物件（キャッシュ購入）</option></select></div>
         <div class="row"><label>担当営業</label><input id="staff" type="text" placeholder="例）武田"></div>
+        <div class="row"><label>投稿者</label><input id="poster" type="text" list="posterList" placeholder="入力した人（例）坂本塁"><button type="button" class="mini-btn" id="posterSameStaff">担当と同じ</button></div>
+        <datalist id="posterList"></datalist>
         <div class="row"><label>作成日</label><input id="createdDate" type="date"></div>
         <div class="row row-birth" id="rowBirth"><label for="birthYear">誕生日</label>
           <div class="birth-fields">
@@ -309,18 +320,39 @@
         <div class="sub-head">《BC間：販売（当社B → お客様C）・リフォームローン》</div>
         <div class="row"><label>BC間 販売価格（空欄＝物件価格）</label><input id="sellPrice" type="text" inputmode="numeric"><span class="unit">万円</span></div>
         <div class="row"><label>リフォームローン金額</label><input id="reformLoanAmount" type="text" inputmode="numeric"><span class="unit">万円</span></div>
-        <div class="row"><label>借入先・信販区分</label>
-          <select id="reformLoanLender">
+        <div class="row"><label>区分（銀行／信販）</label>
+          <select id="reformLoanCategory">
             <option value="">—</option>
             <option value="銀行">銀行</option>
-            <option value="アプラス">アプラス</option>
-            <option value="オリコ">オリコ</option>
-            <option value="ジャックス">ジャックス</option>
+            <option value="信販会社">信販会社</option>
+          </select></div>
+        <div class="row row-wide"><label>金融機関・信販会社名</label><input id="reformLoanLender" type="text" list="reformLenderList" placeholder="例）アプラス／〇〇銀行"></div>
+        <div class="row"><label>よく使う</label><div class="quick-row" id="reformLenderQuick"><button type="button" class="chip-btn" data-reform-lender="アプラス" data-reform-cat="信販会社">アプラス</button><button type="button" class="chip-btn" data-reform-lender="オリコ" data-reform-cat="信販会社">オリコ</button><button type="button" class="chip-btn" data-reform-lender="ジャックス" data-reform-cat="信販会社">ジャックス</button><button type="button" class="chip-btn" data-reform-lender="" data-reform-cat="銀行">銀行</button></div></div>
+        <div class="row"><label>借入先の詳細</label><input id="reformLoanLenderDetail" type="text" placeholder="例）〇〇銀行 △△支店／担当者"></div>
+        <div class="row row-wide"><label>工事の箇所</label><input id="reformScope" type="text" list="reformScopeList" placeholder="例）外壁・屋根／水回り"></div>
+        <div class="row"><label>よく使う工事</label><div class="quick-row" id="reformScopeQuick"><button type="button" class="chip-btn" data-reform-scope="外壁・屋根">外壁・屋根</button><button type="button" class="chip-btn" data-reform-scope="水回り">水回り</button><button type="button" class="chip-btn" data-reform-scope="内装">内装</button><button type="button" class="chip-btn" data-reform-scope="太陽光・蓄電池">太陽光・蓄電池</button><button type="button" class="chip-btn" data-reform-scope="フルリフォーム">フルリフォーム</button></div></div>
+        <div class="row"><label>実行（工程）</label>
+          <select id="reformLoanTiming">
+            <option value="">—</option>
+            <option value="物件決済時">物件決済時</option>
+            <option value="引渡し後">引渡し後</option>
+            <option value="着工時">着工時</option>
+            <option value="完工時">完工時</option>
             <option value="その他">その他</option>
           </select></div>
-        <div class="row"><label>借入先の詳細</label><input id="reformLoanLenderDetail" type="text" placeholder="例）〇〇銀行 △△支店／担当者"></div>
         <div class="row"><label>リフォームローン以外の調達（自動）</label><div id="bcRemainView" class="calc-val neutral">—</div></div>
         <div class="row" id="cashLoanRow" style="display:none"><label>現金購入のリフォームローン</label><div id="cashLoanView" class="calc-val neutral" style="font-size:12px">—</div></div>
+        <datalist id="reformLenderList">
+          <option value="アプラス"></option><option value="オリコ"></option><option value="ジャックス"></option>
+          <option value="三井住友銀行"></option><option value="みずほ銀行"></option><option value="三菱UFJ銀行"></option>
+          <option value="楽天銀行"></option><option value="住信SBIネット銀行"></option><option value="水戸信用金庫"></option>
+          <option value="常陽銀行"></option><option value="フラット35"></option>
+        </datalist>
+        <datalist id="reformScopeList">
+          <option value="外壁・屋根"></option><option value="外壁塗装"></option><option value="屋根葺き替え"></option>
+          <option value="水回り（キッチン・浴室・トイレ）"></option><option value="内装"></option><option value="太陽光・蓄電池"></option>
+          <option value="フルリフォーム"></option><option value="耐震補強"></option><option value="増築・間取り変更"></option>
+        </datalist>
 
         <div class="sub-head">《収支：リフォーム諸々込み・利益目標650万円（社内）》</div>
         <div class="row"><label>仕入れ価格（AB間・自動）</label><div id="buyPriceView" class="calc-val neutral">—</div></div>
@@ -776,18 +808,18 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
     brokerage:'仲介手数料(3%+6万)+税', mgmt_prorated:'管理費・修繕積立金日割',
     extra_work:'追加工事', price_reduction:'値引き保証'
   };
-  var TEXT_KEYS = ['caseNo','customer','propertyName','staff','birthYear','birthMonth','birthDay',
+  var TEXT_KEYS = ['caseNo','customer','propertyName','staff','poster','birthYear','birthMonth','birthDay',
     'income','building','land','optionWork','omatome','commBuy','commCustomerCb','depositAmount',
     'settleAmount','sellPrice','commExpense',
      
     'evidenceAdvanceAmount','evidenceAdvanceMethod','evidenceAdvanceMemo',
     'depositAdvanceAmount','depositAdvanceTiming','depositAdvanceMemo',
-    'reformLoanAmount','reformLoanLenderDetail'];
+    'reformLoanAmount','reformLoanCategory','reformLoanLender','reformLoanLenderDetail','reformScope','reformLoanTiming'];
   var DATE_KEYS = ['createdDate','buyDate','depositDate','settleDate','fundDeadline','commFixDeadline',
     'abDeadline','evidenceAdvanceFrom','evidenceAdvanceTo'];
   var ALL_IDS = TEXT_KEYS.concat(COST_KEYS, DATE_KEYS,
     ['propertyType','purchaseMethod','birthEra','dealType','fundMethod','commTarget','commKind','commOwner','commWith1','commWith2','commOps','buyOwner','fundMemo',
-     'evidenceAdvance','depositAdvance','reformLoanLender']);
+     'evidenceAdvance','depositAdvance']);
    
   var LOAN_IDS = [];
   (function () {
@@ -876,7 +908,44 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
     return _outputMode;
   }
 
+  /* ---- 投稿者（入力した人）-----------------------------------------------
+   * この端末で使った名前を候補（datalist）に出し、次の新規入力では最後の名前を入れておく。
+   * 名前の一覧を公開ページに埋め込まないため、固定の社員リストは持たない。
+   * 編集（?edit=）では過去の記録を上書きしないよう、自動では入れない。
+   */
+  var POSTER_KEY = 'shikin_poster_names';
+  var POSTER_LAST = 'shikin_poster_last';
+  function posterStore() { try { return window.localStorage; } catch (e) { return null; } }
+  function posterNames() {
+    var s = posterStore(); if (!s) return [];
+    try { var a = JSON.parse(s.getItem(POSTER_KEY) || '[]'); return Object.prototype.toString.call(a) === '[object Array]' ? a : []; } catch (e) { return []; }
+  }
+  function renderPosterList() {
+    var dl = $('posterList'); if (!dl) return;
+    dl.innerHTML = '';
+    posterNames().forEach(function (n) {
+      var o = document.createElement('option'); o.value = n; dl.appendChild(o);
+    });
+  }
+  function rememberPoster() {
+    var v = String(val('poster') || '').replace(/[*_`~<>]/g, '').replace(/\s+/g, ' ').trim();
+    if (!v) return;
+    var s = posterStore(); if (!s) return;
+    try {
+      var a = posterNames().filter(function (x) { return x !== v; });
+      a.unshift(v); if (a.length > 12) a = a.slice(0, 12);
+      s.setItem(POSTER_KEY, JSON.stringify(a));
+      s.setItem(POSTER_LAST, v);
+    } catch (e) {}
+    renderPosterList();
+  }
+  function lastPoster() {
+    var s = posterStore(); if (!s) return '';
+    try { return String(s.getItem(POSTER_LAST) || ''); } catch (e) { return ''; }
+  }
+
   function fillLists() {
+    renderPosterList();
     var pt = $('propertyType');
     TYPES.forEach(function (v) { var o = document.createElement('option'); o.value = v; o.textContent = v; pt.appendChild(o); });
     var be = $('birthEra');
@@ -1024,7 +1093,13 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
       }
       var _sell = P.num(val('sellPrice')) || P.num(val('building')) + P.num(val('land'));
       if (P.num(val('reformLoanAmount')) > _sell) warns.push('リフォームローンがBC間販売価格を超えています');
-      if (P.num(val('reformLoanAmount')) > 0 && !val('reformLoanLender')) warns.push('リフォームローンの借入先・信販区分が未選択です');
+      if (P.num(val('reformLoanAmount')) > 0) {
+        if (!val('reformLoanCategory') && !val('reformLoanLender') && !val('reformLoanLenderDetail')) {
+          warns.push('リフォームローンの区分（銀行／信販）・借入先が未選択です');
+        } else if (!reformOrgOf(val('reformLoanLender'), val('reformLoanLenderDetail'))) {
+          warns.push('リフォームローンの金融機関・信販会社名が未入力です');
+        }
+      }
       if (!m.comm.cbFixed) warns.push('お客様キャッシュバックが未定（0円で仮計算）');
       if (m.comm.deficit) warns.push('赤字案件：歩合は0円です');
     }
@@ -1033,6 +1108,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
     if (_bdFilled > 0 && _bdFilled < 4) warns.push('誕生日が未入力です（年齢・最長期間は空欄で出力されます）');
     else if (_bdFilled === 0) warns.push('誕生日が未入力です（銀行用の年齢欄は空で出力されます）');
     if (m.age !== null && m.maxYears === null) warns.push('年齢が79歳以上のため、最長期間を計算できません');
+    if (!val('poster')) warns.push('投稿者（入力した人）が未入力です（#17 に「投稿者」が出ません）');
     return { errors: errs, warnings: warns };
   }
 
@@ -1083,7 +1159,8 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
     var s = String(v || '');
     var m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
     if (!m) return '—';
-    return Number(m[2]) + '/' + ('0' + Number(m[3])).slice(-2);
+    /* GAS の md_ と同じ書式（月も2桁）にして、プレビューと投稿を一致させる */
+    return ('0' + Number(m[2])).slice(-2) + '/' + ('0' + Number(m[3])).slice(-2);
   }
   function amtMan(v) {
     return (v === '' || v === null || v === undefined) ? '—' : fmt(v) + '万円';
@@ -1112,113 +1189,285 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
     return out.join('');
   }
 
+  /* ---- #17 投稿カード（GAS の slackCard_ と同じ規則・同じ文面） --------------
+   * プレビューと実際の投稿を一致させるため、並び・0円の省略・太字の付け方を揃える。
+   * 1行 = {t: 素の文, m: mrkdwn}
+   */
+  function slClean(v) {
+    return String(v === null || v === undefined ? '' : v).replace(/[*_`~<>]/g, '').replace(/\s+/g, ' ').trim();
+  }
+  function personName(v) {
+    var s = String(v === null || v === undefined ? '' : v);
+    while (s.length) {
+      var ch = s.slice(-1);
+      if (ch === '様' || ch === ' ' || ch === '　' || ch === '\t') { s = s.slice(0, -1); continue; }
+      break;
+    }
+    return s;
+  }
+  function mkLine(t, m) { return { t: t, m: m || t }; }
+  function dealShort(v) {
+    var s = String(v || '');
+    if (!s) return '';
+    if (s.indexOf('自社買取') === 0) return '自社買取';
+    if (s.indexOf('連携') === 0) return '仲介・提携';
+    return s;
+  }
+  function mkBold(v) { return '*' + String(v) + '* '; }
+  /* 融資の1行目（金融機関＋融資金額）。GAS の financingOf_ と同じ規則 */
+  function financingOf(m) {
+    if (isCash()) return { head: '融資：なし（現金購入）', detail: '' };
+    var pats = m.patterns.filter(function (pt) { return pt.rows && pt.rows.length; });
+    if (pats.length) {
+      var pt1 = pats[0], r1 = pt1.rows[0] || {};
+      var banks = [];
+      pt1.rows.forEach(function (r) {
+        var nm = slClean(r.bank);
+        if (nm && banks.indexOf(nm) < 0) banks.push(nm);
+      });
+      var head = '融資：' + (banks.length ? banks.join('・') : '金融機関未定') + ' ' + fmt(pt1.borrowTotal) + '万円';
+      var d = [], terms = [];
+      if (Number(r1.rate1) > 0) terms.push(Number(r1.rate1).toFixed(3) + '%');
+      if (Number(r1.years) > 0) terms.push(Math.round(Number(r1.years)) + '年');
+      if (slClean(r1.rateType)) terms.push(slClean(r1.rateType));
+      if (pt1.rows.length > 1) terms.push(pt1.rows.length + '本');
+      if (terms.length) d.push(terms.join('・'));
+      if (pt1.ownFunds !== null && pt1.ownFunds !== undefined) d.push('自己資金 ' + fmt(pt1.ownFunds) + '万円');
+      if (P.num(pt1.monthly1) > 0) d.push('月々 ' + fmtYen(pt1.monthly1) + '円');
+      if (pats.length > 1) d.push('全' + pats.length + 'パターンはPDF');
+      return { head: head, detail: d.join('｜') };
+    }
+    var names = [];
+    [1, 2, 3].forEach(function (no) {
+      loansOf(no).forEach(function (l) {
+        var nm = slClean(l.bank);
+        if (nm && names.indexOf(nm) < 0) names.push(nm);
+      });
+    });
+    if (names.length) return { head: '融資：' + names.join('・') + '（金額未入力）', detail: '' };
+    return { head: '融資：未入力', detail: '' };
+  }
+  /* リフォームローンの区分（銀行／信販）。区分が空なら社名から推定（過去データも出る）。GAS の reformCatOf_ と同じ規則 */
+  function reformCatOf(cat, lender, detail) {
+    var c = slClean(cat);
+    if (c) {
+      if (c.indexOf('信販') === 0) return '信販';
+      if (c.indexOf('銀行') === 0) return '銀行';
+    }
+    var nm = slClean(lender) + ' ' + slClean(detail);
+    if (/アプラス|オリコ|ジャックス|信販|クレジット|エポス|セディナ|ポケットカード/.test(nm)) return '信販';
+    if (/銀行|信用金庫|信金|信用組合|ろうきん|労金|農協|JA|フラット/.test(nm)) return '銀行';
+    return '';
+  }
+  function reformIsCatWord(v) {
+    var s = slClean(v);
+    return s === '銀行' || s === '信販' || s === '信販会社' || s === 'その他';
+  }
+  function reformOrgOf(lender, detail) {
+    var l = slClean(lender);
+    if (l && !reformIsCatWord(l)) return l;
+    return slClean(detail);
+  }
+  function reformOrgLabel() {
+    var cat = reformCatOf(val('reformLoanCategory'), val('reformLoanLender'), val('reformLoanLenderDetail'));
+    var org = reformOrgOf(val('reformLoanLender'), val('reformLoanLenderDetail'));
+    if (cat) return cat + '・' + (org || '借入先未入力');
+    return org || '借入先未入力';
+  }
+  function reformSameInfo(lender, detail) {
+    var a = String(lender || '').replace(/[\s\u3000]/g, '');
+    var b = String(detail || '').replace(/[\s\u3000]/g, '');
+    if (!b || b === a) return true;
+    if (b.indexOf(a) !== 0) return false;
+    var rest = b.slice(a.length).replace(/^[・\-ー／\/(（]/, '').replace(/[）)]$/, '');
+    return /^(リフォーム)?ローン$|^信販$|^リフォーム$/.test(rest);
+  }
+  /* リフォームローン：あり／なし と区分・機関・金額・工事の箇所・実行工程。GAS の reformOf_ と同じ規則 */
+  function reformOf() {
+    var amt = P.num(val('reformLoanAmount'));
+    if (!(amt > 0)) return { head: 'リフォームローン：なし', detail: '' };
+    var lender = slClean(val('reformLoanLender')), detail = slClean(val('reformLoanLenderDetail'));
+    var d = [];
+    if (slClean(val('reformScope'))) d.push('工事：' + slClean(val('reformScope')));
+    if (slClean(val('reformLoanTiming'))) d.push('実行：' + slClean(val('reformLoanTiming')));
+    if (lender && detail && !reformSameInfo(lender, detail)) d.push(detail);
+    return { head: 'リフォームローン：あり（' + reformOrgLabel() + ' ' + fmt(amt) + '万円）',
+             detail: d.join('｜') };
+  }
+
+  /* 自社立替（会社の手出し）の有無と金額。GAS の advanceOf_ と同じ規則 */
+  function advanceOf(o) {
+    var total = P.num(o.total);
+    if (total > 0) {
+      var note = '';
+      if (P.num(o.evidence) > 0 || P.num(o.deposit) > 0) {
+        note = '（仕入 ' + fmt(o.buy) + '＋エビ ' + fmt(o.evidence) + '＋手付 ' + fmt(o.deposit) + '）';
+      }
+      return '自社立替：あり（' + fmt(total) + '万円）' + note;
+    }
+    var deal = String(val('dealType') || '');
+    if (deal.indexOf('自社買取') === 0) return '自社立替：なし（0万円）';
+    var why = '';
+    if (val('commKind') === 'reform') why = 'リフォーム';
+    else if (deal.indexOf('連携') === 0) why = '仲介';
+    else if (deal) why = slClean(dealShort(deal));
+    return why ? '自社立替：なし（' + why + '）' : '自社立替：なし';
+  }
+  function companionNames(staff) {
+    var me = slClean(staff || ''), out = [];
+    [val('commWith1'), val('commWith2')].forEach(function (v) {
+      String(v || '').split(/[、,，\/／・\s]+/).forEach(function (n) {
+        n = slClean(n);
+        if (!n || n === 'ー' || n === '-' || n === '—' || n === 'なし') return;
+        if (me && (n === me || me.indexOf(n) === 0 || n.indexOf(me) === 0)) return;
+        if (out.indexOf(n) < 0) out.push(n);
+      });
+    });
+    return out;
+  }
+
+  function slackCard(m) {
+    var c = m.comm, o = m.outlay;
+    var mode = currentMode();
+    var name = slClean(personName(val('customer')));
+    var staff = slClean(personName(val('staff')));
+    if (!staff) staff = slClean(personName(val('commOwner')));
+    var comps = companionNames(staff);
+    var poster = slClean(personName(val('poster')));
+    var card = { header: '', roles: '', poster: '', meta: '', money: [], dates: [], profit: [],
+                 approval: [], links: [], next: '', warn: [], mode: mode };
+
+    card.header = '👤 ' + (name ? name + ' 様' : 'お客様名 未入力');
+    var rb = [];
+    if (staff) rb.push('担当：' + staff);
+    if (comps.length) rb.push('同行：' + comps.join('・'));
+    card.roles = rb.join('｜');
+    card.poster = '✍️ 投稿者：' + (poster || '—');
+
+    var mb = [];
+    if (val('caseNo')) mb.push(slClean(val('caseNo')));
+    if (val('propertyName')) mb.push(slClean(val('propertyName')));
+    if (val('dealType')) mb.push(slClean(dealShort(val('dealType'))));
+    card.meta = '📄 ' + (mb.length ? mb.join('｜') : '資金計画書') +
+      (_editRevision > 0 ? '（修正' + _editRevision + '回目）' : '');
+
+    if (P.num(m.totals.grand) > 0) {
+      var moneyT = '💰 総必要資金 ' + fmt(m.totals.grand) + '万円';
+      card.money.push(mkLine(moneyT, mkBold(moneyT)));
+      if (P.num(m.totals.price) > 0 && P.num(m.totals.costs) > 0) {
+        card.money.push(mkLine('　物件 ' + fmt(m.totals.price) + '＋諸費用 ' + fmt(m.totals.costs)));
+      }
+    }
+    /* 融資：金融機関名と融資金額を1行で。補足（金利・自己資金・月々）は次の行 */
+    var fin = financingOf(m);
+    card.money.push(mkLine('🏦 ' + fin.head, '🏦 ' + mkBold(fin.head)));
+    if (fin.detail) card.money.push(mkLine('　' + fin.detail));
+    /* リフォームローン：なし も明記する（リフォームを組む工程の案件か一目で分かる） */
+    var rf = reformOf();
+    card.money.push(mkLine('🔧 ' + rf.head, '🔧 ' + mkBold(rf.head)));
+    if (rf.detail) card.money.push(mkLine('　' + rf.detail));
+    if (mode !== 'bank') {
+      var adv = advanceOf(o);
+      card.money.push(mkLine('🏗️ ' + adv, '🏗️ ' + mkBold(adv)));
+    }
+
+    if (mode !== 'bank') {
+      var settleHead = val('settleDate') ? '物件決済：' + fmtMD(val('settleDate')) + 'まで' : '物件決済：未定';
+      var settleAmt = P.num(val('settleAmount')) > 0 ? '（' + fmt(val('settleAmount')) + '万円）' : '';
+      card.dates.push(mkLine('📅 ' + settleHead + settleAmt, '📅 ' + mkBold(settleHead) + settleAmt));
+      var dC = [];
+      if (val('depositDate')) dC.push('手付 ' + fmtMD(val('depositDate')) + (P.num(val('depositAmount')) > 0 ? ' ' + fmt(val('depositAmount')) + '万円' : ''));
+      if (val('fundDeadline')) dC.push('資金確認期限 ' + fmtMD(val('fundDeadline')));
+      if (dC.length) card.dates.push(mkLine('　' + dC.join('｜')));
+      var dAb = [];
+      if (val('buyDate')) dAb.push('買付 ' + fmtMD(val('buyDate')));
+      if (val('abDeadline')) dAb.push('ケツ ' + fmtMD(val('abDeadline')));
+      if (dAb.length) card.dates.push(mkLine('　AB間：' + dAb.join('・')));
+      if (val('fundMethod') || val('fundMemo')) {
+        card.dates.push(mkLine('　調達 ' + slClean(val('fundMethod')) +
+          (val('fundMemo') ? '（' + slClean(val('fundMemo')) + '）' : '')));
+      }
+    }
+
+    var hasPnl = P.num(val('commBuy')) > 0 || P.num(val('sellPrice')) > 0 || P.num(val('commExpense')) > 0;
+    if (mode !== 'bank' && hasPnl) {
+      var grossT = '💼 想定粗利 ' + fmt(c.gross) + '万円' + (c.gross < 0 ? '（赤字）' : '');
+      card.profit.push(mkLine(grossT, mkBold(grossT)));
+      var pl = [];
+      pl.push((c.deficit || c.excluded) ? '歩合原資 0円（対象外）' : '歩合原資 ' + fmt(c.pool) + '万円');
+      pl.push('CB ' + (c.cbFixed ? fmt(c.cb) + '万円' : '未定'));
+      card.profit.push(mkLine('　' + pl.join('｜')));
+      if (!(c.deficit || c.excluded) && c.roles && c.roles.length && P.num(c.pool) > 0) {
+        card.profit.push(mkLine('　配分：' + c.roles.map(function (r) { return r[0] + ' ' + fmt(r[2]) + '万'; }).join('／')));
+      }
+    }
+
+    if (mode !== 'bank' && (hasPnl || val('dealType') === '自社買取（仕入れ）')) {
+      card.approval.push(mkLine('⏳ 社長 事前承認待ち', mkBold('⏳ 社長 事前承認待ち')));
+      var ab = [];
+      if (val('commFixDeadline')) ab.push('確定 ' + fmtMD(val('commFixDeadline')));
+      if (c.payMonth) ab.push('支給 ' + c.payMonth);
+      if (ab.length) card.approval.push(mkLine('　' + ab.join('・')));
+    }
+
+    if (mode !== 'internal') card.links.push({ url: '', label: '📄 銀行用PDFを開く' });
+    if (_editId) card.links.unshift({ url: '', label: '✏️ 編集フォームを開く' });
+    card.next = val('dealType') === '自社買取（仕入れ）'
+      ? '【次】長谷川社長 事前承認 → #23 振込依頼' + (val('depositDate') ? '（手付 ' + fmtMD(val('depositDate')) + '）' : '')
+      : '【次】お客様へ提示 → 進展時は #03 商談報告・#04 案件相談';
+    return card;
+  }
+
+  function slackCardText(v) {
+    var L = [v.header];
+    if (v.roles) L.push(v.roles);
+    L.push(v.poster);
+    L.push(v.meta);
+    function group(lines) {
+      if (!lines || !lines.length) return;
+      L.push('');
+      lines.forEach(function (x) { L.push(x.t); });
+    }
+    group(v.money); group(v.dates); group(v.profit);
+    if (v.approval.length) {
+      if (!v.profit.length) L.push('');
+      v.approval.forEach(function (x) { L.push(x.t); });
+    }
+    if (v.links.length) { L.push(''); L.push('🔗 ' + v.links.map(function (l) { return l.label; }).join('　')); }
+    if (v.warn.length) { L.push(''); v.warn.forEach(function (w) { L.push(w); }); }
+    L.push(v.next);
+    return L.join('\n');
+  }
+
   function renderSlack(m) {
-    var c = m.comm;
-    var o = m.outlay;
-    var bankOn = currentMode() !== 'internal';
-    var L = [];
-     
-    L.push('📄 *資金計画書*' + (val('caseNo') ? '｜' + val('caseNo') : '') +
-      (val('propertyName') ? (val('caseNo') ? ' ' : '｜') + val('propertyName') : ''));
-    L.push('👤 ' + (val('customer') ? val('customer') + ' 様' : '—') +
-      (val('staff') ? '｜担当 ' + val('staff') : ''));
-    if (val('dealType')) L.push('🔖 ' + val('dealType'));
-    if (m.totals.price || m.totals.costs) {
-      L.push('💴 物件価格 ' + fmt(m.totals.price) + '万円｜諸費用 ' + fmt(m.totals.costs) + '万円');
+    var v = slackCard(m);
+    var out = ['<div class="slack-preview">'];
+    out.push('<div class="sp-head">' + esc(v.header) + '</div>');
+    if (v.roles) out.push('<div class="sp-who">' + esc(v.roles) + '</div>');
+    out.push('<div class="sp-meta">' + esc(v.poster) + '</div>');
+    out.push('<div class="sp-meta">' + esc(v.meta) + '</div>');
+    if (v.money.length || v.dates.length || v.profit.length || v.approval.length) out.push('<div class="sp-rule"></div>');
+    function group(lines) {
+      if (!lines || !lines.length) return;
+      lines.forEach(function (x, i) {
+        out.push('<div class="' + (i === 0 ? 'sp-sect' : 'sp-sub') + '">' + slackInline(x.m) + '</div>');
+      });
     }
-    L.push('💰 総必要資金 *' + fmt(m.totals.grand) + '万円*');
-    if (bankOn) {
-      var pats = m.patterns.filter(function (pt) { return pt.rows.length; });
-      if (isCash()) {
-        L.push('');
-        L.push('🏦 *銀行提出用*');
-        L.push('借入 0万円（現金購入）｜自己資金 ' + fmt(m.totals.grand) + '万円');
-        L.push('月々 0円｜ローンなし');
-      } else if (pats.length) {
-        L.push('');
-        L.push('🏦 *銀行提出用*');
-        pats.forEach(function (pt) {
-          var r = pt.rows[0];
-          L.push((pats.length > 1 ? 'パターン' + pt.no + '｜' : '') +
-            '借入 ' + fmt(pt.borrowTotal) + '万円｜自己資金 ' +
-            (pt.ownFunds === null ? '—' : fmt(pt.ownFunds) + '万円'));
-          L.push('月々 ' + fmtYen(pt.monthly1) + '円｜' + r.bank + ' ' + r.rate1.toFixed(3) + '%・' +
-            r.years + '年・' + r.rateType);
-        });
-      }
+    group(v.money);
+    group(v.dates);
+    if ((v.profit.length || v.approval.length) && (v.money.length || v.dates.length)) out.push('<div class="sp-rule"></div>');
+    group(v.profit);
+    group(v.approval);
+    if (v.links.length) {
+      out.push('<div class="sp-link">🔗 ' + esc(v.links.map(function (l) { return l.label; }).join('　')) + '</div>');
+      out.push('<div class="sp-meta">（送信すると、ここが実際のリンクになります）</div>');
     }
-    L.push('');
-    L.push('🔒 *会社の手出し（AB・BC）*');
-    L.push('AB仕入 ' + (P.num(val('commBuy')) ? fmt(val('commBuy')) + '万円' : '未入力'));
-    L.push('買付 ' + fmtMD(val('buyDate')) + '｜ケツ ' + fmtMD(val('abDeadline')));
-    L.push('購入方法 ' + (isCash() ? '現金物件（キャッシュ購入）｜お客様ローンなし' : 'ローン併用'));
-    L.push('リフォーム・諸経費（諸々込み）' + fmt(c.expense) + '万円');
-    var _bcSell = P.num(val('sellPrice')) || m.totals.price;
-    if (P.num(val('reformLoanAmount'))) {
-      L.push('BC販売 ' + fmt(_bcSell) + '万円');
-      L.push('リフォームローン ' + fmt(val('reformLoanAmount')) + '万円（' +
-        (val('reformLoanLender') || '借入先未選択') +
-        (val('reformLoanLenderDetail') ? '・' + val('reformLoanLenderDetail') : '') + '）');
-    } else if (isCash()) {
-      L.push('BC販売 ' + fmt(_bcSell) + '万円｜リフォームローン なし（キャッシュ購入）');
-    } else {
-      L.push('BC販売 ' + fmt(_bcSell) + '万円｜リフォームローン なし');
-    }
-    if (val('evidenceAdvance') === 'あり') {
-      L.push('エビデンス立替 あり ' + amtMan(val('evidenceAdvanceAmount')) +
-        (val('evidenceAdvanceFrom') || val('evidenceAdvanceTo')
-          ? '（' + fmtMD(val('evidenceAdvanceFrom')) + '〜' + fmtMD(val('evidenceAdvanceTo')) + '）' : '') +
-        (val('evidenceAdvanceMethod') ? '｜回収 ' + val('evidenceAdvanceMethod') : '') +
-        (val('evidenceAdvanceMemo') ? '｜' + val('evidenceAdvanceMemo') : ''));
-    }
-    if (val('depositAdvance') === 'あり') {
-      L.push('手付金立替 あり ' + amtMan(val('depositAdvanceAmount')) +
-        (val('depositAdvanceTiming') ? '｜回収 ' + val('depositAdvanceTiming') : '') +
-        (val('depositAdvanceMemo') ? '｜' + val('depositAdvanceMemo') : ''));
-    }
-    if (val('evidenceAdvance') !== 'あり' && val('depositAdvance') !== 'あり') {
-      L.push('エビデンス立替 なし｜手付金立替 なし');
-    }
-    L.push('*総必要手出し ' + fmt(o.total) + '万円*');
-    if (o.evidence || o.deposit) {
-      L.push('内訳 仕入 ' + fmt(o.buy) + '＋エビデンス ' + fmt(o.evidence) + '＋手付 ' + fmt(o.deposit));
-    }
-    L.push('手付 ' + (val('depositDate') ? fmtMD(val('depositDate')) + ' ' + amtMan(val('depositAmount')) : '—') +
-      '｜決済 ' + (val('settleDate') ? fmtMD(val('settleDate')) + ' ' + amtMan(val('settleAmount')) : '—'));
-    L.push('資金確認 ' + fmtMD(val('fundDeadline')) + '｜調達 ' + (val('fundMethod') || '—'));
-    if (val('fundMemo')) L.push('メモ ' + val('fundMemo'));
-    L.push('');
-    L.push('💼 *収支・歩合（#15連携）*');
-    L.push('⏳ 社長 事前承認待ち');
-    L.push('*想定粗利 ' + fmt(c.gross) + '万円' + (c.gross <= 0 ? '（赤字）' : '') + '*');
-    L.push(c.profit.label);
-    L.push('売価 ' + fmt(c.sell) + ' − 仕入 ' + fmt(c.buy) + ' − リフォーム・諸経費 ' + fmt(c.expense) +
-      (c.cbFixed ? ' − CB ' + fmt(c.cb) : ''));
-    if (!c.buy) L.push('※仕入れ値が未入力のため仮計算（要確認）');
-    if (c.deficit || c.excluded) {
-      L.push('歩合原資 0円（' + (c.excluded ? '歩合対象外' : '赤字のため対象外') + '）');
-    } else {
-      L.push('歩合原資 ' + fmt(c.pool) + '万円（' + c.label + ' ' + c.rate + '%' +
-        (c.capped ? '・上限適用' : '') + '）');
-      if (c.roles.length) {
-        L.push('配分目安 ' + c.roles.map(function (r) { return r[0] + ' ' + r[1] + ' ' + fmt(r[2]) + '万円'; }).join('｜'));
-      }
-    }
-    L.push('お客様CB ' + (c.cbFixed ? fmt(c.cb) + '万円' : '未定（0円仮計算）'));
-    L.push('確定 ' + fmtMD(val('commFixDeadline')) + '（販売契約前は無効）');
-    L.push('支給 ' + (c.payMonth ? c.payMonth : '決済月') + '（月末締め・当月末払い）');
-    L.push('');
-    if (currentMode() === 'internal') {
-      L.push('📎 社内用のみ作成（銀行提出用なし）');
-    } else {
-      L.push('📎 銀行提出用Excel／PDF を添付');
-    }
-    L.push(val('dealType') === '自社買取（仕入れ）'
-      ? '【次のアクション】TO：長谷川社長 事前承認 → #23 振込依頼（手付 ' + fmtMD(val('depositDate')) + '）'
-      : '【次のアクション】お客様へ資金計画を提示 → 進展時は #03 商談報告・#04 案件相談シートへ');
-    var text = L.join('\n');
-     
-    $('tab-slack').innerHTML = slackPreviewHtml(text);
+    if (v.warn.length) out.push('<div class="sp-foot">' + esc(v.warn.join('　')) + '</div>');
+    out.push('<div class="sp-foot">' + esc(v.next) + '</div>');
+    out.push('</div>');
+    var text = slackCardText(v);
+    window.__slackText = text;
+    $('tab-slack').innerHTML = out.join('');
     return text;
   }
 
@@ -1263,8 +1512,10 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
   
 
   var _editId = '';
+  var _editRevision = 0;
   function setEditState(info) {
     _editId = info && info.editId ? String(info.editId) : '';
+    _editRevision = Number((info && info.revision) || 0);
     var bar = $('editBar');
     if (!bar) return;
     if (!_editId) { bar.style.display = 'none'; return; }
@@ -1331,9 +1582,26 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
       }
     });
     if (p.outputMode) setOutputMode(p.outputMode, { silent: true });
+    normalizeReformLegacy();
     setEditState(edit || null);
     render();
     return true;
+  }
+  /* 旧データ（区分が無い・借入先に「銀行」「その他」が入っている）を「区分＋社名」に振り分ける。
+   * v11.9.1 で reformLoanCategory を追加したため、それ以前の送信履歴・下書きを開いても自然に直す。 */
+  function normalizeReformLegacy() {
+    var lender = val('reformLoanLender'), detail = val('reformLoanLenderDetail');
+    if (lender === '銀行' || lender === '信販' || lender === '信販会社' || lender === 'その他') {
+      if (lender !== 'その他' && !val('reformLoanCategory')) {
+        setVal('reformLoanCategory', lender === '銀行' ? '銀行' : '信販会社');
+      }
+      /* 旧「借入先・信販区分」の選択値を社名欄に残さない。社名は詳細（〇〇銀行 △△支店）から取る */
+      setVal('reformLoanLender', detail || '');
+    }
+    if (!val('reformLoanCategory')) {
+      var c = reformCatOf('', val('reformLoanLender'), val('reformLoanLenderDetail'));
+      if (c) setVal('reformLoanCategory', c === '信販' ? '信販会社' : '銀行');
+    }
   }
   function showLoadError(msg, id) {
     var box = $('fallback'); if (!box) return;
@@ -1721,7 +1989,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
       sellPrice:'2500', commFixDeadline:'2026-12-20', fundMemo:'',
       abDeadline:'2026-12-20', evidenceAdvance:'なし', evidenceAdvanceAmount:'', evidenceAdvanceFrom:'', evidenceAdvanceTo:'',
       evidenceAdvanceMethod:'', evidenceAdvanceMemo:'', depositAdvance:'なし', depositAdvanceAmount:'',
-      depositAdvanceTiming:'', depositAdvanceMemo:'', reformLoanAmount:'', reformLoanLender:'', reformLoanLenderDetail:''
+      depositAdvanceTiming:'', depositAdvanceMemo:'', reformLoanAmount:'', reformLoanCategory:'', reformLoanLender:'', reformLoanLenderDetail:'', reformScope:''
     },
     with: {
       dealType:'自社買取（仕入れ）', caseNo:'No.908', customer:'大宮 花子', propertyName:'さいたま市大宮区 マンション',
@@ -1735,7 +2003,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
       sellPrice:'2600', commFixDeadline:'2026-12-20', fundMemo:'',
       abDeadline:'2026-12-26', evidenceAdvance:'あり', evidenceAdvanceAmount:'100', evidenceAdvanceFrom:'2026-12-06', evidenceAdvanceTo:'2026-12-26',
       evidenceAdvanceMethod:'決済時に相殺', evidenceAdvanceMemo:'見せ金として', depositAdvance:'なし', depositAdvanceAmount:'',
-      depositAdvanceTiming:'', depositAdvanceMemo:'', reformLoanAmount:'200', reformLoanLender:'銀行', reformLoanLenderDetail:'みずほ銀行'
+      depositAdvanceTiming:'', depositAdvanceMemo:'', reformLoanAmount:'200', reformLoanCategory:'銀行', reformLoanLender:'みずほ銀行', reformLoanLenderDetail:'', reformScope:'水回り'
     },
     split: {
       dealType:'自社買取（仕入れ）', caseNo:'No.909', customer:'川越 次郎', propertyName:'川越市新富町 戸建',
@@ -1750,7 +2018,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
       sellPrice:'2500', commFixDeadline:'2026-12-22', fundMemo:'自己資金＋銀行事前審査OK（12/2）',
       abDeadline:'2026-12-28', evidenceAdvance:'あり', evidenceAdvanceAmount:'200', evidenceAdvanceFrom:'2026-12-08', evidenceAdvanceTo:'2026-12-28',
       evidenceAdvanceMethod:'決済時に相殺', evidenceAdvanceMemo:'金融機関の見せ金', depositAdvance:'あり', depositAdvanceAmount:'50',
-      depositAdvanceTiming:'手付受領時', depositAdvanceMemo:'お客様の手付を立替', reformLoanAmount:'300', reformLoanLender:'アプラス', reformLoanLenderDetail:'アプラス リフォームローン'
+      depositAdvanceTiming:'手付受領時', depositAdvanceMemo:'お客様の手付を立替', reformLoanAmount:'300', reformLoanCategory:'信販会社', reformLoanLender:'アプラス', reformLoanLenderDetail:'', reformScope:'外壁・屋根'
     },
     red: {
       dealType:'自社買取（仕入れ）', caseNo:'No.910', customer:'所沢 三郎', propertyName:'所沢市並木 再生案件',
@@ -1764,7 +2032,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
       sellPrice:'1900', commFixDeadline:'2026-12-18', fundMemo:'',
       abDeadline:'2026-12-24', evidenceAdvance:'なし', evidenceAdvanceAmount:'', evidenceAdvanceFrom:'', evidenceAdvanceTo:'',
       evidenceAdvanceMethod:'', evidenceAdvanceMemo:'', depositAdvance:'なし', depositAdvanceAmount:'',
-      depositAdvanceTiming:'', depositAdvanceMemo:'', reformLoanAmount:'', reformLoanLender:'', reformLoanLenderDetail:''
+      depositAdvanceTiming:'', depositAdvanceMemo:'', reformLoanAmount:'', reformLoanCategory:'', reformLoanLender:'', reformLoanLenderDetail:'', reformScope:''
     },
     cash: {
       dealType:'自社買取（仕入れ）', caseNo:'No.911', customer:'朝霞 四郎', propertyName:'朝霞市本町 中古戸建（現金購入）',
@@ -1779,7 +2047,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
       sellPrice:'3400', commFixDeadline:'2026-12-20', fundMemo:'お客様はキャッシュ購入（ローンなし）',
       abDeadline:'2026-12-25', evidenceAdvance:'なし', evidenceAdvanceAmount:'', evidenceAdvanceFrom:'', evidenceAdvanceTo:'',
       evidenceAdvanceMethod:'', evidenceAdvanceMemo:'', depositAdvance:'なし', depositAdvanceAmount:'',
-      depositAdvanceTiming:'', depositAdvanceMemo:'', reformLoanAmount:'', reformLoanLender:'', reformLoanLenderDetail:''
+      depositAdvanceTiming:'', depositAdvanceMemo:'', reformLoanAmount:'', reformLoanCategory:'', reformLoanLender:'', reformLoanLenderDetail:'', reformScope:''
     }
   };
 
@@ -1796,7 +2064,6 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
     setVal('evidenceAdvance', d.evidenceAdvance || 'なし');
     setVal('depositAdvance', d.depositAdvance || 'なし');
     setVal('purchaseMethod', d.purchaseMethod || 'ローン併用');
-    setVal('reformLoanLender', d.reformLoanLender || '');
     document.querySelectorAll('.preset-btn').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-preset') === name); });
     render();
     if (persist) saveDraft();
@@ -1804,6 +2071,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
 
    
   document.querySelectorAll('.preset-btn').forEach(function (b) {
+    if (!b.hasAttribute('data-preset')) return;
     b.addEventListener('click', function () { applyPreset(this.getAttribute('data-preset'), true); });
   });
   document.querySelectorAll('.tab').forEach(function (t) {
@@ -1846,6 +2114,44 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
     el.addEventListener('input', function () { render(); scheduleSave(); });
     el.addEventListener('change', function () { render(); scheduleSave(); });
   });
+  /* リフォームローン：区分・社名のクイック選択、工事の箇所の追加/解除 */
+  function syncReformQuick() {
+    var cat = val('reformLoanCategory'), lender = val('reformLoanLender'), scope = val('reformScope');
+    document.querySelectorAll('[data-reform-lender]').forEach(function (b) {
+      var l = b.getAttribute('data-reform-lender'), c = b.getAttribute('data-reform-cat');
+      b.classList.toggle('on', c === cat && (l ? lender === l : !lender));
+    });
+    document.querySelectorAll('[data-reform-scope]').forEach(function (b) {
+      var v = b.getAttribute('data-reform-scope');
+      b.classList.toggle('on', !!scope && scope.split(/[・、,，\/／]/).indexOf(v) >= 0);
+    });
+  }
+  document.querySelectorAll('[data-reform-lender]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var l = this.getAttribute('data-reform-lender'), c = this.getAttribute('data-reform-cat');
+      setVal('reformLoanCategory', c || '');
+      if (l) setVal('reformLoanLender', l);
+      else if ($('reformLoanLender')) $('reformLoanLender').focus();
+      render(); scheduleSave(); syncReformQuick();
+    });
+  });
+  document.querySelectorAll('[data-reform-scope]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = this.getAttribute('data-reform-scope');
+      var parts = String(val('reformScope') || '').split(/[・、,，\/／]/).map(function (x) { return x.trim(); })
+        .filter(function (x) { return x; });
+      var i = parts.indexOf(v);
+      if (i >= 0) parts.splice(i, 1); else parts.push(v);
+      setVal('reformScope', parts.join('・'));
+      render(); scheduleSave(); syncReformQuick();
+    });
+  });
+  ['reformLoanCategory', 'reformLoanLender', 'reformScope'].forEach(function (id) {
+    var el = $(id);
+    if (!el) return;
+    el.addEventListener('input', syncReformQuick);
+    el.addEventListener('change', syncReformQuick);
+  });
   for (var _p = 1; _p <= 3; _p++) {
     for (var _i = 1; _i <= (_p === 1 ? 3 : 1); _i++) {
       var _sel = $(typeId(_p, _i));
@@ -1862,6 +2168,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
   setOutputMode(currentMode(), { silent: true });
   setVal('createdDate', todayISO());
   var _restored = restoreDraft();
+  if (_restored) normalizeReformLegacy();
   if (!_restored) {
     if (typeof BOOT !== 'undefined' && BOOT && BOOT.payload) {
       applyPayload(BOOT.payload, BOOT.edit || null);
@@ -1879,7 +2186,15 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
     setDraftState(BOOT.editError);
   }
   if (!val('purchaseMethod')) setVal('purchaseMethod', 'ローン併用');
+  renderPosterList();
+  if (!_editId && !val('poster')) { var _lp = lastPoster(); if (_lp) setVal('poster', _lp); }
+  if ($('poster')) $('poster').addEventListener('change', rememberPoster);
+  if ($('posterSameStaff')) $('posterSameStaff').addEventListener('click', function () {
+    if (!val('staff')) { setDraftState('先に担当営業を入れてください'); return; }
+    setVal('poster', val('staff')); rememberPoster(); render(); scheduleSave();
+  });
   if (typeof BOOT !== 'undefined' && BOOT && BOOT.testMode) {   }
+  syncReformQuick();
   /* 予期しないJSエラーで白画面にしない（原因と再読み込みを出す） */
   window.addEventListener('error', function (ev) {
     if (!ev || !ev.message) return;
