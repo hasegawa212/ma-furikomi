@@ -245,6 +245,7 @@
           <label class="choice"><input type="radio" name="type" value="税金"><span>税金<small>納付書・税務</small></span></label>
           <label class="choice"><input type="radio" name="type" value="ペイジー支払"><span>ペイジー支払<small>収納機関番号で納付</small></span></label>
           <label class="choice on"><input type="radio" name="type" value="その他" checked><span>その他<small>経費・管理費など</small></span></label>
+          <label class="choice"><input type="radio" name="type" value="納付済み"><span>納付済み<small>支払完了・振込不要</small></span></label>
         </div>
         <p class="hint">「手付金」「残代金」「キャッシュバック」は長谷川代表の承認OKまで振込できません（赤い行になります。承認できるのは長谷川CEOと小久保の2人です）。</p>
         <label class="choice" style="margin-top:8px"><input type="checkbox" id="saleDeal"><span>売買案件（決済日・連件入金を管理する）<small>残代金・手付金以外でも、決済日の資金繰りを出したいとき</small></span></label>
@@ -393,6 +394,14 @@
       <div class="field" style="margin-bottom:10px">
         <span class="pill blue" id="methodPill">振込方法：銀行振込</span>
         <p class="hint" id="methodHint">支払内容で「ペイジー支払」を選ぶと、収納機関番号・納付番号・確認番号の入力欄に切り替わります。</p>
+      </div>
+
+      <!-- 納付済み（振込不要） -->
+      <div id="paidPanel" style="display:none">
+        <div class="banner info" style="display:block;margin-bottom:14px">
+          <b>納付済み（振込不要）</b>：すでに支払いが終わっている案件を「支払報告」として記録します。<br>
+          振込先・ペイジー番号の入力は要りません。台帳は受付時点で「振込完了」になり、承認・振込の手続きは発生しません。
+        </div>
       </div>
 
       <!-- 銀行振込 -->
@@ -666,6 +675,7 @@ var PV_SEP = '━━━━━━━━━━━━━━━━━━━━━━
 /* 支払内容の正規化（GAS の normType と同じ） */
 function pvType(s){
   var t = toHalfAscii(s)+'|'+normKana(s);
+  if(/納付済み|納付済|支払済み|支払済|振込不要/.test(t)) return '納付済み';
   if(/手付|手附|てつけ/.test(t)) return '手付金';
   if(/キャッシュ\s*バック|ｷｬｯｼｭﾊﾞｯｸ|CB|返金/i.test(t)) return 'キャッシュバック';
   if(/ペイジー|ﾍﾟｲｼﾞｰ|payeasy|Pay-easy/i.test(t)) return 'ペイジー支払';
@@ -887,6 +897,44 @@ function slackPreviewText(p){
   L.push('📣━━━━━━━━━━━━━━');
   L.push('*👤 投稿者：'+(normKana(p.poster || p.staff) || '-')+'*');
   L.push('━━━━━━━━━━━━━━');
+  /* 納付済み（振込不要）：振込依頼ではなく支払報告。GAS の paidReportText_ と同じ文面。 */
+  if(type === '納付済み'){
+    L.push('💰【支払報告（支払完了・振込不要）】💰');
+    L.push((normKana(p.vendor) || '-') + '宛ての支払いは完了しています。経理処理・格納をお願いします！🙇');
+    L.push('');
+    L.push('📋【入力項目】');
+    L.push('🪙 支払内容');
+    L.push('納付済み（振込不要）');
+    L.push('🏢 取引先名（半角ｶﾀｶﾅ）');
+    L.push(normKana(p.vendor) || '-');
+    L.push('💴 支払金額');
+    L.push(yen(normDigits(p.amount)));
+    L.push('📅 支払完了日');
+    L.push(pvDateLine(p.due, p.dueTime) || '-');
+    L.push('🏦 振込先');
+    L.push('振込不要（すでに支払完了）');
+    L.push('📝 案件名・内訳');
+    L.push(String(project || '-'));
+    L.push('🟢 緊急度');
+    L.push(pvUrgency(p.urgency));
+    L.push('📣 報告先');
+    L.push(pvReport(p.report));
+    L.push('👤 案件担当者（半角ｶﾀｶﾅ）');
+    L.push(normKana(p.staff) || '-');
+    L.push('📎 証憑資料');
+    L.push('支払完了画面（このスレッドに添付）');
+    if(pdfUrl){
+      L.push('請求書PDF');
+      L.push('<' + pdfUrl + '|📄 請求書を開く>');
+    }
+    if(note){
+      L.push('🗒 備考');
+      L.push(note);
+    }
+    L.push(PV_SEP);
+    L.push('✅ 支払完了済みのため、承認・振込の手続きはありません（台帳ステータス：振込完了）');
+    return L.join('\n');
+  }
   if(pvNeedsCeo(type)){
     L.push('🚨【要・代表承認：'+type+'】');
     L.push('<@'+PV_CEO_UID+'|長谷川代表> 承認をお願いします');
@@ -1053,15 +1101,20 @@ function checkedVal(name){
   return n? n.value : '';
 }
 function isEasy(){ return checkedVal('type')==='ペイジー支払'; }
+/* 納付済み（振込不要）：支払いが終わっている案件の「支払報告」。振込先・ペイジーの入力は要らない。 */
+function isPaid(){ try { return checkedVal('type')==='納付済み'; } catch(e){ return false; } }
 function syncMethod(){
-  var easy=isEasy();
-  el('easyPanel').style.display = easy ? 'block' : 'none';
-  el('bankPanel').style.display = easy ? 'none' : 'block';
-  el('methodPill').textContent = '振込方法：' + (easy ? 'ペイジー（納付書）' : '銀行振込');
-  el('methodPill').className = 'pill' + (easy ? ' hot' : ' blue');
-  el('methodHint').textContent = easy
-    ? 'ペイジー支払が選ばれています。収納機関番号・納付番号・確認番号を入れてください（銀行口座の欄は使いません）。'
-    : '支払内容で「ペイジー支払」を選ぶと、収納機関番号・納付番号・確認番号の入力欄に切り替わります。';
+  var easy=isEasy(), paid=isPaid();
+  el('easyPanel').style.display = (easy && !paid) ? 'block' : 'none';
+  el('bankPanel').style.display = (easy || paid) ? 'none' : 'block';
+  var pp=el('paidPanel'); if(pp) pp.style.display = paid ? 'block' : 'none';
+  el('methodPill').textContent = '振込方法：' + (paid ? '振込不要（支払完了）' : (easy ? 'ペイジー（納付書）' : '銀行振込'));
+  el('methodPill').className = 'pill' + (paid ? ' blue' : (easy ? ' hot' : ' blue'));
+  el('methodHint').textContent = paid
+    ? 'すでに支払いが終わっている案件の「支払報告」として登録します。振込先・ペイジーの入力は要りません（承認・振込の手続きも発生しません）。'
+    : (easy
+      ? 'ペイジー支払が選ばれています。収納機関番号・納付番号・確認番号を入れてください（銀行口座の欄は使いません）。'
+      : '支払内容で「ペイジー支払」を選ぶと、収納機関番号・納付番号・確認番号の入力欄に切り替わります。');
 }
 function syncToyo(){
   var on = checkedVal('payer')==='ﾄｳﾖｳｹﾝｾﾂﾎｰﾑｶﾌﾞｼｷｶﾞｲｼｬ';
@@ -1310,7 +1363,7 @@ el('previewBtn').addEventListener('click', function(){
   var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
   var timer = setTimeout(function(){ if(ctrl){ try{ ctrl.abort(); }catch(e){} } }, PREVIEW_TIMEOUT_MS);
 
-  gasCall('previewSlack', { payload: payload }, ctrl).then(function(res){
+  gasCall(isPaid() ? 'paidReport' : 'previewSlack', isPaid() ? { payload: Object.assign({}, payload, { mode: 'preview' }) } : { payload: payload }, ctrl).then(function(res){
     clearTimeout(timer);
     btn.disabled=false;
     if(res && res.text && previewSigOf(collectPayload()) === previewSig){
@@ -1473,7 +1526,7 @@ function collectPayload(){
   var finalProject = baseProject;
   var finalNote = baseNote;
 
-  if(!isEasy() && extraItems.length){
+  if(!isEasy() && !isPaid() && extraItems.length){
     var sum = parseInt(normDigits(baseAmount) || '0', 10);
     var projLines = ['【' + (1 + extraItems.length) + '件合計】'];
     projLines.push(cNum(0) + ' ' + (baseProject.trim() || '1件目') + ' ' + yen(normDigits(baseAmount) || '0'));
@@ -1513,7 +1566,7 @@ function collectPayload(){
     due: el('due').value, dueTime: el('dueTime').value,
     want: el('want').value || el('due').value,
     wantTime: el('wantTime').value || (el('want').value ? '' : el('dueTime').value),
-    payMethod: isEasy()?'ペイジー':'銀行振込',
+    payMethod: isPaid() ? '振込不要' : (isEasy()?'ペイジー':'銀行振込'),
     bank: el('bank').value, branch: el('branch').value, accType: checkedVal('accType'),
     accNo: el('accNo').value, accName: el('accName').value,
     kanriNo: el('kanriNo').value, noufuNo: el('noufuNo').value, kakuninNo: el('kakuninNo').value,
@@ -1561,7 +1614,9 @@ el('submitBtn').addEventListener('click', function(){
   if(data.settleKind === '同日連件決済' && !normDigits(data.incoming)){
     if(!confirm('同日連件決済ですが、連件入金予定額が未入力です。\n全額（'+yen(normDigits(data.amount))+'）が自社の先行出金（手出し）として扱われ、Slackに警告が出ます。このまま送信しますか?')) return;
   }
-  if(isEasy()){
+  if(isPaid()){
+    /* 支払済みの報告なので、振込先・ペイジー番号は検証しない */
+  } else if(isEasy()){
     if(!/^\d{5}$/.test(normDigits(data.kanriNo))) errs.push('収納機関番号（5桁）');
     if(!/^\d{16}$/.test(normDigits(data.noufuNo))) errs.push('納付番号（16桁）');
     if(!/^\d{6}$/.test(normDigits(data.kakuninNo))) errs.push('確認番号（6桁）');
@@ -1591,7 +1646,7 @@ el('submitBtn').addEventListener('click', function(){
     window.scrollTo({top:0,behavior:'smooth'});
     return;
   }
-  if(data.due < todayStr()){ if(!confirm('支払期日が過去の日付です。このまま送信しますか?')) return; }
+  if(!isPaid() && data.due < todayStr()){ if(!confirm('支払期日が過去の日付です。このまま送信しますか?')) return; }
   if(data.payer==='ﾄｳﾖｳｹﾝｾﾂﾎｰﾑｶﾌﾞｼｷｶﾞｲｼｬ'){
     if(!confirm('振込依頼人名が「トウヨウケンセツホーム」になっています。\nマーシャルアーツ名義ではありません。このまま送信しますか?')) return;
   }
@@ -1609,7 +1664,7 @@ el('submitBtn').addEventListener('click', function(){
 
   function send(files){
     payload.files = files;
-    gasCall('submitRequest', { payload: payload }).then(function(res){
+    gasCall(isPaid() ? 'paidReport' : 'submitRequest', { payload: payload }).then(function(res){
       isSubmitting = false;
       btn.disabled=false; btn.textContent='この内容で送信する';
       if(!res || !res.ok){
@@ -1620,7 +1675,9 @@ el('submitBtn').addEventListener('click', function(){
       el('viewForm').style.display='none'; el('footbar').style.display='none';
       el('viewDone').style.display='block';
       el('doneId').textContent = res.id;
-      el('doneMsg').innerHTML = 'Slackに共有しました（#23_請求書_振込依頼_共有チャンネル）。<br>次は <b>小久保さんの確認</b> です。' +
+      el('doneMsg').innerHTML = (isPaid()
+        ? 'Slackに共有しました（#23_請求書_振込依頼_共有チャンネル）。<br>台帳は <b>振込完了</b> で登録済みです（承認・振込の手続きはありません）。証憑はスレッドに添付してください。'
+        : 'Slackに共有しました（#23_請求書_振込依頼_共有チャンネル）。<br>次は <b>小久保さんの確認</b> です。') +
         (res.warnings && res.warnings.length ? '<br><span style="color:#b26a00">確認事項：'+esc(res.warnings.join(' / '))+'</span>' : '');
       if(data.type==='手付金'){
         el('doneMsg').innerHTML += '<br><span style="color:#1e7d45">手付金立替・回収管理書（PDF）を発行し、Slackの親投稿に添付しました。振込完了後はボードの「💴 手付金回収」で回収〜口座戻しを管理できます。</span>';
