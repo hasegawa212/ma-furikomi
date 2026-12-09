@@ -153,13 +153,52 @@
   }
   button,input,select,textarea,.tab,.mode-btn,.eb-btn,.mini-btn{touch-action:manipulation}
 </style>
+<style id="apv-style">
+  /* ===== 社長承認の確認画面（スマホ幅優先） ===== */
+  body.apv-mode > header, body.apv-mode > main, body.apv-mode > .bar { display: none !important; }
+  body.apv-mode { background: #F4F1EA; }
+  #approveView[hidden] { display: none !important; }
+  .apv { max-width: 560px; margin: 0 auto; padding: 14px 12px calc(28px + env(safe-area-inset-bottom)); }
+  .apv-card { background: #fff; border: 1px solid #DED8CC; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 10px rgba(20,24,32,.06); }
+  .apv-top { background: #141820; color: #fff; padding: 14px 16px 15px; }
+  .apv-badge { display: inline-block; background: #B48A3E; color: #141820; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 4px; margin-bottom: 6px; }
+  .apv-top h1 { margin: 0; font-size: 17px; line-height: 1.35; }
+  .apv-sub { margin: 4px 0 0; font-size: 11.5px; color: #C9CFD8; }
+  .apv-status { padding: 11px 16px; font-size: 13px; font-weight: 800; border-bottom: 1px solid #F1EEE7; background: #FFFBF0; color: #7A591C; }
+  .apv-status.ok { background: #F1F8F3; color: #1F6F43; }
+  .apv-status.ng { background: #FFF5F5; color: #B4232A; }
+  .apv-status small { display: block; font-size: 11px; font-weight: 600; margin-top: 2px; color: #5A6068; }
+  .apv-detail { padding: 4px 0 2px; }
+  .apv-row { display: flex; gap: 10px; padding: 8px 16px; border-bottom: 1px solid #F4F1EA; align-items: baseline; }
+  .apv-row:last-child { border-bottom: 0; }
+  .apv-row .k { flex: 0 0 38%; font-size: 12px; color: #6A7078; }
+  .apv-row .v { flex: 1 1 auto; text-align: right; font-size: 14px; font-weight: 700; color: #1F242B; word-break: break-word; }
+  .apv-row.big .v { font-size: 16px; color: #1F6F43; }
+  .apv-row.warn .v { color: #B4232A; }
+  .apv-actions { padding: 12px 16px 16px; border-top: 1px solid #F1EEE7; }
+  .apv-note { margin: 0 0 10px; }
+  .apv-note label { display: block; font-size: 11.5px; font-weight: 700; color: #6A7078; margin-bottom: 4px; }
+  .apv-note textarea { width: 100%; border: 1px solid #DED8CC; border-radius: 8px; background: #FFF4DA; padding: 8px 10px; font-size: 14px; font-family: inherit; }
+  .apv-do { display: block; width: 100%; border: 0; border-radius: 10px; padding: 15px 12px; font-size: 16.5px; font-weight: 800; color: #fff; background: #1F6F43; cursor: pointer; }
+  .apv-do.ng { background: #B4232A; }
+  .apv-do[disabled] { opacity: .6; cursor: default; }
+  .apv-hint { margin: 8px 0 0; font-size: 11px; color: #6A7078; line-height: 1.5; }
+  .apv-result { padding: 16px; font-size: 15px; font-weight: 800; line-height: 1.6; }
+  .apv-result.ok { background: #F1F8F3; color: #1F6F43; }
+  .apv-result.ng { background: #FFF5F5; color: #B4232A; }
+  .apv-result.err { background: #FFF8F8; color: #B4232A; }
+  .apv-result small { display: block; margin-top: 6px; font-size: 11.5px; font-weight: 600; color: #5A6068; }
+  .apv-foot { margin: 10px 4px 0; font-size: 11px; color: #6A7078; text-align: center; }
+  .apv-link { display: inline-block; margin: 8px 16px 0; font-size: 12.5px; color: #1D4ED8; text-decoration: none; }
+  .apv-loading { padding: 28px 16px; text-align: center; color: #6A7078; font-size: 13px; }
+</style>
 </head>
 <body>
 <header>
   <div class="badge-test" id="modeBadge">Martial Arts 資金計画書</div>
   <h1>資金計画書（銀行提出用・社内）</h1>
   <p>1回の入力で ①銀行提出用Excel／PDF（原本FM・22枠） ②#17 事前資金確認＋#15 歩合（社内用） をつくります。お客様への概算提示は①のPDFをそのまま使えます（原本が同じため）。</p>
-  <p style="margin:4px 0 0;font-size:10.5px;color:#9AA3AE">v11.9.1</p>
+  <p style="margin:4px 0 0;font-size:10.5px;color:#9AA3AE">v11.9.2</p>
 </header>
 
 <main>
@@ -2210,16 +2249,254 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
     } catch (e) {}
   });
 
-  /* GitHub Pages 版：?edit=<editId> で開いたら、その送信内容を API から読み込んで復元する */
+  /* GitHub Pages 版：?edit=<editId> で開いたら、その送信内容を API から読み込んで復元する
+   * ※ ?p=approve（社長承認の確認画面）のときは、専用画面が読み込むので何もしない */
   (function () {
     var eid = '';
     try {
       var m = /[?&]edit=([^&]+)/.exec(String(location.search || ''));
       if (m) eid = decodeURIComponent(m[1]);
     } catch (e) { eid = ''; }
+    try {
+      var pm = /[?&]p=([^&]+)/.exec(String(location.search || ''));
+      if (pm && decodeURIComponent(pm[1]) === 'approve') return;
+    } catch (e2) {}
     if (eid) setTimeout(function () { loadSubmission(eid); }, 0);
   })();
   loadRecentList();
+})();
+</script>
+<div id="approveView" class="apv" hidden>
+  <div class="apv-card">
+    <div class="apv-top">
+      <span class="apv-badge">社長承認</span>
+      <h1 id="apvTitle">資金計画書の承認</h1>
+      <p class="apv-sub" id="apvSub">読み込み中…</p>
+    </div>
+    <div id="apvStatus" class="apv-status" hidden></div>
+    <div id="apvDetail" class="apv-detail"></div>
+    <div id="apvActions" class="apv-actions" hidden>
+      <div class="apv-note" id="apvNoteWrap" hidden>
+        <label for="apvNote">差し戻す理由（任意）</label>
+        <textarea id="apvNote" rows="2" maxlength="200" placeholder="例）仕入れ値と決済日を再確認してください"></textarea>
+      </div>
+      <button type="button" class="apv-do" id="apvDo">✅ この内容で社長承認する</button>
+      <p class="apv-hint" id="apvHint">押すと社長承認が記録されます（#17の承認カード・スレッド・社長承認シート）。</p>
+    </div>
+    <div id="apvResult" class="apv-result" hidden></div>
+    <a class="apv-link" id="apvEditLink" href="#" hidden>✏️ この案件の入力内容を開く</a>
+    <p class="apv-foot">社内用の承認です。お客様・銀行には出ません。</p>
+  </div>
+</div>
+<script>
+/* ===== 社長承認の確認画面（URL方式）=====
+ * ?p=approve&edit=<editId>&act=approve|reject で開いたときだけ動く。
+ * ・表示は action:'get' の1回だけ（GET）。開いただけでは承認しない。
+ * ・「✅ この内容で社長承認する」「❌ 差し戻す」を押したときだけ action:'settleApproval' を POST。
+ * ・承認済み／却下済みはその状態・日時・操作者を出し、ボタンを出さない（二重押し不可）。
+ */
+(function () {
+  'use strict';
+  var q = {};
+  try {
+    String(location.search || '').replace(/^\?/, '').split('&').forEach(function (kv) {
+      if (!kv) return;
+      var i = kv.indexOf('=');
+      var k = decodeURIComponent((i < 0 ? kv : kv.slice(0, i)).replace(/\+/g, ' '));
+      var v = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' '));
+      q[k] = v;
+    });
+  } catch (e) { q = {}; }
+  if (String(q.p || '') !== 'approve') return;
+
+  var editId = String(q.edit || '');
+  var act = String(q.act || '');
+  var box = document.getElementById('approveView');
+  if (!box) return;
+  document.body.classList.add('apv-mode');
+  box.hidden = false;
+  document.title = '社長承認｜資金計画書';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var statusEl = $('apvStatus'), detailEl = $('apvDetail'), actionsEl = $('apvActions');
+  var noteWrap = $('apvNoteWrap'), noteEl = $('apvNote'), doBtn = $('apvDo'), resultEl = $('apvResult');
+  var subEl = $('apvSub'), linkEl = $('apvEditLink'), hintEl = $('apvHint');
+  var busy = false;
+  var view = null;
+
+  function esc(v) { return String(v === null || v === undefined ? '' : v); }
+  function man(v) {
+    if (v === '' || v === null || v === undefined) return '—';
+    var n = Number(v);
+    if (!isFinite(n)) return esc(v);
+    var r = Math.round(n * 10) / 10;
+    return (r === Math.floor(r) ? String(Math.round(r)) : r.toFixed(1)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function yen(v) { return (v === '' || v === null || v === undefined) ? '—' : man(v) + '万円'; }
+  function dateJp(v) {
+    var m = String(v || '').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    return m ? (m[1] + '/' + ('0' + m[2]).slice(-2) + '/' + ('0' + m[3]).slice(-2)) : '—';
+  }
+  function api(body) {
+    var req = {};
+    for (var k in body) if (Object.prototype.hasOwnProperty.call(body, k)) req[k] = body[k];
+    try { req.key = window.localStorage.getItem('shikin_form_key') || ''; } catch (e) {}
+    return fetch(GAS_API_URL, {
+      method: 'POST', credentials: 'omit',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(req)
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var d = null;
+        try { d = JSON.parse(t); } catch (e2) { d = null; }
+        if (!d || typeof d !== 'object') throw new Error('サーバーの応答を読み取れませんでした（HTTP ' + r.status + '）');
+        return d;
+      });
+    });
+  }
+
+  function row(label, value, cls) {
+    var d = document.createElement('div');
+    d.className = 'apv-row' + (cls ? ' ' + cls : '');
+    var k = document.createElement('div'); k.className = 'k'; k.textContent = label;
+    var v = document.createElement('div'); v.className = 'v'; v.textContent = esc(value);
+    d.appendChild(k); d.appendChild(v);
+    return d;
+  }
+
+  function renderDetail(v) {
+    detailEl.textContent = '';
+    detailEl.appendChild(row('顧客No', v.caseNo || '—'));
+    detailEl.appendChild(row('お客様名', (v.customer ? v.customer + ' 様' : '—')));
+    detailEl.appendChild(row('物件', v.property || '—'));
+    detailEl.appendChild(row('総必要資金', yen(v.grand), 'big'));
+    detailEl.appendChild(row('想定粗利', yen(v.gross), 'big'));
+    detailEl.appendChild(row('歩合原資', v.pool === '' ? '—' : yen(v.pool)));
+    detailEl.appendChild(row('CB', v.cb === '' ? '未定' : yen(v.cb)));
+    detailEl.appendChild(row('決済日', dateJp(v.settle)));
+    detailEl.appendChild(row('担当', v.staff || '—'));
+    detailEl.appendChild(row('同行', v.companion || '—'));
+    detailEl.appendChild(row('投稿者', v.poster || '—'));
+    if (v.revision > 0) detailEl.appendChild(row('修正', v.revision + '回目'));
+  }
+
+  function settledText(v) {
+    var at = esc(v.statusAt), by = esc(v.statusBy || '長谷川光');
+    return v.status === '承認'
+      ? ('✅ 承認済み' + (at ? '（' + at + ' ' + by + '）' : ''))
+      : ('❌ 差し戻し済み' + (at ? '（' + at + ' ' + by + '）' : ''));
+  }
+
+  function renderStatus(v) {
+    statusEl.hidden = false;
+    statusEl.className = 'apv-status' + (v.status === '承認' ? ' ok' : v.status === '却下' ? ' ng' : '');
+    statusEl.textContent = '';
+    if (v.status === '承認' || v.status === '却下') {
+      statusEl.appendChild(document.createTextNode(settledText(v)));
+      if (v.note) {
+        var s = document.createElement('small'); s.textContent = '理由：' + v.note; statusEl.appendChild(s);
+      }
+      statusEl.appendChild(Object.assign(document.createElement('small'),
+        { textContent: 'この案件は決定済みです（二重に承認・差し戻しはできません）。' }));
+    } else {
+      statusEl.textContent = '⏳ 社長の承認待ちです';
+      var s2 = document.createElement('small');
+      s2.textContent = act === 'reject' ? '下の「❌ 差し戻す」で差し戻せます。' : '内容を確認して「✅ この内容で社長承認する」を押してください。';
+      statusEl.appendChild(s2);
+    }
+  }
+
+  function showActions(v) {
+    if (v.status === '承認' || v.status === '却下') { actionsEl.hidden = true; return; }
+    actionsEl.hidden = false;
+    if (act === 'reject') {
+      doBtn.className = 'apv-do ng';
+      doBtn.textContent = '❌ 差し戻す';
+      noteWrap.hidden = false;
+      if (hintEl) hintEl.textContent = '押すと差し戻しが記録されます（#17の承認カード・スレッド・社長承認シート）。';
+    } else {
+      doBtn.className = 'apv-do';
+      doBtn.textContent = '✅ この内容で社長承認する';
+      noteWrap.hidden = true;
+      if (hintEl) hintEl.textContent = '押すと社長承認が記録されます（#17の承認カード・スレッド・社長承認シート）。';
+    }
+  }
+
+  function render(v) {
+    view = v;
+    subEl.textContent = (v.caseNo || 'No. —') + '｜' + (v.customer ? v.customer + ' 様' : 'お客様名 未入力') +
+      '｜' + (v.mode === 'internal' ? '社内用' : v.mode === 'bank' ? '銀行用' : '社内用＋銀行用');
+    renderDetail(v);
+    renderStatus(v);
+    showActions(v);
+    if (v.editUrl) { linkEl.href = v.editUrl; linkEl.hidden = false; }
+  }
+
+  function fail(msg, detail) {
+    resultEl.hidden = false;
+    resultEl.className = 'apv-result err';
+    resultEl.textContent = msg;
+    if (detail) {
+      var s = document.createElement('small'); s.textContent = detail; resultEl.appendChild(s);
+    }
+    actionsEl.hidden = true;
+    subEl.textContent = '表示できませんでした';
+  }
+
+  if (!editId) { fail('URLが正しくありません（edit がありません）。', 'Slack の承認カードのボタンから開き直してください。'); return; }
+  if (act !== 'approve' && act !== 'reject') {
+    fail('URLが正しくありません（act=approve／reject が必要です）。', 'Slack の承認カードのボタンから開き直してください。');
+    return;
+  }
+
+  /* 読み込み（GET 相当の action:'get' のみ。ここでは承認しない） */
+  api({ action: 'get', editId: editId }).then(function (d) {
+    if (!d || !d.ok) { fail((d && d.message) || 'この資金計画書は読み込めませんでした。'); return; }
+    var v = d.approval;
+    if (!v) { fail('この資金計画書は見つかりません（削除された可能性があります）。'); return; }
+    render(v);
+  }).catch(function (e) {
+    fail('読み込めませんでした。', (e && e.message) || '通信状態を確かめて、もう一度開いてください。');
+  });
+
+  doBtn.addEventListener('click', function () {
+    if (busy) return;
+    busy = true;
+    doBtn.disabled = true;
+    var label = doBtn.textContent;
+    doBtn.textContent = '送信中…';
+    api({ action: 'settleApproval', editId: editId, act: act, note: noteEl ? noteEl.value : '' })
+      .then(function (d) {
+        if (!d || !d.ok) {
+          busy = false; doBtn.disabled = false; doBtn.textContent = label;
+          resultEl.hidden = false; resultEl.className = 'apv-result err';
+          resultEl.textContent = (d && d.message) || '実行できませんでした。';
+          return;
+        }
+        var at = esc(d.at), by = esc(d.operator || '長谷川光');
+        var approved = d.state === '承認';
+        resultEl.hidden = false;
+        resultEl.className = 'apv-result ' + (approved ? 'ok' : 'ng');
+        resultEl.textContent = d.already
+          ? ('すでに' + (approved ? '✅ 社長承認済みです' : '❌ 差し戻し済みです') + (at ? '（' + at + ' ' + by + '）' : ''))
+          : ((approved ? '✅ 社長承認済みになりました' : '❌ 差し戻しました') + (at ? '（' + at + ' ' + by + '）' : ''));
+        var s = document.createElement('small');
+        s.textContent = 'この画面は閉じて大丈夫です（#17 のカードとスレッドも更新しました）。';
+        resultEl.appendChild(s);
+        actionsEl.hidden = true;
+        doBtn.disabled = true;
+        if (d.view) { renderStatus(d.view); renderDetail(d.view); view = d.view; }
+        busy = false;
+      })
+      .catch(function (e) {
+        busy = false; doBtn.disabled = false; doBtn.textContent = label;
+        resultEl.hidden = false; resultEl.className = 'apv-result err';
+        resultEl.textContent = '通信できませんでした。';
+        var s = document.createElement('small');
+        s.textContent = (e && e.message) || '電波の良い場所でもう一度お試しください（二重に記録されないよう、もう一度開くと状態を確認できます）。';
+        resultEl.appendChild(s);
+      });
+  });
 })();
 </script>
 </body>
