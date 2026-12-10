@@ -99,6 +99,7 @@
   .slack-preview .sp-rule{border-top:1px solid #E3E6EA;margin:11px 0 0}
   .slack-preview .sp-foot{color:#5A6370;font-size:11.5px;margin-top:7px;line-height:1.5}
   .slack-preview .sp-link{font-size:12px;color:#1264A3;margin-top:7px}
+  .slack-preview .sp-date{font-size:11.5px;font-weight:700;color:#33414F;background:#F2F5F9;border:1px solid #E1E7EF;border-radius:6px;padding:5px 8px;margin:0 0 8px;line-height:1.45}
   .bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:9px 14px calc(11px + env(safe-area-inset-bottom))}
   .bar .inner{max-width:1080px;margin:0 auto;display:flex;gap:8px}
   button.send-btn{flex:1;border:0;border-radius:9px;padding:12px;font-size:14.5px;font-weight:800;color:#fff;background:var(--ink);cursor:pointer}
@@ -198,7 +199,7 @@
   <div class="badge-test" id="modeBadge">Martial Arts 資金計画書</div>
   <h1>資金計画書（銀行提出用・社内）</h1>
   <p>1回の入力で ①銀行提出用Excel／PDF（原本FM・22枠） ②#17 事前資金確認＋#15 歩合（社内用） をつくります。お客様への概算提示は①のPDFをそのまま使えます（原本が同じため）。</p>
-  <p style="margin:4px 0 0;font-size:10.5px;color:#9AA3AE">v11.9.2</p>
+  <p style="margin:4px 0 0;font-size:10.5px;color:#9AA3AE">v11.9.3</p>
 </header>
 
 <main>
@@ -476,7 +477,7 @@ var GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyYuD-0YaApPoP5W6J0C9
 (function () {
   'use strict';
   var TIMEOUT_MS = 240000;
-  var ACTIONS = { submitFromForm: 'submit', getSubmission: 'get', listRecentSubmissions: 'listRecent' };
+  var ACTIONS = { submitFromForm: 'submit', getSubmission: 'get', listRecentSubmissions: 'listRecent', ankenInfo: 'ankenInfo' };
   function explain(status, txt, url) {
     var s = String(txt || '');
     if (status === 401 || status === 403 || /accounts\.google\.com/.test(String(url || ''))) {
@@ -538,7 +539,7 @@ var GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyYuD-0YaApPoP5W6J0C9
       withSuccessHandler: function (f) { ok = f; return api; },
       withFailureHandler: function (f) { fail = f; return api; }
     };
-    ['submitFromForm', 'getSubmission', 'listRecentSubmissions'].forEach(function (fn) {
+    ['submitFromForm', 'getSubmission', 'listRecentSubmissions', 'ankenInfo'].forEach(function (fn) {
       api[fn] = function () {
         send(fn, Array.prototype.slice.call(arguments), ok, fail);
         return api;
@@ -1365,7 +1366,94 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
     return out;
   }
 
-  function slackCard(m) {
+  /* === 日付行（#17 投稿の先頭）＝単体テスト（test_shikin_date_line.py）はこの範囲を抜き出して実行する === */
+  /* 日時を 'YYYY/MM/DD HH:MM' にそろえる（'2026/12/4 3:56' や ISO 形式も受ける）。読めなければ ''。
+     時刻の無い値は 'YYYY/MM/DD' のまま返す（無い時刻を 00:00 と書かない）。 */
+  function dlStamp(v) {
+    if (v === null || v === undefined || v === '') return '';
+    var s = String(v).replace(/^\s+|\s+$/g, '');
+    var m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[ T]+(\d{1,2}):(\d{2}))?/);
+    if (!m) return '';
+    var mo = Number(m[2]), da = Number(m[3]);
+    if (mo < 1 || mo > 12 || da < 1 || da > 31) return '';
+    var head = m[1] + '/' + ('0' + mo).slice(-2) + '/' + ('0' + da).slice(-2);
+    if (m[4] === undefined) return head;
+    var hh = Number(m[4]), mi = Number(m[5]);
+    if (hh > 23 || mi > 59) return '';
+    return head + ' ' + ('0' + hh).slice(-2) + ':' + ('0' + mi).slice(-2);
+  }
+  /* 端末の時計での「いま」（今回の投稿・更新の時刻） */
+  function dlNow(d) {
+    d = d || new Date();
+    function p2(n) { return ('0' + n).slice(-2); }
+    return d.getFullYear() + '/' + p2(d.getMonth() + 1) + '/' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+  }
+  /* #17 投稿の先頭に出す1行。
+     ankenAt   … 案件相談シートの受付日時（空なら「未取得」）
+     postAt    … 今回の投稿（更新）日時
+     isEdit    … 既存の投稿を更新するとき（「投稿」ではなく「更新」と書く）
+     ankenState… 'loading' 照会中 ／ 'no_case_no' No.未入力 ／ 'not_found' 受付ログに無し ／ 'error' 自動取得できず */
+  function slackDateLine(ankenAt, postAt, isEdit, ankenState) {
+    var a = dlStamp(ankenAt), p = dlStamp(postAt);
+    var head;
+    if (a) head = '📅 案件相談シート ' + a + ' 提出';
+    else if (ankenState === 'loading') head = '📅 案件相談シート 確認中';
+    else if (ankenState === 'no_case_no') head = '📅 案件相談シート 未取得（No.未入力）';
+    else if (ankenState === 'not_found') head = '📅 案件相談シート 未取得（受付ログに無し）';
+    else if (ankenState === 'error') head = '📅 案件相談シート 未取得（自動取得できず）';
+    else head = '📅 案件相談シート 未取得';
+    var w = isEdit ? '更新' : '投稿';
+    var tail = p ? '🕒 資金計画 ' + p + ' ' + w : '🕒 資金計画 ' + w + '日時 未取得';
+    return head + ' → ' + tail;
+  }
+  /* === 日付行ここまで === */
+
+  /* 案件相談シートの受付日時（GAS の ankenInfo で受付ログを照会）。
+     取得できた値は payload.ankenAt として GAS にも渡し、プレビューと実際の投稿を一致させる。
+     取れないときは「未取得」と出し、日付を推測して書かない。 */
+  var _anken = { key: '', receivedAt: '', state: '', loadingKey: '' };
+  var _ankenTimer = null, _ankenReqCase = '';
+  function ankenKeyOf(caseNo) { return String(caseNo || '').replace(/[^0-9]/g, ''); }
+  function ankenReceivedAt(caseNo) {
+    var k = ankenKeyOf(caseNo);
+    return (k && _anken.key === k) ? (_anken.receivedAt || '') : '';
+  }
+  function ankenStateFor(caseNo) {
+    var k = ankenKeyOf(caseNo);
+    if (!k) return 'no_case_no';
+    if (_anken.loadingKey && _anken.loadingKey === k) return 'loading';
+    if (_anken.key !== k) return '';
+    return _anken.state || '';
+  }
+  function requestAnkenInfo() {
+    var caseNo = String(val('caseNo') || '').replace(/\s+/g, '');
+    var k = ankenKeyOf(caseNo);
+    if (!k) { _anken = { key: '', receivedAt: '', state: '', loadingKey: '' }; _ankenReqCase = ''; render(); return; }
+    if (_anken.key === k && _anken.state === 'ok') return;
+    if (_ankenReqCase === k) return;
+    _ankenReqCase = k; _anken.loadingKey = k;
+    var done = false;
+    function settle(state, receivedAt) {
+      if (done) return;
+      done = true;
+      _anken = { key: k, receivedAt: receivedAt || '', state: state, loadingKey: '' };
+      _ankenReqCase = '';
+      render();
+    }
+    var run = (typeof google !== 'undefined' && google.script && google.script.run) ? google.script.run : null;
+    if (!run) { settle('error', ''); return; }
+    /* ankenInfo が未デプロイのときはここで例外になるが、settle('error') で「未取得（自動取得できず）」になるだけ */
+    try {
+      run.withSuccessHandler(function (r) {
+        var at = dlStamp(r && r.receivedAt);
+        if (r && at) { settle('ok', at); return; }
+        if (r && (typeof r.receivedAt === 'string' || r.reason === 'not_found')) { settle('not_found', ''); return; }
+        settle('error', '');
+      }).withFailureHandler(function () { settle('error', ''); }).ankenInfo(caseNo);
+    } catch (e) { settle('error', ''); }
+  }
+
+  function slackCard(m, postAt) {
     var c = m.comm, o = m.outlay;
     var mode = currentMode();
     var name = slClean(personName(val('customer')));
@@ -1373,8 +1461,10 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
     if (!staff) staff = slClean(personName(val('commOwner')));
     var comps = companionNames(staff);
     var poster = slClean(personName(val('poster')));
-    var card = { header: '', roles: '', poster: '', meta: '', money: [], dates: [], profit: [],
+    var card = { dateLine: '', postAt: '', header: '', roles: '', poster: '', meta: '', money: [], dates: [], profit: [],
                  approval: [], links: [], next: '', warn: [], mode: mode };
+    card.postAt = dlStamp(postAt) || dlNow();
+    card.dateLine = slackDateLine(ankenReceivedAt(val('caseNo')), card.postAt, !!_editId, ankenStateFor(val('caseNo')));
 
     card.header = '👤 ' + (name ? name + ' 様' : 'お客様名 未入力');
     var rb = [];
@@ -1458,7 +1548,9 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
   }
 
   function slackCardText(v) {
-    var L = [v.header];
+    var L = [];
+    if (v.dateLine) L.push(v.dateLine);
+    L.push(v.header);
     if (v.roles) L.push(v.roles);
     L.push(v.poster);
     L.push(v.meta);
@@ -1478,9 +1570,10 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
     return L.join('\n');
   }
 
-  function renderSlack(m) {
-    var v = slackCard(m);
+  function renderSlack(m, postAt) {
+    var v = slackCard(m, postAt);
     var out = ['<div class="slack-preview">'];
+    if (v.dateLine) out.push('<div class="sp-date">' + esc(v.dateLine) + '</div>');
     out.push('<div class="sp-head">' + esc(v.header) + '</div>');
     if (v.roles) out.push('<div class="sp-who">' + esc(v.roles) + '</div>');
     out.push('<div class="sp-meta">' + esc(v.poster) + '</div>');
@@ -1695,12 +1788,15 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
     }).withFailureHandler(function () {}).listRecentSubmissions(20);
   }
 
-  function payload() {
+  function payload(postAt) {
     var p = {};
     ALL_IDS.forEach(function (id) { if ($(id)) p[id] = val(id); });
     p.birthday = '';
     p.company = '株式会社Martial Arts';
     p.outputMode = currentMode();
+    /* #17 投稿の先頭に出す日付行の材料（GAS 側もこの値を使う＝プレビューと投稿を一致させる） */
+    p.ankenAt = ankenReceivedAt(val('caseNo'));
+    p.slackPostedAt = dlStamp(postAt) || dlNow();
     if (_editId) p.editId = _editId;
     p.patterns = [1, 2, 3].map(function (no) {
       return { no: no, label: no === 1 ? 'ペアローン' : '', loans: loansOf(no) };
@@ -1972,8 +2068,11 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
     var fb = $('fallback'); if (fb) fb.innerHTML = '';
     if (v.errors.length) { $('result').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     var m = model();
-    var p = payload();
-    var slackText = renderSlack(m);
+    /* 投稿日時はここで1回だけ決めて、プレビュー・ペイロード・実際の投稿で同じ値を使う */
+    var postAt = dlNow();
+    var p = payload(postAt);
+    var slackText = renderSlack(m, postAt);
+    requestAnkenInfo();
     var btn = $('send');
     if (!apiOk()) {
       showResult(false, '送信できません（通信機能が読み込まれていません）',
@@ -2227,6 +2326,14 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
   if (!val('purchaseMethod')) setVal('purchaseMethod', 'ローン併用');
   renderPosterList();
   if (!_editId && !val('poster')) { var _lp = lastPoster(); if (_lp) setVal('poster', _lp); }
+  /* 顧客No.が変わったら案件相談シートの受付日時を取り直す（入力中は少し待つ） */
+  if ($('caseNo')) {
+    $('caseNo').addEventListener('change', function () { requestAnkenInfo(); });
+    $('caseNo').addEventListener('input', function () {
+      if (_ankenTimer) clearTimeout(_ankenTimer);
+      _ankenTimer = setTimeout(requestAnkenInfo, 700);
+    });
+  }
   if ($('poster')) $('poster').addEventListener('change', rememberPoster);
   if ($('posterSameStaff')) $('posterSameStaff').addEventListener('click', function () {
     if (!val('staff')) { setDraftState('先に担当営業を入れてください'); return; }
@@ -2234,6 +2341,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
   });
   if (typeof BOOT !== 'undefined' && BOOT && BOOT.testMode) {   }
   syncReformQuick();
+  requestAnkenInfo();
   /* 予期しないJSエラーで白画面にしない（原因と再読み込みを出す） */
   window.addEventListener('error', function (ev) {
     if (!ev || !ev.message) return;
