@@ -327,6 +327,20 @@ def test_gas_lookup_reports_not_found_and_no_case_no():
     assert r3["reason"] == "not_found"
 
 
+def test_gas_lookup_accepts_date_typed_cells():
+    """受付日時セルが日時型（Date）で返っても、文字列と同じ表記になること。"""
+    ctx = _gas_ctx([])
+    ctx.eval("""
+        __ROWS = [
+            ['2026/12/03 3:56', 'No.425', 'テスト 太郎', '坂本', '単独', 'テスト（採番対象外）'],
+            [new Date(2026, 11, 4, 19, 3), 'No.425', '櫻　翔太様', '武田', '単独', '投稿完了']
+        ];
+    """)
+    r = json.loads(ctx.eval("JSON.stringify(ankenReceivedAt_('No.425', '櫻 翔太'))"))
+    assert r["receivedAt"] == "2026/12/04 19:03"
+    assert r["customer"] == "櫻　翔太様"
+
+
 def test_gas_date_line_prefers_the_value_from_the_form():
     ctx = _gas_ctx(LOG_ROWS)
     r = json.loads(ctx.eval("JSON.stringify({d: dateLineOf_({ankenAt:'2026/12/04 19:03', slackPostedAt:'2026/12/10 11:40', caseNo:'No.425'}, false)})"))

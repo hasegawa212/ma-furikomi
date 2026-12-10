@@ -80,7 +80,12 @@ function ankenReceivedAt_(caseNo, customer) {
   }
   var r = hitName || hitAny;
   if (!r) return { ok: true, caseNo: caseNo, receivedAt: '', reason: 'not_found' };
-  return { ok: true, caseNo: caseNo, receivedAt: dlStamp_(r[0]), customer: String(r[2] || '') };
+  /* 受付日時セルは Date で返る（スプレッドシートの日時型）。文字列と同じ書式にそろえてから渡す。 */
+  var raw = r[0];
+  if (Object.prototype.toString.call(raw) === '[object Date]') {
+    raw = Utilities.formatDate(raw, 'Asia/Tokyo', 'yyyy/MM/dd HH:mm');
+  }
+  return { ok: true, caseNo: caseNo, receivedAt: dlStamp_(raw), customer: String(r[2] || '') };
 }
 
 /** #17 の1行目を作る（payload の値 → 受付ログ → 未取得 の順） */
