@@ -72,15 +72,16 @@ def test_preview_shows_date_line_above_the_customer_header():
     assert html.index('<div class="sp-date">') < html.index(
         'out.push(\'<div class="sp-head">\' + esc(v.header)'
     )
-    assert ".slack-preview .sp-date{" in html
+    assert ".slack-card .sp-date{" in html
 
 
 def test_slack_card_keeps_its_existing_shape():
     html = read_html()
+    # v11.10：投稿者は roles の1行にまとめた（見出しはお客様名の1つだけ）
     for anchor in (
         "card.header = '👤 ' + (name ? name + ' 様' : 'お客様名 未入力');",
-        "card.roles = rb.join('｜');",
-        "card.poster = '✍️ 投稿者：' + (poster || '—');",
+        "rb.push('投稿 ' + mkBold(poster || '—'));",
+        "card.roles = rb.join('｜').replace(/\\s+$/, '');",
         "card.meta = '📄 ' + (mb.length ? mb.join('｜') : '資金計画書')",
     ):
         assert anchor in html, anchor
@@ -117,7 +118,7 @@ def test_anken_lookup_is_wired_but_never_blocks_sending():
 def test_bank_pdf_and_sheet_records_are_untouched():
     html = read_html()
     # 日付行は Slack 文面だけ。銀行提出用（renderBank）と payload の既存キーは触らない
-    assert "renderBank(m); renderSlack(m);" in html
+    assert "renderBank(m); renderSlack(m, dlNow());" in html
     for key in ("bankExcel", "sheet", "slack"):
         assert "'%s'" % key in html
     assert "p.outputMode = currentMode();" in html
@@ -370,8 +371,10 @@ function mkBold(s) { return '*' + s + '*'; }
 function fmt(v) { var n = Number(v) || 0; return String(Math.round(n * 10) / 10); }
 function fmtMD(v) { return String(v || '—'); }
 function dealShort(v) { return String(v || ''); }
-function financingOf(m) { return { head: '融資：未入力', detail: '' }; }
-function reformOf() { return { head: 'リフォームローン：なし', detail: '' }; }
+function financingOf(m) { return { head: '融資：未入力', short: '未入力', line: '', detail: '' }; }
+function reformOf() { return { head: 'リフォームローン：なし', detail: '', amount: 0, org: '' }; }
+function todayISO() { return '2026-12-10'; }
+var SETTLE_DONE_WORDS = /決済完了|決済済み?|決済済|所有権移転(完了|済)|残代金決済済/;
 function advanceOf(o) { return '自社立替：なし'; }
 function companionNames(staff) { return []; }
 var P = { num: function (v) { return Number(v) || 0; } };
@@ -386,7 +389,8 @@ def _card_ctx():
     ctx = quickjs.Context()
     html = read_html()
     ctx.eval(date_block())
-    for name in ("ankenKeyOf", "ankenReceivedAt", "ankenStateFor", "slackCard", "slackCardText", "renderSlack"):
+    for name in ("ankenKeyOf", "ankenReceivedAt", "ankenStateFor", "settleState",
+                 "slackCard", "slackCardText", "renderSlack"):
         ctx.eval(_func_text(html, name))
     ctx.eval("var _anken = { key: '425', receivedAt: '2026/12/04 19:03', state: 'ok', loadingKey: '' };")
     ctx.eval(CARD_STUBS)
