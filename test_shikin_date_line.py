@@ -237,6 +237,14 @@ def _script_blocks() -> list:
     return re.findall(r"<script>(.*?)</script>", html, re.S)
 
 
+def _calc_core_block() -> str:
+    """CalcCore（計算コア）の <script> を返す。payload() などが P として使う。"""
+    for src in _script_blocks():
+        if "var CalcCore = (function" in src:
+            return src
+    raise AssertionError("CalcCore の <script> が見つかりません")
+
+
 def test_inline_scripts_compile():
     """JS の構文エラーがあると画面が真っ白になるので、5つの <script> をすべてコンパイルする。"""
     quickjs = pytest.importorskip("quickjs")
@@ -252,8 +260,10 @@ def test_payload_carries_the_anken_and_post_time_without_a_browser():
     quickjs = pytest.importorskip("quickjs")
     ctx = quickjs.Context()
     ctx.eval(date_block())
+    ctx.eval(_calc_core_block())
     ctx.eval(_func_text(read_html(), "payload"))
     ctx.eval("""
+        var P = CalcCore;
         var ALL_IDS = [];
         var _editId = '';
         function $(id) { return null; }
@@ -389,7 +399,7 @@ def _card_ctx():
     ctx = quickjs.Context()
     html = read_html()
     ctx.eval(date_block())
-    for name in ("ankenKeyOf", "ankenReceivedAt", "ankenStateFor", "settleState",
+    for name in ("ankenKeyOf", "ankenReceivedAt", "ankenStateFor", "settleState", "pnlInUse",
                  "slackCard", "slackCardText", "renderSlack"):
         ctx.eval(_func_text(html, name))
     ctx.eval("var _anken = { key: '425', receivedAt: '2026/12/04 19:03', state: 'ok', loadingKey: '' };")

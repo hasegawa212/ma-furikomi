@@ -52,6 +52,8 @@
   .calc-val.neg{background:#FFF5F5;color:var(--red)}
   .calc-val.neutral{background:#F4F6F9;color:#1F242B}
   .calc-val.warn{background:#FFFBF0;color:#8A5A12}
+  /* 自動連動で手入力できない欄（BC間販売価格＝物件価格） */
+  input.auto-lock{background:#F1EEE7;color:#39414C;cursor:not-allowed;font-weight:700}
   .mini-btn{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 8px;font-size:11px;font-weight:700;cursor:pointer}
   .row.row-wide{flex-wrap:wrap}
   .row.row-wide>label{flex:1 1 100%;margin:0 0 3px}
@@ -100,6 +102,7 @@
   .slack-preview .sp-foot{color:#5A6370;font-size:11.5px;margin-top:7px;line-height:1.5}
   .slack-preview .sp-link{font-size:12px;color:#1264A3;margin-top:7px}
   /* v11.10 #17カードのプレビュー（左の縦帯＝決済前オレンジ／決済完了の緑） */
+  /* v11.11 04 BC間販売価格を「物件価格と同額の読み取り専用」に・04に不動産取得税を追加 */
   .slack-card{background:#fff;border:1px solid #DCE1E8;border-left:5px solid #F59E0B;border-radius:10px;padding:12px 14px;font-size:12.5px;line-height:1.6;color:#1F242B;word-break:break-word}
   .slack-card .sp-date{font-size:11.5px;font-weight:700;color:#33414F;background:#F2F5F9;border:1px solid #E1E7EF;border-radius:6px;padding:5px 8px;margin:0 0 9px}
   .slack-card .sp-head{font-size:17px;font-weight:800;line-height:1.3;margin:0 0 3px}
@@ -213,7 +216,7 @@
   <div class="badge-test" id="modeBadge">Martial Arts 資金計画書</div>
   <h1>資金計画書（銀行提出用・社内）</h1>
   <p>1回の入力で ①銀行提出用Excel／PDF（原本FM・22枠） ②#17 事前資金確認＋#15 歩合（社内用） をつくります。お客様への概算提示は①のPDFをそのまま使えます（原本が同じため）。</p>
-  <p style="margin:4px 0 0;font-size:10.5px;color:#9AA3AE">v11.10</p>
+  <p style="margin:4px 0 0;font-size:10.5px;color:#9AA3AE">v11.11</p>
 </header>
 
 <main>
@@ -266,7 +269,7 @@
         <div class="row"><label>年収</label><input id="income" type="text" inputmode="numeric"><span class="unit">万円</span></div>
         <div class="row"><label>購入価格（建物）<span class="req-badge">必須</span></label><input id="building" type="text" inputmode="numeric"><span class="unit">万円</span></div>
         <div class="row"><label>土地</label><input id="land" type="text" inputmode="numeric"><span class="unit">万円</span></div>
-        <div class="row"><label>物件価格 小計（自動）</label><div id="priceView" class="calc-val neutral">—</div></div>
+        <div class="row"><label>物件価格 小計（自動・BC間販売価格と同額）</label><div id="priceView" class="calc-val neutral">—</div></div>
         <div class="row"><label>ローンが組める最長期間（自動）</label><div id="maxYearsView" class="calc-val neutral">—</div></div>
       </section>
 
@@ -378,7 +381,8 @@
         <div class="row"><label>調達先・メモ</label><textarea id="fundMemo" placeholder="例）楽天銀行 事前審査OK（12/2）／手付は自己資金"></textarea></div>
 
         <div class="sub-head">《BC間：販売（当社B → お客様C）・リフォームローン》</div>
-        <div class="row"><label>BC間 販売価格（空欄＝物件価格）</label><input id="sellPrice" type="text" inputmode="numeric"><span class="unit">万円</span></div>
+        <div class="row"><label>BC間 販売価格（＝物件価格・自動）</label><input id="sellPrice" type="text" inputmode="numeric" class="auto-lock" readonly aria-readonly="true" tabindex="-1"><span class="unit">万円</span></div>
+        <div class="rule-note">BC間 販売価格は、01「物件価格 小計（建物＋土地）」と同じ金額が自動で入ります（手入力はできません）。01を直すと、こちらも同じ金額に変わります。</div>
         <div class="row"><label>リフォームローン金額</label><input id="reformLoanAmount" type="text" inputmode="numeric"><span class="unit">万円</span></div>
         <div class="row"><label>区分（銀行／信販）</label>
           <select id="reformLoanCategory">
@@ -418,9 +422,10 @@
         <div class="row"><label>仕入れ価格（AB間・自動）</label><div id="buyPriceView" class="calc-val neutral">—</div></div>
         <div class="row"><label>リフォーム・諸経費（諸々込み）</label><input id="commExpense" type="text" inputmode="numeric"><span class="unit">万円</span></div>
         <div class="row"><label>販売価格（BC間・自動）</label><div id="bcSellView" class="calc-val neutral">—</div></div>
+        <div class="row"><label>不動産取得税</label><input id="acquisitionTax" type="text" inputmode="numeric"><span class="unit">万円</span></div>
         <div class="row"><label>想定粗利（自動）</label><div id="grossView" class="calc-val">—</div></div>
         <div class="row"><label>利益目標 650万円（自動）</label><div id="profitView" class="calc-val neutral" style="font-size:12px">—</div></div>
-        <div class="rule-note">想定粗利＝販売価格 − 仕入れ価格 − リフォーム・諸経費（諸々込み） − お客様CB。1件あたり650万円以上が目標です（リフォーム諸々込み）。</div>
+        <div class="rule-note">想定粗利＝販売価格 − 仕入れ価格 − リフォーム・諸経費（諸々込み） − 不動産取得税 − お客様CB。1件あたり650万円以上が目標です（リフォーム諸々込み・不動産取得税込み）。</div>
 
         <div class="sub-head">《会社立替（お客様のエビデンス・手付金）》</div>
         <div class="row"><label>エビデンス立替</label><select id="evidenceAdvance"><option value="なし">なし</option><option value="あり">あり</option></select></div>
@@ -770,15 +775,26 @@ var CalcCore = (function () {
   var CAP = 110;
 
    
+  /* BC間 販売価格は 01 物件価格（建物＋土地）と必ず同額。
+   * 仕入れ金額（建物＋土地）と販売金額がズレると、粗利・歩合がそのまま狂うため、
+   * 物件価格があるときはそれだけを正とする（旧データで別値が入っていても物件価格に合わせる）。
+   * 物件価格が未入力のときだけ、渡された販売価格をそのまま使う（社内用だけの下書きなど）。 */
+  function bcSellPrice(priceTotalMan, sellMan) {
+    var price = round1(num(priceTotalMan));
+    if (price > 0) return price;
+    return round1(num(sellMan));
+  }
+
   function commission(o) {
     o = o || {};
     var kind = o.kind || 'solo';
     var rate = RATES[kind] === undefined ? 22 : RATES[kind];
-    var sell = num(o.sell) || num(o.priceTotal);
-    var buy = num(o.buy), exp = num(o.expense);
+    /* 販売価格は「01 物件価格（建物＋土地）」を正とする（BC間販売価格は常に同額） */
+    var sell = bcSellPrice(o.priceTotal, o.sell);
+    var buy = num(o.buy), exp = num(o.expense), tax = num(o.tax);
     var cbFixed = !(o.cb === null || o.cb === undefined || String(o.cb).trim() === '' || String(o.cb).trim() === '未定');
     var cb = cbFixed ? num(o.cb) : 0;
-    var gross = round1(sell - buy - exp - cb);
+    var gross = round1(sell - buy - exp - tax - cb);
     var rawPool = round1(gross * rate / 100);
     var deficit = gross <= 0;
     var excluded = o.target === '対象外';
@@ -802,7 +818,7 @@ var CalcCore = (function () {
       }
     }
     return {
-      label: LABELS[kind], rate: rate, sell: sell, buy: buy, expense: exp,
+      label: LABELS[kind], rate: rate, sell: sell, buy: buy, expense: exp, tax: tax,
       cb: cb, cbFixed: cbFixed, gross: gross, rawPool: rawPool, pool: pool,
       capped: capped, deficit: deficit, excluded: excluded,
       splitBuy: splitBuy, splitSell: splitSell, roles: roles,
@@ -839,7 +855,7 @@ var CalcCore = (function () {
     brokerageFee: brokerageFee, pmt: pmt, cumprinc: cumprinc,
     secondYearMonthly: secondYearMonthly, costsTotal: costsTotal,
     patternTotals: patternTotals, maxLoanYears: maxLoanYears, ageAt: ageAt, eraOf: eraOf,
-    commission: commission, totals: totals, outlay: outlay,
+    commission: commission, totals: totals, outlay: outlay, bcSellPrice: bcSellPrice,
     isCashPurchase: isCashPurchase, cashPattern: cashPattern, profitTarget: profitTarget,
     fmtMan: fmtMan,
     RATES: RATES, LABELS: LABELS, CAP: CAP,
@@ -871,7 +887,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
   };
   var TEXT_KEYS = ['caseNo','customer','propertyName','staff','poster','birthYear','birthMonth','birthDay',
     'income','building','land','optionWork','omatome','commBuy','commCustomerCb','depositAmount',
-    'settleAmount','sellPrice','commExpense',
+    'settleAmount','sellPrice','commExpense','acquisitionTax',
      
     'evidenceAdvanceAmount','evidenceAdvanceMethod','evidenceAdvanceMemo',
     'depositAdvanceAmount','depositAdvanceTiming','depositAdvanceMemo',
@@ -914,6 +930,25 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
   function fmtYen(v) { return group(Math.round(P.num(v))); }
    
   function isCash() { return P.isCashPurchase(val('purchaseMethod')); }
+
+  /* 04（仕入れ・収支）を使っている案件か。
+   * #17 に想定粗利・歩合を出すかの判定と、payload に BC間販売価格を載せるかの判定に使う。
+   * （BC間販売価格は物件価格が自動で入るため、「売価が入っているか」では判定できない） */
+  function pnlInUse() {
+    return P.num(val('commBuy')) > 0 || P.num(val('commExpense')) > 0 || P.num(val('acquisitionTax')) > 0;
+  }
+
+  /* 04 BC間 販売価格は「01 物件価格（建物＋土地）」と常に同額。
+   * 入力欄は読み取り専用にして、ここで毎回そろえる（旧データ・編集URLの別値もここで直る）。 */
+  function syncBcSell() {
+    var el = $('sellPrice'); if (!el) return '';
+    var price = P.round1(P.num(val('building')) + P.num(val('land')));
+    var v = P.bcSellPrice(price, el.value);
+    var out = v > 0 ? fmt(v) : '';
+    if (el.value !== out) el.value = out;
+    if (!el.readOnly) el.readOnly = true;
+    return out;
+  }
 
   
 
@@ -1080,7 +1115,8 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
         });
     var age = P.ageAt(birthDate(), today());
     var comm = P.commission({
-      sell: val('sellPrice'), priceTotal: t.price, buy: val('commBuy'), expense: val('commExpense'),
+      sell: P.bcSellPrice(t.price, val('sellPrice')), priceTotal: t.price, buy: val('commBuy'),
+      expense: val('commExpense'), tax: val('acquisitionTax'),
       cb: val('commCustomerCb'), kind: $('commKind').value, target: $('commTarget').value,
       buyOwner: val('buyOwner'), owner: val('commOwner'), with1: val('commWith1'),
       with2: val('commWith2'), ops: val('commOps'), settleDate: val('settleDate')
@@ -1152,7 +1188,16 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
         if (!P.num(val('depositAdvanceAmount'))) errs.push('手付金立替：立替金額が未入力です');
         if (!val('depositAdvanceTiming')) warns.push('手付金立替：回収タイミングが未入力です');
       }
-      var _sell = P.num(val('sellPrice')) || P.num(val('building')) + P.num(val('land'));
+      var _sell = m.comm.sell;
+      /* BC間販売価格は物件価格と同額（読み取り専用）。旧データ・編集URLで別値が残っていたら止める */
+      var _price = P.round1(P.num(val('building')) + P.num(val('land')));
+      var _sellIn = P.round1(P.num(val('sellPrice')));
+      if (_price > 0 && _sellIn > 0 && _sellIn !== _price) {
+        errs.push('BC間販売価格（' + fmt(_sellIn) + '万円）が物件価格（' + fmt(_price) +
+          '万円）と一致していません。01の物件価格を直すか、日付・保存内容を確認してください');
+      }
+      if (_price <= 0) warns.push('BC間販売価格は物件価格（建物＋土地）と同額のため、01の購入価格を入れてください');
+      if (P.num(val('acquisitionTax')) < 0) warns.push('不動産取得税がマイナスです（費用はプラスで入れてください）');
       if (P.num(val('reformLoanAmount')) > _sell) warns.push('リフォームローンがBC間販売価格を超えています');
       if (P.num(val('reformLoanAmount')) > 0) {
         if (!val('reformLoanCategory') && !val('reformLoanLender') && !val('reformLoanLenderDetail')) {
@@ -1548,7 +1593,9 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
     if (P.num(m.totals.grand) > 0) card.fields.push({ label: '💰 総必要資金', value: fmt(m.totals.grand) + '万円' });
     var fin = financingOf(m);
     card.fields.push({ label: '🏦 融資', value: fin.short });
-    var hasPnl = P.num(val('commBuy')) > 0 || P.num(val('sellPrice')) > 0 || P.num(val('commExpense')) > 0;
+    /* BC間販売価格は物件価格が自動で入る（読み取り専用）ため、売価の有無では判定しない。
+     * 04 の仕入れ・リフォーム・不動産取得税のいずれかが入っているかを見る。 */
+    var hasPnl = pnlInUse();
     if (mode !== 'bank' && hasPnl) {
       card.fields.push({ label: '💼 想定粗利', value: fmt(c.gross) + '万円' + (c.gross < 0 ? '（赤字）' : '') });
     }
@@ -1579,6 +1626,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
       if (hasPnl) {
         var pl = [];
         pl.push((c.deficit || c.excluded) ? '歩合原資 0円（対象外）' : '歩合原資 ' + fmt(c.pool) + '万円');
+        if (P.num(c.tax) > 0) pl.push('不動産取得税 ' + fmt(c.tax) + '万円');
         pl.push('CB ' + (c.cbFixed ? fmt(c.cb) + '万円' : '未定'));
         if (!(c.deficit || c.excluded) && c.roles && c.roles.length && P.num(c.pool) > 0) {
           pl.push('配分 ' + c.roles.map(function (r) { return r[0] + ' ' + fmt(r[2]); }).join('／') + '万');
@@ -1665,6 +1713,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
   }
 
   function render() {
+    syncBcSell();
     var m = model();
     $('priceView').textContent = fmt(m.totals.price) + '万円';
     $('costsView').textContent = fmt(m.totals.costs) + '万円';
@@ -1692,7 +1741,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
     }
     $('poolView').textContent = m.comm.pool + '万円' + (m.comm.capped ? '（上限）' : '') + (m.comm.deficit ? '（赤字0円）' : '');
     $('poolView').classList.toggle('neg', m.comm.deficit || m.comm.excluded);
-    var _bcSell = P.num(val('sellPrice')) || m.totals.price;
+    var _bcSell = m.comm.sell;
     if ($('bcRemainView')) $('bcRemainView').textContent = fmt(P.round1(_bcSell - P.num(val('reformLoanAmount')))) + '万円';
     if ($('outlayView')) {
       $('outlayView').textContent = fmt(m.outlay.total) + '万円（仕入 ' + fmt(m.outlay.buy) +
@@ -1775,6 +1824,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
       }
     });
     if (p.outputMode) setOutputMode(p.outputMode, { silent: true });
+    syncBcSell();
     normalizeReformLegacy();
     setEditState(edit || null);
     render();
@@ -1852,6 +1902,13 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
   function payload(postAt) {
     var p = {};
     ALL_IDS.forEach(function (id) { if ($(id)) p[id] = val(id); });
+    /* BC間販売価格は 01 物件価格（建物＋土地）と同額で送る（旧下書き・編集URLの別値もここでそろえる）。
+     * 数値だけを送る（カンマ付きの表示文字列をそのまま送らない）。
+     * 04を使っていない案件（銀行用だけ）では空で送る（従来どおり。#17 の判定を変えない）。 */
+    var _price = P.round1(P.num(p.building) + P.num(p.land));
+    var _usePnl = P.num(p.commBuy) > 0 || P.num(p.commExpense) > 0 || P.num(p.acquisitionTax) > 0;
+    p.sellPrice = _usePnl ? (_price > 0 ? String(_price) : (p.sellPrice || '')) : '';
+    p.acquisitionTax = p.acquisitionTax || '';
     p.birthday = '';
     p.company = '株式会社Martial Arts';
     p.outputMode = currentMode();
@@ -2006,6 +2063,9 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
     });
     rows.push(['金額', '諸費用 小計（万円）', m.totals.costs]);
     rows.push(['金額', '総必要資金（万円）', m.totals.grand]);
+    rows.push(['社内', 'BC間販売価格（万円）', m.comm.sell]);
+    rows.push(['社内', '不動産取得税（万円）', m.comm.tax]);
+    rows.push(['社内', '想定粗利（万円）', m.comm.gross]);
     m.patterns.forEach(function (pt) {
       if (!pt.rows.length) return;
       rows.push(['資金計画', 'パターン' + pt.no + ' 借入総額（万円）', pt.borrowTotal]);
