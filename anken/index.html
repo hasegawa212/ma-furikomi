@@ -552,6 +552,78 @@
   var TEST = /(\?|&)test=1/.test(location.search);
   var nextNo = null, sending = false;
 
+  /* ===== #05_議事録 の文面（GAS の build05Text_ と同一。片方だけ直すとプレビューと投稿がズレる） ===== */
+  var SEP05 = '━━━━━━━━━━━━━━━━━━━━';
+  var WEEKDAYS_JA = ['日','月','火','水','木','金','土'];
+  var SLACK_IDS = {
+    '坂本 塁':'U09KQBSHKHU', '坂本塁':'U09KQBSHKHU', '坂本':'U09KQBSHKHU',
+    '上田 歩':'U08HTURQWBG', '上田歩':'U08HTURQWBG', '上田':'U08HTURQWBG',
+    '嶺田 勝':'U08HHMTRU0N', '嶺田勝':'U08HHMTRU0N', '嶺田':'U08HHMTRU0N',
+    '武田 勇成':'U08K3NMRW8L', '武田勇成':'U08K3NMRW8L', '武田':'U08K3NMRW8L',
+    '藪 龍之輔':'U08KAV12YFK', '藪龍之輔':'U08KAV12YFK', '藪':'U08KAV12YFK',
+    '薮 龍之輔':'U08KAV12YFK', '薮龍之輔':'U08KAV12YFK', '薮':'U08KAV12YFK',
+    '犬塚 淳宏':'U08KN0JCRFS', '犬塚':'U08KN0JCRFS',
+    '小久保 亮子':'U09KVE9H2TZ', '小久保':'U09KVE9H2TZ',
+    '菊池 優心':'U08JKV0K8KZ', '菊池':'U08JKV0K8KZ',
+    '小林 駿':'U08JU85JP54', '小林':'U08JU85JP54',
+    '青木 龍馬':'U08KM2F6VK2', '青木':'U08KM2F6VK2',
+    '長谷川 光':'U09ESD7T79V', '長谷川 徹':'U08GNJZJ9JP', 'kari':'U0ALH2NJUSU'
+  };
+  var TO_ALWAYS = ['<@U08K3NMRW8L>','<@U08HHMTRU0N>','<@U08KAV12YFK>'];
+  function mentionOf(n){
+    var s = String(n || '').trim();
+    if(!s) return '担当未入力';
+    var id = SLACK_IDS[s] || SLACK_IDS[s.replace(/\s/g,'')];
+    return id ? '<@' + id + '>' : s;
+  }
+  function weekdayJa(iso){
+    var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if(!m) return '';
+    return WEEKDAYS_JA[new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()] || '';
+  }
+  function dispDateW(iso){
+    var s = String(iso || '').trim() || todayIso();
+    var base = s.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$1/$2/$3');
+    var w = weekdayJa(s);
+    return base + (w ? '（' + w + '）' : '');
+  }
+  function cicText05(){
+    if(cicState.status === 'ok' && cicState.result && cicState.result.ok){
+      return cicState.result.hasIssues ? cicState.result.summary : '遅れ・A・P・異動なし';
+    }
+    return cicOk() ? '添付あり / 確認済' : '未確認';
+  }
+  function build05Preview(nl, poster, staff, fileNames){
+    var nameFull = (val('nameKanji') || '〇〇') + '様';
+    var comp = val('companionName');
+    var G = [];
+    if (TEST) G.push('【テスト】#05_議事録 本番には投稿していません', '');
+    G.push(SEP05);
+    G.push('*' + nl + '　' + nameFull + '*');
+    G.push(':star: ' + dispDateW(val('submitDate')) + '　担当：' + staff);
+    G.push('', '*投稿者*：' + poster);
+    if(comp) G.push('*同行*：' + comp);
+    G.push('*TO*：' + [mentionOf(staff)].concat(TO_ALWAYS).join('　'));
+    G.push('', '*件名*：' + nl + ' ' + nameFull + ' 案件相談シート提出・銀行選定および審査進行の件');
+    G.push('', '*■ 案件概要*');
+    G.push(nameFull + '（' + valOrSlash('age') + '／' + valOrSlash('family') + '／年収' + valOrSlash('income') + '）の案件相談シートを #04_案件相談シート へ提出しました。');
+    G.push('・希望物件：' + (rVal('propType') || '戸建') + '（' + valOrSlash('desiredPayment') + '）');
+    G.push('・内見状況：' + valOrSlash('viewing'));
+    G.push('', '*■ 書類・確認状況*');
+    G.push('・添付書類：' + (fileNames.length ? fileNames.join('、') + '（' + fileNames.length + '件）' : '未添付'));
+    G.push('・預金エビデンス：' + (evidenceOk() ? '添付あり / 確認済' : 'なし（任意）'));
+    G.push('・CIC：' + cicText05());
+    G.push('・キャッシュバック：' + cbText());
+    G.push('', '*■ 次のアクション*');
+    G.push('・業務部（嶺田・藪）／翌営業日まで');
+    G.push('　投げ先（自社・東洋建設ホーム等）の決定・銀行選定');
+    G.push('・' + staff + '／審査結果受領後');
+    G.push('　金融機関への打診・必要書類の追加回収');
+    G.push('', '*#04投稿*：https://martial-arts-ghd.slack.com/archives/…');
+    G.push('', 'ご確認よろしくお願いいたします。', SEP05);
+    return G.join('\n');
+  }
+
   if (TEST) el('testBadge').className = 'testbadge show';
 
   function gasCall(action, extra, timeoutMs){
@@ -1055,33 +1127,7 @@
       L.push('案件相談シートになります！宜しくお願い致します！');
       el('previewText').textContent = L.join('\n');
     } else {
-      var comp = val('companionName');
-      var G = [
-        '━━━━━━━━━━━━━━━━━━━━',
-        nl + ' ' + (val('nameKanji') || '〇〇') + '様',
-        ':star:' + (sd || 'YYYY/MM/DD') + ' ' + staff,
-        '👤 投稿者：' + poster,
-        'TO：@' + staff + ' @武田 勇成/常務 @嶺田 勝 @藪 龍之輔/業務部（主任）',
-        '',
-        '件名：' + nl + ' ' + (val('nameKanji') || '〇〇') + '様 案件相談シート提出・銀行選定および審査進行の件',
-        '',
-        '内容：',
-        (val('nameKanji') || '〇〇') + '様（' + valOrSlash('age') + '／' + valOrSlash('family') + '／年収' + valOrSlash('income') + '）の案件相談シートを #04_案件相談シート へ提出いたしました。',
-        '・希望物件：' + rVal('propType') + '（' + valOrSlash('desiredPayment') + '）',
-        '・内見状況：' + valOrSlash('viewing'),
-        '・添付書類：' + (fileNames.length ? fileNames.join('・') + '（' + fileNames.length + '件）' : '未添付'),
-        '・預金エビデンス【' + evText + '】',
-        '・キャッシュバック【' + cbText() + '】',
-        '・#04投稿：https://martial-arts-ghd.slack.com/archives/…',
-        '',
-        '【次のアクション】',
-        '・業務部（嶺田・藪）／（翌営業日まで）投げ先（自社・東洋建設ホーム等）決定および銀行選定',
-        '・' + staff + '／（審査結果受領後）金融機関への打診および必要書類の追加回収',
-        '',
-        'ご確認よろしくお願いいたします。',
-        '━━━━━━━━━━━━━━━━━━━━'
-      ];
-      el('previewText').textContent = G.join('\n');
+      el('previewText').textContent = build05Preview(nl, poster, staff, fileNames);
     }
   }
 
