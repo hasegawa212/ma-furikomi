@@ -72,6 +72,12 @@
   .choice{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1.5px solid #cfd8ea;border-radius:10px;background:#fff;cursor:pointer;font-size:13.5px;font-weight:600}
   .choice.on{border-color:var(--navy);background:var(--blue-bg);color:var(--navy)}
   .choice input{margin:0}
+  .choices.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}
+  @media (max-width:360px){ .choices.grid{grid-template-columns:1fr} }
+  .choice small{display:block;font-size:11px;font-weight:400;color:var(--muted);line-height:1.3;margin-top:1px}
+  .choice.on small{color:var(--navy);opacity:.9}
+  .choices.grid .choice{padding:7px 10px;font-size:13px;line-height:1.35}
+  .card.who{border-left:4px solid var(--navy);background:linear-gradient(180deg,#fff,#fbfdff)}
   .subbox{background:#f7faff;border:1.5px solid #cddcf7;border-radius:12px;padding:12px;margin-bottom:12px}
   .subbox.cb{background:#fff8f7;border-color:#f0c3bf}
   .subhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
@@ -138,6 +144,76 @@
 
   <div class="layout">
     <div id="formArea">
+      <!-- 00 だれが出すか（投稿者・担当・同行） -->
+      <div class="card who">
+        <div class="sec"><div class="no">👤</div><h2>投稿者・担当者（だれが出すか）</h2></div>
+
+        <div class="field">
+          <label class="lbl">投稿者名（フォームを打った人）<span class="req">必須</span></label>
+          <div class="choices grid" id="posterChoices">
+            <label class="choice"><input type="radio" name="posterPick" value="小久保 亮子"><span>小久保 亮子<small>総務課長</small></span></label>
+            <label class="choice"><input type="radio" name="posterPick" value="長谷川 光"><span>長谷川 光<small>代表取締役</small></span></label>
+            <label class="choice"><input type="radio" name="posterPick" value="武田 勇成"><span>武田 勇成<small>常務</small></span></label>
+            <label class="choice"><input type="radio" name="posterPick" value="嶺田 勝"><span>嶺田 勝<small>事業本部長</small></span></label>
+            <label class="choice"><input type="radio" name="posterPick" value="野谷 滋"><span>野谷 滋<small>建築取締役</small></span></label>
+            <label class="choice"><input type="radio" name="posterPick" value="上田 歩"><span>上田 歩<small>営業課長</small></span></label>
+            <label class="choice"><input type="radio" name="posterPick" value="坂本 塁"><span>坂本 塁<small>係長</small></span></label>
+            <label class="choice"><input type="radio" name="posterPick" value="小林 駿"><span>小林 駿<small>係長</small></span></label>
+            <label class="choice"><input type="radio" name="posterPick" value="菊池 優心"><span>菊池 優心<small>主任</small></span></label>
+            <label class="choice"><input type="radio" name="posterPick" value="犬塚 淳宏"><span>犬塚 淳宏<small>主任</small></span></label>
+            <label class="choice"><input type="radio" name="posterPick" value="藪 龍之輔"><span>藪 龍之輔<small>業務主任</small></span></label>
+            <label class="choice"><input type="radio" name="posterPick" value="__OTHER__"><span>その他<small>手入力する</small></span></label>
+          </div>
+          <div id="posterOtherWrap" style="display:none;margin-top:8px">
+            <input type="text" id="posterName" placeholder="例：山田 花子" autocomplete="off">
+          </div>
+          <p class="hint">Slack投稿の一番上（@kari の直下）に「👤 投稿者：〇〇」として載ります。</p>
+        </div>
+
+        <div class="field">
+          <label class="lbl">担当営業名<span class="req">必須</span></label>
+          <div class="choices grid" id="staffChoices">
+            <label class="choice"><input type="radio" name="staffPick" value="小久保 亮子"><span>小久保 亮子<small>総務課長</small></span></label>
+            <label class="choice"><input type="radio" name="staffPick" value="長谷川 光"><span>長谷川 光<small>代表取締役</small></span></label>
+            <label class="choice"><input type="radio" name="staffPick" value="武田 勇成"><span>武田 勇成<small>常務</small></span></label>
+            <label class="choice"><input type="radio" name="staffPick" value="嶺田 勝"><span>嶺田 勝<small>事業本部長</small></span></label>
+            <label class="choice"><input type="radio" name="staffPick" value="野谷 滋"><span>野谷 滋<small>建築取締役</small></span></label>
+            <label class="choice"><input type="radio" name="staffPick" value="上田 歩"><span>上田 歩<small>営業課長</small></span></label>
+            <label class="choice"><input type="radio" name="staffPick" value="坂本 塁"><span>坂本 塁<small>係長</small></span></label>
+            <label class="choice"><input type="radio" name="staffPick" value="小林 駿"><span>小林 駿<small>係長</small></span></label>
+            <label class="choice"><input type="radio" name="staffPick" value="菊池 優心"><span>菊池 優心<small>主任</small></span></label>
+            <label class="choice"><input type="radio" name="staffPick" value="犬塚 淳宏"><span>犬塚 淳宏<small>主任</small></span></label>
+            <label class="choice"><input type="radio" name="staffPick" value="藪 龍之輔"><span>藪 龍之輔<small>業務主任</small></span></label>
+            <label class="choice"><input type="radio" name="staffPick" value="__OTHER__"><span>その他<small>手入力する</small></span></label>
+          </div>
+          <div id="staffOtherWrap" style="display:none;margin-top:8px">
+            <input type="text" id="staffName" placeholder="例：佐藤" autocomplete="off">
+          </div>
+          <p class="hint">この案件の担当者（一般社員の方は「その他」から入力）。スレッド2投目・#05議事録に載ります。</p>
+        </div>
+
+        <div class="field">
+          <label class="lbl">同行者（単独なら空欄）<span class="opt">任意</span></label>
+          <div class="choices grid" id="companionChoices">
+            <label class="choice on"><input type="radio" name="companionPick" value="" checked><span>単独<small>同行なし</small></span></label>
+            <label class="choice"><input type="radio" name="companionPick" value="小久保 亮子"><span>小久保 亮子<small>総務課長</small></span></label>
+            <label class="choice"><input type="radio" name="companionPick" value="長谷川 光"><span>長谷川 光<small>代表取締役</small></span></label>
+            <label class="choice"><input type="radio" name="companionPick" value="武田 勇成"><span>武田 勇成<small>常務</small></span></label>
+            <label class="choice"><input type="radio" name="companionPick" value="嶺田 勝"><span>嶺田 勝<small>事業本部長</small></span></label>
+            <label class="choice"><input type="radio" name="companionPick" value="野谷 滋"><span>野谷 滋<small>建築取締役</small></span></label>
+            <label class="choice"><input type="radio" name="companionPick" value="上田 歩"><span>上田 歩<small>営業課長</small></span></label>
+            <label class="choice"><input type="radio" name="companionPick" value="坂本 塁"><span>坂本 塁<small>係長</small></span></label>
+            <label class="choice"><input type="radio" name="companionPick" value="小林 駿"><span>小林 駿<small>係長</small></span></label>
+            <label class="choice"><input type="radio" name="companionPick" value="菊池 優心"><span>菊池 優心<small>主任</small></span></label>
+            <label class="choice"><input type="radio" name="companionPick" value="犬塚 淳宏"><span>犬塚 淳宏<small>主任</small></span></label>
+            <label class="choice"><input type="radio" name="companionPick" value="藪 龍之輔"><span>藪 龍之輔<small>業務主任</small></span></label>
+            <label class="choice"><input type="radio" name="companionPick" value="__OTHER__"><span>その他<small>手入力する</small></span></label>
+          </div>
+          <input type="text" id="companionName" placeholder="単独 / 同行：武田" style="margin-top:8px" autocomplete="off">
+          <p class="hint">上から選ぶと下の欄に入ります。直接手入力もできます（単独なら空欄）。</p>
+        </div>
+      </div>
+
       <!-- 01 -->
       <div class="card">
         <div class="sec"><div class="no">1</div><h2>基本情報・支給区分</h2></div>
@@ -413,20 +489,10 @@
           </div>
         </div>
 
-        <div class="row2">
-          <div class="field">
-            <label class="lbl">顧客No.</label>
-            <input type="text" id="custNo" placeholder="自動採番（読み込み中…）">
-            <p class="hint" id="custNoHint">空欄なら自動採番。既存のお客様は「No.406」のように指定できます。</p>
-          </div>
-          <div class="field">
-            <label class="lbl">担当営業名<span class="req">必須</span></label>
-            <input type="text" id="staffName" placeholder="坂本">
-          </div>
-        </div>
         <div class="field">
-          <label class="lbl">同行者（単独なら空欄）</label>
-          <input type="text" id="companionName" placeholder="単独 / 同行：武田">
+          <label class="lbl">顧客No.</label>
+          <input type="text" id="custNo" placeholder="自動採番（読み込み中…）">
+          <p class="hint" id="custNoHint">空欄なら自動採番。既存のお客様は「No.406」のように指定できます。</p>
         </div>
       </div>
     </div>
@@ -651,6 +717,26 @@
     });
   });
 
+  /* ===== 人を選ぶ（投稿者・担当営業・同行者）===== */
+  function bindPersonPicker(radioName, inputId, wrapId){
+    document.querySelectorAll('input[name="'+radioName+'"]').forEach(function(r){
+      r.addEventListener('change', function(){
+        var inp = el(inputId), wrap = wrapId ? el(wrapId) : null;
+        if(this.value === '__OTHER__'){
+          if(wrap) wrap.style.display = 'block';
+          if(inp){ inp.value = ''; try{ inp.focus(); }catch(e){} }
+        } else {
+          if(wrap) wrap.style.display = 'none';
+          if(inp) inp.value = this.value;
+        }
+        renderPreview();
+      });
+    });
+  }
+  bindPersonPicker('posterPick', 'posterName', 'posterOtherWrap');
+  bindPersonPicker('staffPick', 'staffName', 'staffOtherWrap');
+  bindPersonPicker('companionPick', 'companionName', null);
+
   /* ===== CB ===== */
   function syncCb(){
     var yes = rVal('cbStatus') === 'あり';
@@ -865,6 +951,8 @@
     if(!val('viewing')) warns.push('「次回内見予定日／内見状況」が未入力です（原則：内見後に提出）');
     if(!cicOk()) warns.push('CIC（本人開示）の添付・確認がありません（送信できません）');
     if(!attachedFiles.length) warns.push('必要書類が未添付です（1件以上必須）');
+    if(!val('posterName')) warns.push('投稿者名（フォームを打った人）が未選択です（必須）');
+    if(!val('staffName')) warns.push('担当営業名が未選択です（必須）');
     if(!el('cbFinalAck').checked) warns.push('キャッシュバック「最終受付・後出し不可」の確認チェックが未入力です');
     if(rVal('cbStatus') === 'あり' && !val('cbAmount')) warns.push('キャッシュバック金額が未入力です');
 
@@ -894,11 +982,14 @@
     var fileNames = attachedFiles.map(function(f){ return f.name; });
     var evText = evidenceOk() ? '添付あり' : 'なし（任意）';
     var nl = noLabel();
+    var poster = val('posterName') || '未選択';
+    var staff = val('staffName') || '担当未入力';
 
     if(activeTab === '04'){
       var L = [];
       if (TEST) L.push('【テスト送信】※本番の #04_案件相談シート には投稿していません');
       L.push('@kari');
+      L.push('👤 投稿者：' + poster);
       L.push('');
       L.push(sd || 'YYYY/MM/DD');
       L.push('お世話になっております。');
@@ -957,18 +1048,19 @@
       if(fileNames.length){ L.push(''); L.push('【添付ファイル（' + fileNames.length + '件）】' + fileNames.join(' / ')); }
       L.push('');
       L.push('--- スレッド2投目 ---');
+      L.push('👤 投稿者：' + poster);
       L.push(sd + ' @嶺田 勝');
       L.push('お客様名：' + (val('nameKanji') || '〇〇') + '様');
-      L.push((val('companionName') ? '同行：' + val('companionName') : '単独') + '：' + (val('staffName') || '担当'));
+      L.push((val('companionName') ? '同行：' + val('companionName') : '単独') + '：' + staff);
       L.push('案件相談シートになります！宜しくお願い致します！');
       el('previewText').textContent = L.join('\n');
     } else {
-      var staff = val('staffName') || '担当未入力';
       var comp = val('companionName');
       var G = [
         '━━━━━━━━━━━━━━━━━━━━',
         nl + ' ' + (val('nameKanji') || '〇〇') + '様',
         ':star:' + (sd || 'YYYY/MM/DD') + ' ' + staff,
+        '👤 投稿者：' + poster,
         'TO：@' + staff + ' @武田 勇成/常務 @嶺田 勝 @藪 龍之輔/業務部（主任）',
         '',
         '件名：' + nl + ' ' + (val('nameKanji') || '〇〇') + '様 案件相談シート提出・銀行選定および審査進行の件',
@@ -1010,6 +1102,16 @@
     el('license').value = '無';
     el('carModel').value = '無';
     el('cbFinalAck').checked = false;
+    document.querySelectorAll('input[name="posterPick"],input[name="staffPick"]').forEach(function(r){
+      r.checked = false;
+      var c = r.closest('.choice'); if(c) c.classList.remove('on');
+    });
+    document.querySelectorAll('input[name="companionPick"]').forEach(function(r){
+      r.checked = (r.value === '');
+      var c = r.closest('.choice'); if(c) c.classList.toggle('on', r.value === '');
+    });
+    el('posterOtherWrap').style.display = 'none';
+    el('staffOtherWrap').style.display = 'none';
     document.querySelectorAll('#docChecks input').forEach(function(c){ c.checked = false; });
     debts = [];
     bankBals = [{ bank: '', amount: '' }];
@@ -1073,12 +1175,13 @@
       cicParsed: (cicState.status === 'ok' && !!cicState.result && cicState.result.ok),
       custNo: val('custNo'),
       staffName: val('staffName'),
+      posterName: val('posterName'),
       companionName: val('companionName')
     };
   }
 
   function requiredMissing(p){
-    var need = [['nameKanji','お客様氏名'],['nameKana','フリガナ（全角カナ）'],['birthDate','生年月日'],['phone','携帯番号'],['family','家族構成'],['address','現住所'],
+    var need = [['posterName','投稿者名（フォームを打った人）'],['nameKanji','お客様氏名'],['nameKana','フリガナ（全角カナ）'],['birthDate','生年月日'],['phone','携帯番号'],['family','家族構成'],['address','現住所'],
       ['company','勤務先名称'],['companyAddr','勤務先住所'],['tenure','勤続年数'],['income','年収'],['rentSelf','現在の家賃'],
       ['rentCompany','会社負担'],['viewing','内見状況・次回内見予定日'],['desiredPayment','希望収支'],['mainBank','メイン口座'],
       ['industry','業種'],['jobDesc','業務内容'],['retirement','定年・退職金'],['education','最終学歴'],['parentsAddr','ご実家所在地'],
@@ -1126,6 +1229,7 @@
     var label = noLabel();
     var msg = (TEST ? '【テスト送信】#98_アプリテスト へ送信します。' : 'この内容で送信します。') + '\n\n' +
       label + '／' + p.nameKanji + '様\n' +
+      '・投稿者：' + (p.posterName || '未選択') + '\n' +
       '・キャッシュバック：' + cbText() + '\n' +
       '・添付：' + attachedFiles.length + '件\n\n' +
       (TEST ? '' : '#04_案件相談シート と #05_議事録 に自動投稿されます。よろしいですか？');
@@ -1158,6 +1262,7 @@
         : '<b>#04_案件相談シート</b> に必要書類付きで投稿し、<b>#05_議事録</b> に議事録を自動投稿しました。') + warnHtml;
       var kv = [];
       kv.push(['顧客No.', res.noLabel]);
+      kv.push(['投稿者', p.posterName || '未選択']);
       kv.push(['担当', p.staffName + (p.companionName ? '（同行：' + p.companionName + '）' : '（単独）')]);
       kv.push(['キャッシュバック', cbText()]);
       kv.push(['添付', (res.files || []).join(' / ') + '（' + (res.uploaded || 0) + '件をSlack添付）']);
