@@ -654,11 +654,12 @@ def test_flow_page_mobile():
             el = steps.nth(i)
             check(el.get_attribute("data-step") == str(i), "STEP%s の順番が違います" % i)
             t = el.inner_text()
-            for label in ("誰が", "何をするか", "どのくらい", "必要書類", "ここでのポイント"):
+            for label in ("誰が", "何をするか", "どのくらい", "必要書類", "ポイント"):
                 check(label in t, "STEP%s に「%s」がありません" % (i, label))
             check(el.locator(".who span:not(.wl)").count() >= 1, "STEP%s に担当（誰が）がありません" % i)
             check(el.locator(".point").count() == 1, "STEP%s のポイント欄が1つではありません" % i)
         steps_text = page.locator("#steps").inner_text()
+        check("ここでのポイント" in steps_text, "STEPの流れの説明に「ここでのポイント」がありません")
         for token in ("営業", "お客様", "当社", "3か月有効", "物件収支計算書", "Web口座開設",
                       "印紙代0円", "直接振込", "132,000円"):
             check(token in steps_text, "STEPの流れに「%s」がありません" % token)
