@@ -17,7 +17,10 @@
     同意3つ → 入力1/2 → 入力2/2 → 確認 → Slack送信 → STEP5 完了
  5. 必須未入力エラー、二重送信防止、送信失敗→再送、API未設定時の案内
  6. スマホ幅 390x844 で横はみ出し0px・コンソール/ページエラー0件
+ 7. files/ の全6ファイル（見積書・物件収支計算書・個人返済余力）の存在と HTTP 200
+ 8. flow.html（初心者向け 審査期間と流れ）の3商品期間・STEP0〜5・NG注意点・資料リンク
 """
+import zipfile
 import atexit
 import json
 import os
@@ -36,6 +39,29 @@ INDEX = os.path.join(HERE, "index.html")
 CONFIG = os.path.join(HERE, "config.js")
 GAS = os.path.join(HERE, "gas", "Code.gs")
 APPSSCRIPT = os.path.join(HERE, "gas", "appsscript.json")
+FLOW = os.path.join(HERE, "flow.html")
+
+# files/ に同梱して公開する6ファイル（拡張子ごとの先頭シグネチャ）
+FILES6 = [
+    ("滋賀銀行_リフォーム見積書フォーマット.xlsx", b"PK"),
+    ("滋賀銀行_リフォーム見積書フォーマット_見本.pdf", b"%PDF"),
+    ("滋賀銀行_物件収支計算書フォーマット.xlsx", b"PK"),
+    ("滋賀銀行_物件収支計算書フォーマット_見本.pdf", b"%PDF"),
+    ("滋賀銀行_個人返済余力・資金計画表.xlsx", b"PK"),
+    ("滋賀銀行_個人返済余力・資金計画表_見本.pdf", b"%PDF"),
+]
+
+# index.html に追加した資金・収支表のDLリンク（id, href, ボタン文言に含まれる語）
+FUND_LINKS = [
+    ("dlShushiExcel", "./files/滋賀銀行_物件収支計算書フォーマット.xlsx", "物件収支計算書"),
+    ("dlShushiPdf", "./files/滋賀銀行_物件収支計算書フォーマット_見本.pdf", "物件収支の見本"),
+    ("dlHensaiExcel", "./files/滋賀銀行_個人返済余力・資金計画表.xlsx", "返済余力・資金計画表"),
+    ("dlHensaiPdf", "./files/滋賀銀行_個人返済余力・資金計画表_見本.pdf", "返済余力の見本"),
+]
+
+# flow.html の期間目安（3商品・口座開設）
+PERIOD_TOKENS = ["2〜3営業日", "約10日", "1〜1.5か月", "当日〜2営業日",
+                 "約3日〜1週間", "最短数日〜1週間", "7〜10日"]
 
 CHANNEL_NAME = "#21_住宅ローン審査報告"
 CHANNEL_ID = "C0AT4FQ4SQP"
@@ -477,6 +503,219 @@ def test_estimate_files_and_links():
             check(body[:len(magic)] == magic, "%s の取得内容が壊れています" % name)
 
 
+def test_six_files_exist_and_http200():
+    """files/ の全6ファイル（見積書・物件収支・返済余力）の実体と配信"""
+    files_dir = os.path.join(HERE, "files")
+    check(os.path.isdir(files_dir), "files/ ディレクトリがありません")
+    check(len(FILES6) == 6, "検証対象が6ファイルではありません: %s" % len(FILES6))
+    for name, magic in FILES6:
+        path = os.path.join(files_dir, name)
+        check(os.path.isfile(path), "ファイルがありません: files/" + name)
+        size = os.path.getsize(path)
+        check(size > 5000, "%s が小さすぎます: %s bytes" % (name, size))
+        with open(path, "rb") as f:
+            check(f.read(len(magic)) == magic, "%s のシグネチャが違います" % name)
+        if name.endswith(".xlsx"):
+            with zipfile.ZipFile(path) as z:
+                check(z.testzip() is None, "%s が壊れています" % name)
+                names = z.namelist()
+                check("xl/workbook.xml" in names, "%s がExcelブックではありません" % name)
+                check(any(n.startswith("xl/worksheets/sheet") for n in names),
+                      "%s にワークシートがありません" % name)
+        else:
+            with open(path, "rb") as f:
+                f.seek(max(0, size - 4096))
+                tail = f.read()
+            check(b"%%EOF" in tail, "%s がPDFとして終端していません" % name)
+            with open(path, "rb") as f:
+                head = f.read()
+            check(b"/Page" in head, "%s にページがありません" % name)
+
+    st = boot()
+    for name, magic in FILES6:
+        url = st["base"] + "/files/" + urllib.parse.quote(name)
+        with urllib.request.urlopen(url, timeout=20) as res:
+            body = res.read()
+            check(res.status == 200, "%s が HTTP %s です" % (name, res.status))
+        check(len(body) == os.path.getsize(os.path.join(files_dir, name)),
+              "%s の取得サイズが違います: %s" % (name, len(body)))
+        check(body[:len(magic)] == magic, "%s の取得内容が壊れています" % name)
+
+
+def test_index_flow_and_fund_links():
+    """index.html: 初心者向け流れボタン + 資金・収支表4種のDLリンク"""
+    page, errors, ctx = new_page()
+    try:
+        btn = page.locator("#flowBtn")
+        check(btn.count() == 1, "「初心者向け：審査期間と流れを見る」ボタン #flowBtn がありません")
+        check(btn.first.is_visible(), "#flowBtn が表示されていません")
+        check(btn.first.get_attribute("href") == "./flow.html",
+              "#flowBtn のhrefが違います: %s" % btn.first.get_attribute("href"))
+        btntext = btn.first.inner_text()
+        check("初心者向け" in btntext and "審査期間と流れ" in btntext, "#flowBtn の文言が違います: %s" % btntext)
+        # ヘッダー直下（STEPバーより前）にあること
+        check(page.locator("header.top #flowBtn").count() == 1, "#flowBtn がヘッダー内にありません")
+
+        box = page.locator("#fundFiles")
+        check(box.count() == 1, "資金・収支表フォーマット欄 #fundFiles がありません")
+        check(box.first.is_visible(), "#fundFiles が表示されていません")
+        check(page.locator("#guide #fundFiles").count() == 1, "#fundFiles がガイド枠の中にありません")
+        check(page.locator("#guide #estimateFiles").count() == 1, "見積書欄が消えています")
+        # 見積書欄の下に並ぶ
+        y_est = page.locator("#estimateFiles").first.bounding_box()["y"]
+        y_fund = box.first.bounding_box()["y"]
+        check(y_fund > y_est, "#fundFiles が見積書欄より上にあります")
+
+        for eid, href, label in FUND_LINKS:
+            el = page.locator("#" + eid)
+            check(el.count() == 1, "DLリンク #%s がありません" % eid)
+            check(el.first.is_visible(), "#%s が表示されていません" % eid)
+            check(el.first.get_attribute("href") == href,
+                  "#%s のhrefが違います: %s" % (eid, el.first.get_attribute("href")))
+            check(label in el.first.inner_text(), "#%s の文言に「%s」がありません" % (eid, label))
+        check(page.locator("#dlShushiExcel").first.get_attribute("download") is not None,
+              "物件収支のExcelに download 属性がありません")
+        check(page.locator("#dlHensaiExcel").first.get_attribute("download") is not None,
+              "返済余力のExcelに download 属性がありません")
+
+        notes = page.locator("#fundNotes")
+        check(notes.count() == 1 and notes.first.is_visible(), "#fundNotes（使い分け）がありません")
+        ntext = notes.first.inner_text()
+        for token in ("物件収支計算書", "収益物件", "返済余力", "DTI", "チェックリスト"):
+            check(token in ntext, "使い分けの説明に「%s」がありません" % token)
+
+        # ガイド内なので入力欄・payload に混ざらない
+        check(page.locator("#guide input, #guide textarea, #guide select").count() == 0,
+              "ガイド内に入力欄ができています")
+        check("資金・収支表フォーマット" not in page.locator("#screen").inner_text(),
+              "資金・収支表の欄がSTEP画面に出ています")
+        check(overflow_px(page) == 0, "資金・収支表欄で横はみ出し %spx" % overflow_px(page))
+
+        # リフォームローンに切り替えても見えている
+        page.locator('[data-product="home"]').click()
+        check(page.locator("#fundFiles").first.is_visible(), "リフォーム選択時に資金・収支表欄が消えています")
+        check(page.locator("[data-product]").count() == 3, "商品切替ボタンが消えています")
+
+        # リンクの行き来（flow.html へ → 戻る）
+        page.locator("#flowBtn").click()
+        page.wait_for_url("**/flow.html", timeout=8000)
+        check("審査期間と流れ" in page.title(), "流れページに遷移していません: %s" % page.title())
+        page.locator("#backTop").click()
+        page.wait_for_url("**/index.html*", timeout=8000)
+        check(page.locator("h2:has-text('STEP1')").count() == 1, "戻った先が申込フォームではありません")
+        check(not errors, "コンソール/ページエラー: %s" % errors)
+    finally:
+        ctx.close()
+
+
+def test_flow_page_mobile():
+    """flow.html: 390x844 でエラー0・はみ出し0、3商品期間・STEP0〜5・NG注意点・資料"""
+    check(os.path.isfile(FLOW), "flow.html がありません: " + FLOW)
+    src = open(FLOW, encoding="utf-8").read()
+    check('name="robots" content="noindex' in src, "flow.html に noindex 指定がありません")
+    check("script.google.com" not in src, "flow.html にGASのURLが含まれています")
+    check(not re.search(r"xox[baprs]-", src), "flow.html にSlack Tokenらしき文字列")
+
+    st = boot()
+    ctx = st["browser"].new_context(viewport={"width": 390, "height": 844})
+    page = ctx.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append("pageerror: " + str(e)))
+    page.on("console", lambda m: errors.append("console.error: " + m.text) if m.type == "error" else None)
+    try:
+        res = page.goto(st["base"] + "/flow.html", wait_until="load")
+        check(res is None or res.status == 200, "flow.html が HTTP %s です" % (res.status if res else "?"))
+        check("審査期間と流れ" in page.title(), "タイトルが違います: %s" % page.title())
+        check("初心者向け" in page.title(), "タイトルに「初心者向け」がありません")
+        check(page.locator("h1").count() == 1, "h1 が1つではありません")
+        check(overflow_px(page) == 0, "390px幅で横はみ出し %spx" % overflow_px(page))
+
+        body = page.locator("body").inner_text()
+        for token in PERIOD_TOKENS:
+            check(token in body, "期間の目安「%s」が表示されていません" % token)
+        for token in ("不動産担保型", "リフォーム", "フリーローン", "仮審査", "本審査", "実行"):
+            check(token in body, "「%s」が表示されていません" % token)
+
+        # ① 比較表（4列・3商品）
+        cmp = page.locator("table.cmp")
+        check(cmp.count() == 1, "商品別の比較表がありません")
+        check(cmp.first.is_visible(), "比較表が表示されていません")
+        check(cmp.locator("thead th").count() == 4, "比較表の見出しが4列ではありません")
+        check(cmp.locator("tbody tr").count() == 3, "比較表の商品が3行ではありません")
+        check(cmp.locator("tbody td[data-label]").count() == 9, "比較表のセルに項目名（data-label）がありません")
+        check(not cmp.locator("thead").is_visible(), "390px幅で4列見出しが表示されたままです（カード表示になっていない）")
+        disp = cmp.locator("tbody tr").first.evaluate("e => getComputedStyle(e).display")
+        check(disp == "block", "390px幅で比較表がカード表示になっていません: %s" % disp)
+
+        # ② STEP0〜5
+        steps = page.locator("#steps .step")
+        check(steps.count() == 6, "STEPが6件（0〜5）ではありません: %s" % steps.count())
+        for i in range(6):
+            el = steps.nth(i)
+            check(el.get_attribute("data-step") == str(i), "STEP%s の順番が違います" % i)
+            t = el.inner_text()
+            for label in ("誰が", "何をするか", "どのくらい", "必要書類", "ここでのポイント"):
+                check(label in t, "STEP%s に「%s」がありません" % (i, label))
+            check(el.locator(".who span:not(.wl)").count() >= 1, "STEP%s に担当（誰が）がありません" % i)
+            check(el.locator(".point").count() == 1, "STEP%s のポイント欄が1つではありません" % i)
+        steps_text = page.locator("#steps").inner_text()
+        for token in ("営業", "お客様", "当社", "3か月有効", "物件収支計算書", "Web口座開設",
+                      "印紙代0円", "直接振込", "132,000円"):
+            check(token in steps_text, "STEPの流れに「%s」がありません" % token)
+
+        # ③ NG・注意点
+        ng = page.locator("#ng")
+        check(ng.count() == 1 and ng.first.is_visible(), "NG・注意点のセクションがありません")
+        ngtext = ng.first.inner_text()
+        for token in ("同時申込", "マイページ", "閉鎖", "CIC", "20年", "10年",
+                      "一式", "事業用", "転売", "3か月有効"):
+            check(token in ngtext, "NG・注意点に「%s」がありません" % token)
+        check(ng.locator("[data-ng]").count() >= 4, "NG項目が少なすぎます: %s" % ng.locator("[data-ng]").count())
+
+        # ④ 関連資料（6ファイル）
+        files_box = page.locator("#flowFiles")
+        check(files_box.count() == 1 and files_box.first.is_visible(), "関連資料の欄がありません")
+        hrefs = files_box.locator("a").evaluate_all("els => els.map(e => e.getAttribute('href'))")
+        for name, _ in FILES6:
+            check("./files/" + name in hrefs, "関連資料に %s のリンクがありません" % name)
+
+        # 戻りリンク（上下）
+        for bid in ("backTop", "backBottom"):
+            b = page.locator("#" + bid)
+            check(b.count() == 1, "戻りリンク #%s がありません" % bid)
+            check(b.first.get_attribute("href") == "./index.html", "#%s のhrefが違います" % bid)
+            check("申込フォームに戻る" in b.first.inner_text(), "#%s の文言が違います" % bid)
+
+        check(not errors, "コンソール/ページエラー: %s" % errors)
+    finally:
+        ctx.close()
+
+
+def test_flow_page_desktop():
+    """flow.html: PC幅でも崩れない（はみ出し0・本文幅が読みやすい範囲）"""
+    st = boot()
+    ctx = st["browser"].new_context(viewport={"width": 1280, "height": 900})
+    page = ctx.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append("pageerror: " + str(e)))
+    page.on("console", lambda m: errors.append("console.error: " + m.text) if m.type == "error" else None)
+    try:
+        page.goto(st["base"] + "/flow.html", wait_until="load")
+        check(overflow_px(page) == 0, "1280px幅で横はみ出し %spx" % overflow_px(page))
+        box = page.locator(".wrap").first.bounding_box()
+        check(box["width"] <= 820, "PC幅で本文が広がりすぎています: %spx" % box["width"])
+        check(abs((box["x"] + box["width"] / 2) - 640) <= 8, "本文が中央に寄っていません: x=%s w=%s" % (box["x"], box["width"]))
+        check(page.locator("table.cmp thead th").count() == 4, "PC幅で比較表の列が崩れています")
+        check(page.locator("table.cmp thead").is_visible(), "PC幅で比較表の見出しが消えています")
+        disp = page.locator("table.cmp tbody tr").first.evaluate("e => getComputedStyle(e).display")
+        check(disp == "table-row", "PC幅で比較表が表形式になっていません: %s" % disp)
+        # スマホ幅（390）でも比較表・STEPが同じだけ見える
+        check(page.locator("#steps .step").count() == 6, "STEPが6件ではありません")
+        check(not errors, "コンソール/ページエラー: %s" % errors)
+    finally:
+        ctx.close()
+
+
 def test_frontend_loads_without_errors():
     page, errors, ctx = new_page()
     try:
@@ -848,6 +1087,10 @@ TESTS = [
     test_no_secrets_in_frontend,
     test_guide_rules_present,
     test_estimate_files_and_links,
+    test_six_files_exist_and_http200,
+    test_index_flow_and_fund_links,
+    test_flow_page_mobile,
+    test_flow_page_desktop,
     test_frontend_loads_without_errors,
     test_config_js_is_loadable,
     test_gas_syntax_and_unit_tests,

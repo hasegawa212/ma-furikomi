@@ -181,6 +181,22 @@ a{color:var(--blue);font-weight:700}
 .guide .dlnotes{margin:10px 0 0; padding:8px 10px; background:#fff8e6; border:1px solid #ecd9a8; border-radius:4px}
 .guide .dlnotes ul{margin:4px 0 0}
 .guide .dlnotes li{color:#4a3a12}
+.guide .fundgrp{margin:10px 0 0; padding-top:9px; border-top:1px dashed #e0c37a}
+.guide .fundgrp:first-of-type{border-top:none; padding-top:0}
+.guide .fundt{font-size:12.5px; font-weight:800; color:#8a5a00; margin:0 0 5px; line-height:1.45}
+.guide .fundt .ftag{
+  display:inline-block; margin-left:5px; background:#fff3d1; border:1px solid #e0c37a; color:#8a5a00;
+  font-size:10.5px; font-weight:700; padding:1px 6px; border-radius:3px; white-space:nowrap; vertical-align:1px;
+}
+.flowbtn{
+  display:flex; align-items:center; gap:9px; margin:12px 0 0; padding:11px 13px;
+  background:var(--blue); color:#fff; text-decoration:none; border-radius:8px;
+  box-shadow:0 2px 0 var(--blue-d); line-height:1.3;
+}
+.flowbtn:active{background:var(--blue-d); box-shadow:none; transform:translateY(1px)}
+.flowbtn .fi{font-size:20px; flex:0 0 auto}
+.flowbtn .ft{display:block; font-size:14.5px; font-weight:800}
+.flowbtn .ft small{display:block; font-size:11.5px; font-weight:600; opacity:.92; margin-top:3px; line-height:1.35}
 @media print{
   .tape,.products,.steps,.actions,.copybar,header.top,#footnote,.sendbox{display:none!important}
   body{background:#fff;padding:0}
@@ -213,6 +229,12 @@ a{color:var(--blue);font-weight:700}
       <small>項目・順番は本番と同じ／ロゴと送信機能はありません</small>
     </div>
   </div>
+
+  <a class="flowbtn" id="flowBtn" href="./flow.html">
+    <span class="fi">📖</span>
+    <span class="ft">初心者向け：審査期間と流れを見る<small>仮審査→本審査→実行の日数・書類・注意点</small></span>
+  </a>
+
   <div class="products" id="products"></div>
 
   <details class="guide" id="guide" open>
@@ -238,6 +260,35 @@ a{color:var(--blue);font-weight:700}
           <li><b>「一式」禁止</b>：工事箇所・数量・単価・規格を分けて書く</li>
           <li><b>NGワード禁止</b>：「事業用」「転売」「家具家電」「現金手渡し」等は書かない</li>
           <li><b>物件・口座明記</b>：対象物件住所（収益物件は自己所有のみ）と当社振込先口座を必ず記載</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="dlbox" id="fundFiles">
+      <div class="dlh">資金・収支表フォーマット（滋賀銀行 審査用・2種）</div>
+
+      <div class="fundgrp">
+        <div class="fundt">物件収支計算書フォーマット<span class="ftag">不動産担保型・収益物件購入</span></div>
+        <div class="dllinks">
+          <a class="dlbtn" id="dlShushiExcel" href="./files/滋賀銀行_物件収支計算書フォーマット.xlsx" download="滋賀銀行_物件収支計算書フォーマット.xlsx" data-fund-file="shushi-xlsx">📥 物件収支計算書（Excel）</a>
+          <a class="dlbtn pdf" id="dlShushiPdf" href="./files/滋賀銀行_物件収支計算書フォーマット_見本.pdf" target="_blank" rel="noopener" data-fund-file="shushi-pdf">📄 物件収支の見本（PDF）</a>
+        </div>
+      </div>
+
+      <div class="fundgrp">
+        <div class="fundt">個人返済余力・資金計画表<span class="ftag">無担保リフォーム／フリーローン</span></div>
+        <div class="dllinks">
+          <a class="dlbtn" id="dlHensaiExcel" href="./files/滋賀銀行_個人返済余力・資金計画表.xlsx" download="滋賀銀行_個人返済余力・資金計画表.xlsx" data-fund-file="hensai-xlsx">📥 返済余力・資金計画表（Excel）</a>
+          <a class="dlbtn pdf" id="dlHensaiPdf" href="./files/滋賀銀行_個人返済余力・資金計画表_見本.pdf" target="_blank" rel="noopener" data-fund-file="hensai-pdf">📄 返済余力の見本（PDF）</a>
+        </div>
+      </div>
+
+      <div class="dlnotes" id="fundNotes">
+        <div class="dlh">📌 2つの表の使い分け</div>
+        <ul>
+          <li><b>物件収支計算書</b>：不動産担保型で収益物件を買うとき。仮審査が低く出た・担保評価を上げたいときに出す</li>
+          <li><b>個人返済余力・資金計画表</b>：無担保リフォーム・フリーローンのとき。返済負担率（DTI）は30%以下が目安</li>
+          <li>どちらも「提出前チェックリスト」シート付き。提出前に全項目を確認</li>
         </ul>
       </div>
     </div>

@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>滋賀銀行 ジャストサポート 審査期間と流れ（初心者向け）｜社内用</title>
+<style>
+:root{
+  --blue:#0d6fb4; --blue-d:#0a4f82; --blue-l:#e8f2fa; --blue-xl:#f2f8fd;
+  --ink:#1b2a38; --gray:#5c6b78; --line:#c8d5e1; --bg:#eef3f8;
+  --req:#d97706; --red:#c0392b; --ok:#157a4a;
+  --radius:6px;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:Pretendard,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:15px; line-height:1.6;
+  padding-bottom:calc(40px + env(safe-area-inset-bottom));
+}
+.tape{
+  position:sticky; top:0; z-index:50;
+  background:#b42318; color:#fff; text-align:center;
+  font-size:12.5px; font-weight:700; letter-spacing:.02em;
+  padding:7px 10px;
+}
+.wrap{max-width:780px; margin:0 auto; padding:0 10px}
+header.top{
+  background:#fff; border-bottom:3px solid var(--blue);
+  padding:14px 0 12px; margin-bottom:10px;
+}
+.brand{display:flex; align-items:center; gap:10px}
+.brand .mark{
+  width:38px;height:38px;border-radius:8px;background:var(--blue);
+  color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex:0 0 38px;
+}
+.brand h1{font-size:17px;margin:0;line-height:1.3}
+.brand small{display:block;color:var(--gray);font-size:11.5px;font-weight:600;margin-top:3px}
+.backlink{
+  display:inline-flex; align-items:center; gap:4px; margin:12px 0 0;
+  background:#fff; border:1px solid var(--line); color:var(--blue-d);
+  text-decoration:none; font-size:13px; font-weight:700;
+  padding:9px 14px; border-radius:999px;
+}
+.backlink:active{background:var(--blue-l)}
+.summary{
+  display:grid; grid-template-columns:1fr; gap:8px; margin:0 0 12px;
+}
+.summary .card{
+  background:#fff; border:1px solid var(--line); border-left:5px solid var(--blue);
+  border-radius:var(--radius); padding:10px 12px;
+}
+.summary .card b{display:block; font-size:12.5px; color:var(--gray); font-weight:700}
+.summary .card span{display:block; font-size:15px; font-weight:800; color:var(--blue-d); line-height:1.35; margin-top:2px}
+.summary .card.fast{border-left-color:var(--ok)}
+.summary .card.fast span{color:var(--ok)}
+.summary .card.warn{border-left-color:var(--req)}
+.summary .card.warn span{color:#8a5a00}
+
+section{
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+  margin:0 0 12px; overflow:hidden;
+}
+section > h2{
+  margin:0; background:var(--blue); color:#fff; font-size:15px; padding:10px 14px; font-weight:700;
+}
+section .inner{padding:12px 12px 14px}
+.lead{margin:0 0 10px; font-size:13px; color:var(--gray)}
+.lead b{color:var(--red)}
+
+/* ① 比較表（PC=4列テーブル／スマホ=商品ごとのカードに切替） */
+table.cmp{width:100%; border-collapse:collapse; table-layout:fixed; font-size:13px}
+table.cmp th, table.cmp td{border:1px solid var(--line); padding:9px 6px; vertical-align:middle; text-align:center; line-height:1.4}
+table.cmp thead th{background:var(--blue-l); color:var(--blue-d); font-size:12px}
+table.cmp tbody th{background:var(--blue-xl); text-align:left; font-size:12.5px; color:var(--ink); font-weight:800}
+table.cmp td b{display:block; color:var(--blue-d); font-size:13px; line-height:1.35}
+table.cmp .sm{display:block; font-size:10.5px; color:var(--gray); font-weight:600; margin-top:2px; line-height:1.35}
+table.cmp col.c1{width:30%}
+table.cmp col.c2{width:22%}
+table.cmp col.c3{width:24%}
+table.cmp col.c4{width:24%}
+table.cmp .tag{display:inline-block; font-size:10.5px; font-weight:700; color:#fff; background:var(--gray); border-radius:3px; padding:1px 5px; margin:0 4px 2px 0}
+table.cmp .tag.fast{background:var(--ok)}
+@media (max-width:559px){
+  table.cmp{display:block; border:none; table-layout:auto}
+  table.cmp colgroup, table.cmp thead{display:none}
+  table.cmp tbody{display:block}
+  table.cmp tbody tr{
+    display:block; border:1px solid var(--line); border-radius:8px;
+    margin:0 0 10px; background:#fbfdff; overflow:hidden;
+  }
+  table.cmp tbody tr:last-child{margin-bottom:0}
+  table.cmp tbody th{
+    display:block; border:none; border-bottom:1px solid var(--line);
+    background:var(--blue-l); padding:9px 11px; font-size:13.5px;
+  }
+  table.cmp tbody td{
+    display:flex; align-items:baseline; justify-content:space-between; gap:10px;
+    border:none; border-top:1px dashed #dbe5ee; padding:8px 11px; text-align:right;
+  }
+  table.cmp tbody td::before{
+    content:attr(data-label); flex:0 0 auto; text-align:left;
+    font-size:11.5px; font-weight:800; color:var(--blue-d);
+    background:var(--blue-xl); border:1px solid #cfe2f2; border-radius:3px; padding:2px 7px;
+  }
+  table.cmp tbody td .v{flex:1; min-width:0; text-align:right}
+  table.cmp td b{display:inline; font-size:15px}
+  table.cmp .sm{display:block; font-size:11px; margin-top:1px}
+}
+.notes{margin:10px 0 0; padding:0; list-style:none; font-size:12.5px; color:#4a3a12}
+.notes li{
+  background:#fffdf3; border:1px solid #e0c37a; border-radius:4px;
+  padding:8px 10px; margin:6px 0; line-height:1.5;
+}
+.notes li b{color:#8a5a00}
+
+/* ② タイムライン */
+ol.timeline{list-style:none; margin:0; padding:0; position:relative}
+ol.timeline::before{
+  content:""; position:absolute; left:17px; top:8px; bottom:8px;
+  width:3px; background:var(--blue-l);
+}
+li.step{position:relative; padding:0 0 14px 44px; margin:0}
+li.step:last-child{padding-bottom:0}
+li.step .num{
+  position:absolute; left:0; top:0;
+  width:36px; height:36px; border-radius:50%;
+  background:var(--blue); color:#fff; font-weight:800; font-size:11px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1;
+  box-shadow:0 0 0 3px #fff;
+}
+li.step .num small{font-size:8.5px; font-weight:700; letter-spacing:.04em; margin-bottom:1px}
+li.step .num b{font-size:14px}
+li.step.hot .num{background:var(--red)}
+li.step .card{background:#fbfdff; border:1px solid var(--line); border-radius:6px; padding:10px 11px}
+li.step .hh{display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; margin:0 0 4px}
+li.step .hh h3{font-size:15px; margin:0; line-height:1.3}
+li.step .days{
+  font-size:11px; font-weight:800; color:var(--blue-d); background:var(--blue-l);
+  border-radius:999px; padding:2px 8px; white-space:nowrap;
+}
+.who{display:flex; gap:4px; flex-wrap:wrap; margin:0 0 8px}
+.who span{
+  font-size:11px; font-weight:700; border-radius:4px; padding:2px 7px;
+  background:#eef1f4; color:#41505e; border:1px solid #dbe3ea;
+}
+.who .wl{background:var(--blue-xl); color:var(--blue-d); border-color:#cfe2f2; border-radius:3px; padding:2px 5px}
+.who span.sales{background:var(--blue); color:#fff; border-color:var(--blue)}
+.who span.cust{background:#fdf1ef; color:#a1281c; border-color:#efc1b9}
+.who span.ours{background:#eef8f1; color:var(--ok); border-color:#bfe3cd}
+.who span.bank{background:#f3eefc; color:#5b3f9c; border-color:#ddd0f2}
+dl.meta{margin:0; font-size:13px}
+dl.meta > div{display:flex; gap:6px; margin:0 0 6px; align-items:flex-start}
+dl.meta > div > dt{
+  flex:0 0 72px; font-size:11.5px; font-weight:800; color:var(--blue-d);
+  background:var(--blue-xl); border-radius:3px; padding:2px 3px; text-align:center; line-height:1.45;
+}
+dl.meta > div > dd{margin:0; flex:1; min-width:0; line-height:1.55}
+dl.meta dd ul{margin:0; padding-left:16px}
+dl.meta dd li{margin:1px 0}
+dl.meta dd em{font-style:normal; font-weight:800; color:var(--red)}
+.point{
+  margin:8px 0 0; padding:8px 10px; border-radius:5px;
+  background:#fffdf3; border:1px solid #e0c37a; font-size:12.5px; line-height:1.55; color:#4a3a12;
+}
+.point > b{display:block; color:#8a5a00; font-size:12px; margin-bottom:3px}
+.point p{margin:0}
+.point p b{color:#8a5a00; font-weight:800}
+.point > b.must{color:var(--red)}
+
+/* ③ NG */
+.ngbox{border:1px solid #efc1b9; border-radius:6px; background:#fdf6f4; padding:10px 11px; margin:0 0 8px}
+.ngbox:last-child{margin-bottom:0}
+.ngbox h3{margin:0 0 3px; font-size:13.5px; color:#a1281c; display:flex; gap:6px; align-items:flex-start}
+.ngbox h3 .x{background:var(--red); color:#fff; border-radius:3px; font-size:10.5px; padding:1px 5px; flex:0 0 auto; margin-top:2px}
+.ngbox p{margin:0; font-size:12.5px; line-height:1.55}
+.ngbox p b{color:#a1281c}
+.ngbox .ok{display:block; margin-top:5px; font-size:12.5px; color:var(--ok); font-weight:700}
+
+/* ④ 資料 */
+.dlgrid{display:grid; grid-template-columns:1fr; gap:8px}
+.dlgrid .grp{border:1px solid var(--line); border-radius:6px; padding:9px 10px; background:var(--blue-xl)}
+.dlgrid .grp .t{font-size:12.5px; font-weight:800; color:var(--blue-d); margin:0 0 2px; line-height:1.4}
+.dlgrid .grp .s{font-size:11.5px; color:var(--gray); margin:0 0 7px}
+.dlbtns{display:flex; gap:6px; flex-wrap:wrap}
+.dlbtn{
+  display:inline-flex; align-items:center; gap:4px; background:var(--blue); color:#fff;
+  text-decoration:none; font-size:12.5px; font-weight:700; padding:8px 11px;
+  border-radius:6px; line-height:1.3;
+}
+.dlbtn:active{background:var(--blue-d)}
+.dlbtn.pdf{background:#8a5a00}
+.dlbtn .k{font-size:10.5px; background:rgba(255,255,255,.22); border-radius:3px; padding:1px 4px}
+
+footer.foot{padding:4px 2px 0}
+footer.foot .note{font-size:11.5px; color:var(--gray); line-height:1.6; margin:10px 0 0}
+footer.foot .backlink{margin-top:10px}
+a{color:var(--blue); font-weight:700}
+@media (min-width:560px){
+  .summary{grid-template-columns:repeat(3,1fr)}
+  .dlgrid{grid-template-columns:1fr 1fr}
+  table.cmp{font-size:13px}
+  table.cmp th, table.cmp td{padding:10px 8px}
+  .wrap{padding:0 14px}
+}
+@media print{
+  .tape,.backlink{display:none!important}
+  body{background:#fff;padding:0}
+  section{border:none;break-inside:avoid}
+  section>h2{background:#fff;color:#000;border-bottom:2px solid #000;padding:4px 0}
+}
+</style>
+</head>
+<body>
+<div class="tape">社内用｜滋賀銀行 審査の流れ（社内実務の目安）</div>
+
+<div class="wrap">
+<header class="top">
+  <div class="brand">
+    <div class="mark">流</div>
+    <div>
+      <h1>審査期間と流れ（初心者向け）</h1>
+      <small>ジャストサポート｜仮審査から融資実行までを1ページで</small>
+    </div>
+  </div>
+  <a class="backlink" id="backTop" href="./index.html">← 申込フォームに戻る</a>
+</header>
+
+<div class="summary">
+  <div class="card warn">
+    <b>不動産担保型（物件購入）</b>
+    <span>仮審査2〜3営業日／実行まで平均1〜1.5か月</span>
+  </div>
+  <div class="card fast">
+    <b>無担保（リフォーム・フリーローン）</b>
+    <span>仮審査は当日〜2営業日／最短数日〜1週間で実行</span>
+  </div>
+  <div class="card">
+    <b>仮審査の結果の有効期限</b>
+    <span>3か月有効（決済が先でも枠を押さえられる）</span>
+  </div>
+</div>
+
+<section id="compare">
+  <h2>① 商品別・期間の目安（比較表）</h2>
+  <div class="inner">
+    <p class="lead">まずは「自分が申し込む商品はどれで、どのくらい待つのか」だけ押さえてください。<b>営業日＝土日祝と年末年始を除く日</b>です。</p>
+    <table class="cmp">
+      <colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"></colgroup>
+      <thead>
+        <tr>
+          <th>商品</th>
+          <th>仮審査</th>
+          <th>本審査〜実行</th>
+          <th>実行までの目安</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th><span class="tag">担保あり</span>不動産担保型<span class="sm">（物件購入）</span></th>
+          <td data-label="仮審査"><span class="v"><b>2〜3営業日</b><span class="sm">混雑時は1週間</span></span></td>
+          <td data-label="本審査"><span class="v"><b>約10日</b><span class="sm">本審査の期間</span></span></td>
+          <td data-label="実行まで"><span class="v"><b>平均1〜1.5か月</b><span class="sm">決済日程で決まる</span></span></td>
+        </tr>
+        <tr>
+          <th><span class="tag fast">無担保</span>リフォーム<span class="sm">（目的型）</span></th>
+          <td data-label="仮審査"><span class="v"><b>当日〜2営業日</b></span></td>
+          <td data-label="本審査〜実行"><span class="v"><b>約3日〜1週間</b></span></td>
+          <td data-label="実行まで"><span class="v"><b>最短数日〜1週間</b></span></td>
+        </tr>
+        <tr>
+          <th><span class="tag fast">無担保</span>フリーローン</th>
+          <td data-label="仮審査"><span class="v"><b>当日〜2営業日</b></span></td>
+          <td data-label="本審査〜実行"><span class="v"><b>最短数日〜1週間</b></span></td>
+          <td data-label="実行まで"><span class="v"><b>最短数日〜1週間</b></span></td>
+        </tr>
+      </tbody>
+    </table>
+    <ul class="notes">
+      <li><b>口座がない場合は＋7〜10日。</b>無担保（リフォーム・フリーローン）は実行までに滋賀銀行の口座が必要です。Web口座開設に7〜10日かかるので、申込と同時に進めてください。</li>
+      <li><b>不動産担保型は「物件」で日数が変わります。</b>本審査が約10日でも、決済・引渡しの日程が入るため実行までは平均1〜1.5か月。早めたいなら決済日を先に押さえるのが効きます。</li>
+      <li><b>日数はあくまで目安です。</b>書類が揃わない・追加照会への回答が遅れると、その分だけ延びます（1日遅れが1週間遅れになります）。</li>
+    </ul>
+  </div>
+</section>
+
+<section id="steps">
+  <h2>② ステップ別の流れ（STEP 0〜5）</h2>
+  <div class="inner">
+    <p class="lead">各ステップで<b>「誰が」「何を」「どのくらい」「必要書類」「ポイント」</b>を並べています。上から順に読めば、全体像がつかめます。</p>
+    <ol class="timeline">
+
+      <li class="step" data-step="0">
+        <div class="num"><small>STEP</small><b>0</b></div>
+        <div class="card">
+          <div class="hh"><h3>事前準備（申し込む前の下ごしらえ）</h3><span class="days">半日〜1日</span></div>
+          <div class="who"><span class="wl">誰が</span><span class="sales">営業</span><span class="cust">お客様</span></div>
+          <dl class="meta">
+            <div><dt>何をするか</dt><dd><ul>
+              <li>物件を決める（購入の場合）／リフォームなら工事内容と金額を固める</li>
+              <li>重調（重要事項調査報告書）を確認する</li>
+              <li>属性チェック（年収・勤続年数・借入件数・返済負担率）</li>
+              <li>事前チェック4問：①借入後の当行残高は4,999万円以下か ②収益物件の購入か ③不動産賃貸収入＜給与収入か ④他に申込中の案件はないか</li>
+            </ul></dd></div>
+            <div><dt>どのくらい</dt><dd>半日〜1日（物件と金額が決まっていれば当日でも申込可）</dd></div>
+            <div><dt>必要書類</dt><dd>本人確認書類（運転免許証・マイナンバーカード等）、源泉徴収票または確定申告書、物件資料（販売図面・重調・登記簿）、リフォームなら見積書</dd></div>
+            <div><dt>ここでのポイント</dt><dd><div class="point"><b class="must">ここが勝負</b><p>担保型は<b>重調に「事件・滞納・組合の借入」があると担保評価が大きく下がります</b>（実例で売価比▲110万円）。最初から重調の綺麗な物件を当てるのが、いちばん速くて確実です。リフォームは見積書の税込合計＝申込額に1万円単位で合わせておくと、あとで直しが起きません。</p></div></dd></div>
+          </dl>
+        </div>
+      </li>
+
+      <li class="step" data-step="1">
+        <div class="num"><small>STEP</small><b>1</b></div>
+        <div class="card">
+          <div class="hh"><h3>仮審査の申込（Webフォーム入力）</h3><span class="days">20〜30分</span></div>
+          <div class="who"><span class="wl">誰が</span><span class="sales">営業</span><span class="cust">お客様</span><span class="bank">銀行</span></div>
+          <dl class="meta">
+            <div><dt>何をするか</dt><dd><ul>
+              <li>マイページ（<span style="font-weight:700">mcl.sbk.jp</span>）で商品を選び、STEP01の同意 → STEP05の送信まで入力</li>
+              <li>SMSで届くURLから、<b>生年月日（西暦8桁）</b>でログイン</li>
+              <li>申込は<b>1商品ずつ</b>。入力は「本番フォーム」で行い、社内フォームは控え・横見本に使う</li>
+            </ul></dd></div>
+            <div><dt>どのくらい</dt><dd>入力20〜30分／結果は<b>原則2〜3営業日</b>（混雑時は1週間）</dd></div>
+            <div><dt>必要書類</dt><dd>この時点では入力のみ（アップロードは本審査から）。返済用口座があれば店番号・口座番号を控えておく</dd></div>
+            <div><dt>ここでのポイント</dt><dd><div class="point"><b>ポイント</b><p>連絡が取れる<b>携帯番号</b>を必ず入れてください。審査結果はSMSか電話で来ます。平日日中に出られない人は、先にお客様へ「知らない番号に出てください」と伝えておくと止まりません。<b>仮審査の結果は3か月有効</b>なので、決済が先の物件でも先に枠を押さえられます。</p></div></dd></div>
+          </dl>
+        </div>
+      </li>
+
+      <li class="step" data-step="2">
+        <div class="num"><small>STEP</small><b>2</b></div>
+        <div class="card">
+          <div class="hh"><h3>仮審査の結果が出る</h3><span class="days">2〜3営業日</span></div>
+          <div class="who"><span class="wl">誰が</span><span class="bank">銀行</span><span class="cust">お客様</span><span class="sales">営業</span></div>
+          <dl class="meta">
+            <div><dt>何をするか</dt><dd><ul>
+              <li>SMSまたは電話で連絡が来る</li>
+              <li>「仮承認」の内容（金額・期間・金利・無担保の上限額）を必ず控える</li>
+              <li>希望額より低く出たら、追加の書類を出して再判定してもらう</li>
+            </ul></dd></div>
+            <div><dt>どのくらい</dt><dd>申込から2〜3営業日（混雑時は1週間程度）</dd></div>
+            <div><dt>必要書類</dt><dd>低く出た場合に追加するもの：<b>物件収支計算書</b>（不動産担保型・収益物件）、見積書、<b>個人返済余力・資金計画表</b>（無担保）</dd></div>
+            <div><dt>ここでのポイント</dt><dd><div class="point"><b class="must">低く出たら</b><p>不動産担保型は物件評価ベースなので、仮審査は<b>低めに出るのが普通</b>です。ここで黙って進めず、<b>物件収支計算書をこちらから出す</b>と、担保の増額や無担保の上乗せが検討されます。出す前に自社フォーマットで返済後キャッシュフローがプラスか（DCR1.0以上・目安1.2）を確認しておくと、そのまま通せます。</p></div></dd></div>
+          </dl>
+        </div>
+      </li>
+
+      <li class="step" data-step="3">
+        <div class="num"><small>STEP</small><b>3</b></div>
+        <div class="card">
+          <div class="hh"><h3>本審査（書類の提出と追加照会）</h3><span class="days">約10日</span></div>
+          <div class="who"><span class="wl">誰が</span><span class="cust">お客様</span><span class="sales">営業</span><span class="bank">銀行</span></div>
+          <dl class="meta">
+            <div><dt>何をするか</dt><dd><ul>
+              <li>マイページから書類を画像でアップロード（「続けてアップロード」で複数まとめて可）</li>
+              <li>追加照会（お伺い事項）に回答</li>
+              <li>口座がない場合はWeb口座開設を同時に進める</li>
+            </ul></dd></div>
+            <div><dt>どのくらい</dt><dd>本審査<b>約10日</b>（書類が揃ってから）／Web口座開設は7〜10日</dd></div>
+            <div><dt>必要書類</dt><dd>本人確認書類、源泉徴収票・確定申告書、住民票、物件関連（売買契約書・重要事項説明書・登記簿・公課証明）、リフォームは見積書、返済用口座の情報</dd></div>
+            <div><dt>ここでのポイント</dt><dd><div class="point"><b class="must">止まりやすい所</b><p>追加照会は<b>その日のうちに返す</b>（1日遅れると審査が止まります）。本社と自宅が離れている場合は「支店勤務かフルリモートか」「社宅家賃の本人負担」を必ず回答——未回答だと審査が完全に止まります。口座は<b>大阪・名古屋・東京支店では窓口で開設できない</b>ため、Web口座開設（7〜10日）を使います。<b>本審査に着手した後の取り下げは事務取扱手数料132,000円</b>が発生します。</p></div></dd></div>
+          </dl>
+        </div>
+      </li>
+
+      <li class="step" data-step="4">
+        <div class="num"><small>STEP</small><b>4</b></div>
+        <div class="card">
+          <div class="hh"><h3>本承認・金銭消費貸借契約</h3><span class="days">1〜3日</span></div>
+          <div class="who"><span class="wl">誰が</span><span class="cust">お客様</span><span class="bank">銀行</span><span class="sales">営業</span></div>
+          <dl class="meta">
+            <div><dt>何をするか</dt><dd><ul>
+              <li>本承認の連絡を受ける</li>
+              <li>金銭消費貸借契約（Web完結・来店不要）で署名</li>
+              <li>実行日・振込先を確定する</li>
+            </ul></dd></div>
+            <div><dt>どのくらい</dt><dd>1〜3日（契約書のやり取りを含む）</dd></div>
+            <div><dt>必要書類</dt><dd>実印・印鑑証明書、本人確認書類、振込先口座の情報</dd></div>
+            <div><dt>ここでのポイント</dt><dd><div class="point"><b>ポイント</b><p>スマホ（Web）で契約すると<b>印紙代0円</b>（紙の契約書は収入印紙が必要）。無担保で期間10年超は「がん団信＋0.3%」、200万円未満は最長10年という条件もここで確認します。契約前に、お客様の手出し上限（頭金・諸費用）を必ず固めておくこと。</p></div></dd></div>
+          </dl>
+        </div>
+      </li>
+
+      <li class="step hot" data-step="5">
+        <div class="num"><small>STEP</small><b>5</b></div>
+        <div class="card">
+          <div class="hh"><h3>融資実行・決済（ゴール）</h3><span class="days">実行日</span></div>
+          <div class="who"><span class="wl">誰が</span><span class="bank">銀行</span><span class="ours">当社</span><span class="cust">お客様</span><span class="sales">営業</span></div>
+          <dl class="meta">
+            <div><dt>何をするか</dt><dd><ul>
+              <li>融資実行日に、銀行から支払先へ<b>直接振込</b></li>
+              <li>リフォームは<b>銀行から当社口座へ直接振込</b>（お客様を経由させない）</li>
+              <li>決済・引渡し。決済後は追加の無担保（リフォーム・太陽光など最大1,500万円）の相談へ</li>
+            </ul></dd></div>
+            <div><dt>どのくらい</dt><dd>申込から実行まで<b>平均1〜1.5か月</b>（不動産担保型）／無担保は最短数日〜1週間</dd></div>
+            <div><dt>必要書類</dt><dd>振込先口座（当社）、決済関係書類、引渡し関係書類</dd></div>
+            <div><dt>ここでのポイント</dt><dd><div class="point"><b>ポイント</b><p>三為取引は<b>決済日に本人の立ち会いが原則必要</b>です（遠方の方は早めに日程確保）。リフォームの代金を銀行から当社へ直接振込にすると、資金使途の証明になって審査も通りやすく、お客様の立替も発生しません。決済が終わった客層に、太陽光・蓄電池・リフォームの無担保を重ねるのが一番残る形です。</p></div></dd></div>
+          </dl>
+        </div>
+      </li>
+
+    </ol>
+  </div>
+</section>
+
+<section id="ng">
+  <h2>③ 初心者がやりがちなNG・注意点</h2>
+  <div class="inner">
+    <p class="lead">ここを外すと、<b>1回のミスで案件が終わります</b>。申込の前に必ず読んでください。</p>
+
+    <div class="ngbox" data-ng="double">
+      <h3><span class="x">NG</span>同じ人で「同時申込」</h3>
+      <p>1本目の審査中に2本目を申し込むと、<b>後の申込でマイページが閉鎖</b>され、審査が止まります。銀行も「同時申込は受け付けない」と明記しています。<span class="ok">→ 1本目の実行が終わってから2本目。</span></p>
+    </div>
+
+    <div class="ngbox" data-ng="hidden">
+      <h3><span class="x">NG</span>借入を隠す・少なく書く</h3>
+      <p>カードローン・リボ・奨学金・自動車ローン・保証人分を書かないと、<b>CIC・JICCの照会記録と突き合わされて一発で否認</b>。悪質と判断されると「金輪際お取り扱いできません」になります。<span class="ok">→ 全部申告する。それが一番通りやすい。</span></p>
+    </div>
+
+    <div class="ngbox" data-ng="order">
+      <h3><span class="x">NG</span>ダブル組の順番を逆にする</h3>
+      <p>無担保を2本使うときは <b>①リフォーム（目的型・20年）を申込→実行 → ②フリーローン（10年）を後日</b>。逆順（フリーが先）だと返済負担率が上がって、リフォームの枠が削られます。②を申すときは①の返済実績3〜6か月・返済予定表・残高証明を添付し、DTIを①込みで再計算します。</p>
+    </div>
+
+    <div class="ngbox" data-ng="estimate">
+      <h3><span class="x">NG</span>見積書のNGワード・「一式」</h3>
+      <p><b>「一式」「事業用」「転売」「家具家電」「現金手渡し」</b>は書きません。宛名は申込者本人のフルネームと完全一致、税込合計はローン申込額と同じ（1万円単位）、工事箇所・数量・単価・規格は分けて記載します。</p>
+    </div>
+
+    <div class="ngbox" data-ng="withdraw">
+      <h3><span class="x">注意</span>取り下げは有料、結果は3か月有効</h3>
+      <p>仮審査の結果は<b>3か月有効</b>。ただし<b>本審査に着手した後の取り下げは事務取扱手数料132,000円</b>が発生します。また、短期間に何件も申し込むとCICに照会記録が残り、他行の審査にもマイナスです。</p>
+    </div>
+
+    <div class="ngbox" data-ng="usage">
+      <h3><span class="x">注意</span>事業資金には使えない</h3>
+      <p>ジャストサポートは<b>事業資金には使えません</b>（不動産賃貸業が主業の方も不可）。収益物件の購入は「給与収入＞不動産収入」が条件です。法人・代表者での申込もできません。</p>
+    </div>
+  </div>
+</section>
+
+<section id="files">
+  <h2>④ 関連資料ダウンロード</h2>
+  <div class="inner">
+    <p class="lead">審査で聞かれたとき、そのまま出せる自社フォーマットです。<b>Excel＝記入用</b>／<b>PDF＝記入見本</b>。</p>
+    <div class="dlgrid" id="flowFiles">
+      <div class="grp">
+        <p class="t">リフォーム見積書フォーマット</p>
+        <p class="s">滋賀銀行 提出用・A4縦1ページ</p>
+        <div class="dlbtns">
+          <a class="dlbtn" data-file="estimate-xlsx" href="./files/滋賀銀行_リフォーム見積書フォーマット.xlsx" download="滋賀銀行_リフォーム見積書フォーマット.xlsx">📥 見積書<span class="k">Excel</span></a>
+          <a class="dlbtn pdf" data-file="estimate-pdf" href="./files/滋賀銀行_リフォーム見積書フォーマット_見本.pdf" target="_blank" rel="noopener">📄 見積書<span class="k">見本PDF</span></a>
+        </div>
+      </div>
+      <div class="grp">
+        <p class="t">物件収支計算書フォーマット</p>
+        <p class="s">不動産担保型・収益物件購入資金の審査用</p>
+        <div class="dlbtns">
+          <a class="dlbtn" data-file="shushi-xlsx" href="./files/滋賀銀行_物件収支計算書フォーマット.xlsx" download="滋賀銀行_物件収支計算書フォーマット.xlsx">📥 物件収支<span class="k">Excel</span></a>
+          <a class="dlbtn pdf" data-file="shushi-pdf" href="./files/滋賀銀行_物件収支計算書フォーマット_見本.pdf" target="_blank" rel="noopener">📄 物件収支<span class="k">見本PDF</span></a>
+        </div>
+      </div>
+      <div class="grp">
+        <p class="t">個人返済余力・資金計画表</p>
+        <p class="s">無担保リフォーム・フリーローンの審査用（DTI判定）</p>
+        <div class="dlbtns">
+          <a class="dlbtn" data-file="hensai-xlsx" href="./files/滋賀銀行_個人返済余力・資金計画表.xlsx" download="滋賀銀行_個人返済余力・資金計画表.xlsx">📥 返済余力<span class="k">Excel</span></a>
+          <a class="dlbtn pdf" data-file="hensai-pdf" href="./files/滋賀銀行_個人返済余力・資金計画表_見本.pdf" target="_blank" rel="noopener">📄 返済余力<span class="k">見本PDF</span></a>
+        </div>
+      </div>
+      <div class="grp">
+        <p class="t">申込フォーム（社内用）</p>
+        <p class="s">本番と同じ項目・順番の控え用フォーム</p>
+        <div class="dlbtns">
+          <a class="dlbtn" id="toForm" href="./index.html">📝 申込フォームを開く</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <a class="backlink" id="backBottom" href="./index.html">← 申込フォームに戻る</a>
+  <p class="note">※このページは株式会社Martial Arts 社内の実務目安です。日数・条件は滋賀銀行の公式見解ではなく、窓口・審査担当への確認で変わる場合があります。最新の金利・条件は必ず公式サイト（mcl.sbk.jp）または担当者に確認してください。記入例はすべて架空の人物・物件です。</p>
+</footer>
+</div>
+</body>
+</html>
