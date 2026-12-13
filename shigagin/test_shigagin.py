@@ -176,10 +176,20 @@ def shutdown():
     STATE.clear()
 
 
-def new_page(api="default", viewport=(390, 844)):
-    """api='default' → モックGASを ?api= で指定 / None → 未設定"""
+def new_page(api="default", viewport=(390, 844), blank_config=False):
+    """api='default' → モックGASを ?api= で指定 / None → 未設定
+    blank_config=True → config.js を空の SHIGAGIN_API で差し替えて送る（未設定状態の再現）"""
     st = boot()
     ctx = st["browser"].new_context(viewport={"width": viewport[0], "height": viewport[1]})
+    if blank_config:
+        ctx.route(
+            "**/config.js",
+            lambda route: route.fulfill(
+                status=200,
+                content_type="application/javascript",
+                body='window.SHIGAGIN_API = "";\nwindow.SHIGAGIN_VERSION = "1.0.0";\n',
+            ),
+        )
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append("pageerror: " + str(e)))
@@ -345,7 +355,6 @@ def test_no_secrets_in_frontend():
     common = [
         (r"xox[baprs]-", "Slack Token らしき文字列"),
         (r"hooks\.slack\.com", "Incoming Webhook URL"),
-        (r"script\.google\.com/macros/s/[A-Za-z0-9_\-]{20,}", "GASエンドポイントの実URL"),
         (r"SLACK_BOT_TOKEN", "スクリプトプロパティ名の直書き"),
         (r"SLACK_WEBHOOK_URL", "スクリプトプロパティ名の直書き"),
     ]
@@ -353,10 +362,17 @@ def test_no_secrets_in_frontend():
         src = open(path, encoding="utf-8").read()
         for bad, label in common:
             check(not re.search(bad, src), "%s が %s に含まれています" % (label, os.path.basename(path)))
-    # 送信先は「未設定の空文字」の状態でリポジトリに入っていること（設定はデプロイ承認後）
+    # GASのエンドポイントURLは config.js の1行だけ（index.html には置かない）
+    idx_src = open(INDEX, encoding="utf-8").read()
+    check(not re.search(r"script\.google\.com/macros/s/[A-Za-z0-9_\-]{20,}", idx_src),
+          "GASエンドポイントの実URL が index.html に含まれています")
+    # 送信先は「未設定（空）」か「デプロイ済みの /exec URL」だけを許す（秘密情報は不可）
     cfg = open(CONFIG, encoding="utf-8").read()
-    check(re.search(r'window\.SHIGAGIN_API\s*=\s*""', cfg),
-          "config.js の SHIGAGIN_API が空のプレースホルダになっていません（未承認のURLが入っている可能性）")
+    m = re.search(r'window\.SHIGAGIN_API\s*=\s*"([^"]*)"', cfg)
+    check(m, "config.js に window.SHIGAGIN_API の行がありません")
+    api = m.group(1)
+    check(api == "" or re.fullmatch(r"https://script\.google\.com/macros/s/[A-Za-z0-9_\-]{20,}/exec", api),
+          "config.js の SHIGAGIN_API が不正です（未承認のURL・秘密情報の疑い）: %r" % api)
     html = open(INDEX, encoding="utf-8").read()
     check("script.google.com" not in html, "index.html にGASのURLが含まれています")
     gas = open(GAS, encoding="utf-8").read()
@@ -796,7 +812,7 @@ def test_send_failure_then_retry():
 
 def test_api_not_configured():
     MockGAS.records.clear()
-    page, errors, ctx = new_page(api=None)
+    page, errors, ctx = new_page(api=None, blank_config=True)
     try:
         reach_step4(page, "home")
         btn = page.locator("#sendSlack")
