@@ -1,0 +1,1140 @@
+<!doctype html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ジャストサポート 仮審査申込フォーム（社内用・Slack連動）</title>
+<style>
+:root{
+  --blue:#0d6fb4; --blue-d:#0a4f82; --blue-l:#e8f2fa; --blue-xl:#f2f8fd;
+  --ink:#1b2a38; --gray:#5c6b78; --line:#c8d5e1; --bg:#eef3f8;
+  --req:#d97706; --red:#c0392b; --ok:#157a4a;
+  --radius:6px;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:Pretendard,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:15px; line-height:1.55;
+  padding-bottom:calc(40px + env(safe-area-inset-bottom));
+}
+.tape{
+  position:sticky; top:0; z-index:50;
+  background:#b42318; color:#fff; text-align:center;
+  font-size:12.5px; font-weight:700; letter-spacing:.02em;
+  padding:7px 10px calc(7px);
+}
+.wrap{max-width:780px; margin:0 auto; padding:0 10px}
+header.top{
+  background:#fff; border-bottom:3px solid var(--blue);
+  padding:14px 0 10px; margin-bottom:10px;
+}
+.brand{display:flex; align-items:center; gap:10px}
+.brand .mark{
+  width:38px;height:38px;border-radius:8px;background:var(--blue);
+  color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;
+}
+.brand h1{font-size:17px;margin:0;line-height:1.25}
+.brand small{display:block;color:var(--gray);font-size:11.5px;font-weight:600;margin-top:2px}
+.products{display:flex; gap:6px; margin:12px 0 0; overflow-x:auto}
+.products button{
+  flex:0 0 auto; border:1px solid var(--line); background:#fff; color:var(--gray);
+  padding:8px 12px; border-radius:999px; font-size:13px; font-weight:700; cursor:pointer;
+}
+.products button.on{background:var(--blue); border-color:var(--blue); color:#fff}
+.steps{display:flex; align-items:center; gap:4px; margin:14px 0; padding:0 2px}
+.steps .st{display:flex; flex-direction:column; align-items:center; flex:1; min-width:0}
+.steps .dot{
+  width:30px;height:30px;border-radius:50%;border:2px solid var(--line);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;color:#93a4b3;background:#fff;
+}
+.steps .lbl{font-size:10.5px;color:#93a4b3;margin-top:4px;text-align:center;line-height:1.2}
+.steps .st.on .dot{border-color:var(--blue);background:var(--blue);color:#fff}
+.steps .st.on .lbl{color:var(--blue-d);font-weight:700}
+.steps .st.done .dot{border-color:var(--blue);color:var(--blue);background:var(--blue-l)}
+.steps .bar{height:2px;background:var(--line);flex:0 0 12px;margin-top:-16px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:14px}
+.panel > h2{
+  margin:0;background:var(--blue);color:#fff;font-size:15px;padding:10px 14px;font-weight:700;
+}
+.panel .lead{padding:12px 14px 0;color:var(--gray);font-size:13.5px}
+.panel .lead b{color:var(--red)}
+table.form{width:100%;border-collapse:collapse}
+table.form tr{border-top:1px solid var(--line)}
+table.form tr:first-child{border-top:none}
+table.form th{
+  width:36%; text-align:right; vertical-align:middle; background:var(--blue-l);
+  font-weight:700; font-size:13.5px; padding:10px 10px; line-height:1.35;
+}
+table.form td{padding:8px 10px; vertical-align:middle}
+.req{
+  display:inline-block;background:var(--req);color:#fff;font-size:10px;font-weight:700;
+  padding:1px 5px;border-radius:3px;margin-left:5px;vertical-align:2px;white-space:nowrap;
+}
+.hint{display:block;color:var(--gray);font-size:11.5px;font-weight:500;margin-top:2px}
+input[type=text],input[type=tel],input[type=number],select,textarea{
+  width:100%; max-width:340px; padding:8px 9px; border:1px solid #b9c6d2; border-radius:4px;
+  font-size:15px; background:#fff; color:var(--ink); font-family:inherit;
+}
+input:focus,select:focus,textarea:focus{outline:2px solid #8bc0e6; border-color:var(--blue)}
+input.err,select.err{background:#fff3f1;border-color:#e0857a}
+.radio.err{background:#fff3f1;border:1px solid #e0857a;border-radius:4px;padding:4px 6px}
+.inline{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.inline .u{color:var(--gray);font-size:13px}
+.small{width:74px!important;max-width:74px!important;text-align:center}
+.tiny{width:56px!important;max-width:56px!important;text-align:center}
+.radio{display:flex;gap:14px;flex-wrap:wrap;padding:2px 0}
+.radio label{display:flex;align-items:center;gap:5px;font-size:14px;cursor:pointer}
+.radio input{width:17px;height:17px;accent-color:var(--blue)}
+.cond{background:#fbfdff}
+.cond[hidden]{display:none}
+.actions{display:flex;gap:10px;justify-content:space-between;padding:14px 0 4px}
+.btn{
+  appearance:none;border:none;border-radius:6px;padding:13px 18px;font-size:15px;font-weight:700;
+  cursor:pointer;font-family:inherit;
+}
+.btn.primary{background:var(--blue);color:#fff;flex:1;max-width:320px;margin-left:auto}
+.btn.primary:active{background:var(--blue-d)}
+.btn:disabled{background:#a9bccb;color:#fff;cursor:not-allowed;opacity:1}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--gray)}
+.btn.small{padding:8px 12px;font-size:13px;width:auto!important;max-width:none!important}
+.note{color:var(--gray);font-size:12.5px;padding:0 2px 10px}
+.errmsg{color:var(--red);font-size:13px;font-weight:700;padding:8px 2px 0}
+.consent-bar{
+  width:100%;border:none;text-align:left;font-family:inherit;
+  display:flex;align-items:center;gap:10px;margin:8px 0;padding:12px 14px;
+  background:var(--blue);color:#fff;border-radius:4px;font-size:14px;font-weight:700;cursor:pointer;
+}
+.consent-bar .box{
+  width:20px;height:20px;border-radius:3px;background:#fff;flex:0 0 20px;
+  display:flex;align-items:center;justify-content:center;color:var(--blue);font-weight:900;
+}
+.consent-bar.on{background:#0b5c96}
+.modal{position:fixed;inset:0;background:rgba(10,20,30,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}
+.modal[hidden]{display:none}
+.modal .sheet{background:#fff;border-radius:8px;max-width:620px;width:100%;max-height:80vh;display:flex;flex-direction:column}
+.modal h3{margin:0;padding:12px 16px;border-bottom:1px solid var(--line);font-size:15px}
+.modal .body{padding:12px 16px;overflow:auto;font-size:13px;color:#33424f}
+.modal .body li{margin:4px 0}
+.modal .foot{padding:10px 16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+.confirm h3{margin:14px 0 6px;font-size:14px;color:var(--blue-d);border-left:4px solid var(--blue);padding-left:8px}
+.confirm table{width:100%;border-collapse:collapse;font-size:13.5px}
+.confirm th,.confirm td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+.confirm th{background:var(--blue-xl);text-align:left;width:38%;font-weight:700}
+.confirm td{word-break:break-word}
+.copybar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 0}
+.copybar .btn{flex:0 0 auto;white-space:nowrap;width:max-content;max-width:none}
+.actions .btn:not(.primary){flex:0 0 auto;white-space:nowrap;width:max-content}
+.done h2{background:var(--ok);color:#fff}
+.checklist{margin:8px 0 0;padding-left:18px}
+.checklist li{margin:6px 0}
+a{color:var(--blue);font-weight:700}
+.badge-line{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 0}
+.badge{font-size:11.5px;background:var(--blue-l);color:var(--blue-d);padding:3px 8px;border-radius:999px;font-weight:700}
+.badge.warn{background:#fdecea;color:#a1281c}
+.grouphead{
+  margin:14px 0 6px; font-size:13px; font-weight:800; color:var(--blue-d);
+  border-left:4px solid var(--blue); padding:2px 0 2px 8px; background:var(--blue-xl);
+}
+.confirm .grouphead:first-child{margin-top:0}
+.sendbox{
+  margin:12px 0 0; padding:12px 14px; border:1px solid var(--line); border-radius:var(--radius);
+  background:var(--blue-xl);
+}
+.sendbox h3{margin:0 0 6px; font-size:14px; color:var(--blue-d)}
+.sendbox p{margin:0 0 8px; font-size:12.5px; color:var(--gray)}
+.sendbox .btn.primary{width:100%; max-width:none; margin:0; line-height:1.35}
+.sendstate{font-size:13px; font-weight:700; margin-top:8px; min-height:1.2em; word-break:break-word}
+.sendstate.ok{color:var(--ok)}
+.sendstate.ng{color:var(--red)}
+.sendstate.wait{color:var(--blue-d)}
+.sentbox{background:#eef8f1; border:1px solid #bfe3cd; border-radius:var(--radius); padding:12px 14px; margin:0 0 12px}
+.sentbox .t{font-weight:800; color:var(--ok); font-size:15px; margin:0 0 4px}
+.sentbox .d{font-size:12.5px; color:#33424f; margin:0; word-break:break-word}
+.sentbox.ng{background:#fdf1ef; border-color:#efc1b9}
+.sentbox.ng .t{color:var(--red)}
+.guide{
+  margin:10px 0 0; padding:10px 12px; border:1px solid #e0c37a; border-radius:var(--radius);
+  background:#fffdf3;
+}
+.guide .gh{display:flex; align-items:center; gap:6px; font-size:13px; font-weight:800; color:#8a5a00; margin:0}
+.guide .gh .tag{background:#8a5a00; color:#fff; font-size:10.5px; padding:1px 6px; border-radius:3px; flex:0 0 auto; white-space:nowrap}
+.guide ul{margin:6px 0 0; padding-left:18px; font-size:12.5px; line-height:1.5; color:#4a3a12}
+.guide li{margin:3px 0}
+.guide b{color:#a1281c}
+.guide .rate{font-weight:700; color:#0a4f82}
+.guide summary{cursor:pointer; list-style:none}
+.guide summary::-webkit-details-marker{display:none}
+.guide .dlbox{margin:10px 0 0; padding-top:9px; border-top:1px dashed #e0c37a}
+.guide .dlh{font-size:12.5px; font-weight:800; color:#8a5a00; margin:0 0 5px}
+.guide .dllinks{display:flex; gap:6px; flex-wrap:wrap; margin:0}
+.guide .dlbtn{
+  display:inline-flex; align-items:center; gap:4px; background:var(--blue); color:#fff;
+  text-decoration:none; font-size:12.5px; font-weight:700; padding:8px 12px;
+  border-radius:6px; line-height:1.3;
+}
+.guide .dlbtn:active{background:var(--blue-d)}
+.guide .dlbtn.pdf{background:#8a5a00}
+.guide .dlnotes{margin:10px 0 0; padding:8px 10px; background:#fff8e6; border:1px solid #ecd9a8; border-radius:4px}
+.guide .dlnotes ul{margin:4px 0 0}
+.guide .dlnotes li{color:#4a3a12}
+@media print{
+  .tape,.products,.steps,.actions,.copybar,header.top,#footnote,.sendbox{display:none!important}
+  body{background:#fff;padding:0}
+  .panel{border:none}
+  .panel>h2{background:#fff;color:#000;border-bottom:2px solid #000;padding:4px 0}
+  .confirm th,.confirm td{border:1px solid #999;font-size:10pt}
+  .confirm table{page-break-inside:auto}
+}
+@media (max-width:560px){
+  table.form th{width:100%;display:block;text-align:left;padding:8px 10px 4px;background:transparent;border:none}
+  table.form td{display:block;padding:0 10px 10px}
+  table.form tr{display:block;background:#fff;border-top:1px solid var(--line);}
+  table.form tr:nth-child(even){background:#fbfdff}
+  input[type=text],input[type=tel],input[type=number],select{max-width:100%}
+  .small{width:70px!important;max-width:70px!important}
+  .confirm th{width:42%}
+  .brand h1{font-size:15px}
+}
+</style>
+</head>
+<body>
+<div class="tape">社内用・本番ではありません｜送信は滋賀銀行の本番フォームで行ってください</div>
+
+<div class="wrap">
+<header class="top">
+  <div class="brand">
+    <div class="mark">申</div>
+    <div>
+      <h1>ジャストサポート 仮審査申込フォーム<span style="font-size:11px;color:#5c6b78;font-weight:600">（社内用）</span></h1>
+      <small>項目・順番は本番と同じ／ロゴと送信機能はありません</small>
+    </div>
+  </div>
+  <div class="products" id="products"></div>
+
+  <details class="guide" id="guide" open>
+    <summary class="gh"><span class="tag">社内ルール</span>無担保ダブル組（リフォーム＋フリーローン）の進め方</summary>
+    <ul>
+      <li><b>同時申込はNG。</b>1本目の仮審査〜実行が完了してから2本目へ。</li>
+      <li>規定上、1本目実行後の<b>時間差ダブル組</b>（無担保リフォーム＋フリーローン）は可能。</li>
+      <li>おすすめの順番：<b>①先に「無担保リフォーム（目的型）」</b>（金利 <span class="rate">3.775〜6.075%</span>・最長20年で返済負担率を抑えて枠を大きく取る）→ <b>②実行後に「無担保フリーローン」</b>（金利 <span class="rate">6.775〜12.875%</span>・最長10年）。</li>
+      <li>逆順（フリーローンが先）だと返済負担率を圧迫してリフォーム枠が削られる。</li>
+    </ul>
+
+    <div class="dlbox" id="estimateFiles">
+      <div class="dlh">リフォーム見積書フォーマット（滋賀銀行 提出用・A4縦1ページ）</div>
+      <div class="dllinks">
+        <a class="dlbtn" id="dlExcel" href="./files/滋賀銀行_リフォーム見積書フォーマット.xlsx" download="滋賀銀行_リフォーム見積書フォーマット.xlsx" data-estimate-file="xlsx">📥 リフォーム見積書フォーマット（Excel）</a>
+        <a class="dlbtn pdf" id="dlPdf" href="./files/滋賀銀行_リフォーム見積書フォーマット_見本.pdf" target="_blank" rel="noopener" data-estimate-file="pdf">📄 見積書見本（PDF）</a>
+      </div>
+      <div class="dlnotes" id="estimateNotes">
+        <div class="dlh">⚠️ 見積書作成の注意点（提出前に必ず確認）</div>
+        <ul>
+          <li><b>宛名一致</b>：申込者ご本人のフルネームと完全一致させる</li>
+          <li><b>金額一致</b>：税込合計金額 ＝ ローン申込額（1万円単位で合わせる）</li>
+          <li><b>「一式」禁止</b>：工事箇所・数量・単価・規格を分けて書く</li>
+          <li><b>NGワード禁止</b>：「事業用」「転売」「家具家電」「現金手渡し」等は書かない</li>
+          <li><b>物件・口座明記</b>：対象物件住所（収益物件は自己所有のみ）と当社振込先口座を必ず記載</li>
+        </ul>
+      </div>
+    </div>
+  </details>
+</header>
+
+<div class="steps" id="steps"></div>
+
+<main id="screen"></main>
+
+<div class="note" id="footnote"></div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet">
+    <h3 id="modalTitle"></h3>
+    <div class="body" id="modalBody"></div>
+    <div class="foot"><button class="btn ghost small" id="modalClose">閉じる</button><button class="btn primary small" id="modalOk">同意する</button></div>
+  </div>
+</div>
+
+<script src="./config.js"></script>
+<script>
+"use strict";
+
+/* ============ 版・送信先設定（秘密情報は一切置かない） ============ */
+const APP_VERSION = "1.0.0";
+const SLACK_CHANNEL_ID = "C0AT4FQ4SQP";
+const SLACK_CHANNEL_NAME = "#21_住宅ローン審査報告";
+const SEND_TIMEOUT_MS = 20000;
+
+/* 送信先GASエンドポイント。優先順: ?api= > config.js の window.SHIGAGIN_API */
+function apiEndpoint(){
+  try{
+    const q = new URLSearchParams(location.search).get("api");
+    if(q) return String(q);
+  }catch(e){}
+  if(typeof window !== "undefined" && window.SHIGAGIN_API) return String(window.SHIGAGIN_API);
+  return "";
+}
+/* 任意の合言葉（GAS側 FORM_KEY を設定した場合のみ使用） */
+function formKey(){
+  try{
+    const q = new URLSearchParams(location.search).get("key");
+    if(q){ localStorage.setItem("shigagin_form_key", q); return q; }
+    return localStorage.getItem("shigagin_form_key") || "";
+  }catch(e){ return ""; }
+}
+function isoNow(){
+  const d = new Date();
+  const p = n => String(n).padStart(2, "0");
+  const off = -d.getTimezoneOffset();
+  const sign = off >= 0 ? "+" : "-";
+  const a = Math.abs(off);
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}${sign}${p(Math.floor(a/60))}:${p(a%60)}`;
+}
+/* 2026-12-14T08:23:41+09:00 → 2026/12/14 08:23 */
+function jpTime(iso){
+  const m = String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+  return m ? `${m[1]}/${m[2]}/${m[3]} ${m[4]}:${m[5]}` : String(iso||"");
+}
+
+/* ============ 商品定義 ============ */
+const PRODUCTS = {
+  collateral: {
+    key:"collateral",
+    short:"不動産担保型",
+    name:"ジャストサポート（不動産担保型・目的型）",
+    url:"https://mcl.sbk.jp/loan/justcollateral/",
+    amountMin:300, amountMax:4500, amountNote:"300万円〜4,500万円（不動産関連は9,500万円）",
+    termMax:35,
+    purposes:["不動産購入資金（自用）","不動産購入資金（投資用）","リフォーム","借入金返済資金","教育資金","生活費","飲食・交際費","冠婚葬祭費用","入院・治療費","車購入費用","レジャー資金","その他"],
+    hasCollateral:true, hasPayment:true, paymentReq:false, hasTokutei:false,
+    amountUnit:"万円"
+  },
+  free: {
+    key:"free",
+    short:"フリーローン",
+    name:"フリーローン（無担保・フリー型）",
+    url:"https://mcl.sbk.jp/loan/justfree/",
+    amountMin:10, amountMax:1000, amountNote:"10万円〜1,000万円（パート・アルバイトは30万円以内）",
+    termMax:10,
+    purposes:["生活費","飲食・交際費","レジャー資金","冠婚葬祭費","入院・治療費","教育資金","借入金返済資金","車購入費用","リフォーム","その他"],
+    hasCollateral:false, hasPayment:false, paymentReq:false, hasTokutei:false,
+    amountUnit:"万円"
+  },
+  home: {
+    key:"home",
+    short:"リフォームローン",
+    name:"ジャストサポート（住宅関連・無担保）",
+    url:"https://mcl.sbk.jp/loan/justpurpose/?type=home",
+    amountMin:10, amountMax:1500, amountNote:"10万円〜1,500万円（パートは30万円以内）",
+    termMax:20,
+    purposes:["リフォーム（自己・家族利用の物件）","リフォーム（収益物件）","不動産購入（収益物件は対象外）","空き家購入資金","不動産購入の諸費用（自己・家族利用の物件）","不動産購入の諸費用（収益物件）","住宅関連の借換資金","太陽光・蓄電池","その他"],
+    hasCollateral:false, hasPayment:true, paymentReq:true, hasTokutei:true,
+    amountUnit:"万円"
+  }
+};
+
+const PREF = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+
+const INSURANCE=["協会けんぽ（主に中小企業の会社員）","健康保険組合（大企業・企業グループの会社員）","共済組合（公務員）","国民健康保険（自営業・フリーランス等）","国民健康保険組合（建設国保・医師国保等）","船員保険"];
+const RESIDENCE=["本人持家（住宅ローン無し）","本人持家（住宅ローン中）","家族持家","官舎・公務員住宅","借上社宅","社宅","寮","賃貸アパート","賃貸マンション","借家","その他"];
+const INDUSTRY=["製造建設","卸売・小売","公共公益","飲食旅館","運輸倉庫","生保訪問","教育医療","金融","不動産","サービス","通信","その他"];
+const JOBTYPE=["事務・管理職","労務・製造","技術・専門","保安","販売・セールス・営業","歩合","経営","その他"];
+const POSITION=["一般","嘱託","契約社員","パート","管理職","役員","会社オーナー"];
+const CORPTYPE=["法人企業","個人企業","公共・公的機関","自営"];
+const KNOWN=["ホームページ","バナー広告","支店","ＡＴＭコーナー","ダイレクトメール","販売店","知人・友人"];
+
+/* ============ 状態 ============ */
+const S = {
+  product:"collateral",
+  step:1,
+  consent:{collateral:{attention:false,privacy:false,vendor:false}, free:{attention:false,privacy:false,vendor:false}, home:{attention:false,privacy:false,vendor:false}},
+  data:{collateral:{}, free:{}, home:{}},
+  sent:null
+};
+const D = () => S.data[S.product];
+const P = () => PRODUCTS[S.product];
+
+function save(){
+  try{ sessionStorage.setItem("sbk-form-v3", JSON.stringify(S)); }catch(e){}
+}
+function load(){
+  try{
+    const raw = sessionStorage.getItem("sbk-form-v3");
+    if(!raw) return;
+    const o = JSON.parse(raw);
+    if(o && o.data && o.consent){
+      Object.assign(S, o);
+      for(const key of ["collateral","free","home"]){
+        if(!S.consent[key] || typeof S.consent[key]!=="object"){
+          S.consent[key]={attention:false,privacy:false,vendor:false};
+        }
+      }
+    }
+  }catch(e){}
+}
+
+/* ============ 小物 ============ */
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const val = k => { const v = D()[k]; return (v===undefined||v===null) ? "" : v; };
+function setv(k,v){
+  if(D()[k]!==v) S.sent=null;
+  D()[k]=v; save();
+}
+function radioOpts(name, opts, req){
+  return `<div class="radio">${opts.map(o=>`<label><input type="radio" name="${name}" value="${esc(o)}" ${D()[name]===o?"checked":""}>${esc(o)}</label>`).join("")}</div>`;
+}
+function selectOpts(name, opts, ph){
+  return `<select name="${name}" class="${D()[name]?"":"empty"}">
+    <option value="">${esc(ph||"選択してください▼")}</option>
+    ${opts.map(o=>`<option value="${esc(o)}" ${D()[name]===o?"selected":""}>${esc(o)}</option>`).join("")}
+  </select>`;
+}
+function textIn(name, opts){
+  const o = Object.assign({ph:"", cls:"", inputmode:"text", max:""}, opts||{});
+  return `<input type="text" name="${name}" value="${esc(val(name))}" placeholder="${esc(o.ph)}" class="${o.cls}" inputmode="${o.inputmode}" ${o.max?`maxlength="${o.max}"`:""}>`;
+}
+function numIn(name, cls, ph){
+  return `<input type="text" name="${name}" value="${esc(val(name))}" class="${cls||""}" inputmode="numeric" placeholder="${esc(ph||"")}">`;
+}
+function tel3(name){
+  const v = val(name)||"";
+  const parts = v.split("-");
+  const a=parts[0]||"", b=parts[1]||"", c=parts[2]||"";
+  return `<div class="inline">
+    <input type="tel" class="small" data-tel="${name}" data-i="0" value="${esc(a)}" inputmode="numeric">
+    <span class="u">-</span>
+    <input type="tel" class="small" data-tel="${name}" data-i="1" value="${esc(b)}" inputmode="numeric">
+    <span class="u">-</span>
+    <input type="tel" class="small" data-tel="${name}" data-i="2" value="${esc(c)}" inputmode="numeric">
+  </div>`;
+}
+function dateEra(name){
+  const v = val(name)||"";
+  // stored as 昭和|55|1|1
+  const p = v.split("|");
+  const era=p[0]||"昭和", y=p[1]||"", m=p[2]||"", d=p[3]||"";
+  return `<div class="inline">
+    <select data-date="${name}" data-i="era" style="width:98px">
+      ${["昭和","平成","令和"].map(e=>`<option ${era===e?"selected":""}>${e}</option>`).join("")}
+    </select>
+    <input type="text" class="tiny" data-date="${name}" data-i="y" value="${esc(y)}" inputmode="numeric"> <span class="u">年</span>
+    <input type="text" class="tiny" data-date="${name}" data-i="m" value="${esc(m)}" inputmode="numeric"> <span class="u">月</span>
+    <input type="text" class="tiny" data-date="${name}" data-i="d" value="${esc(d)}" inputmode="numeric"> <span class="u">日</span>
+  </div>`;
+}
+function row(label, inner, opts){
+  const o = Object.assign({req:false, hint:"", cls:""}, opts||{});
+  return `<tr class="${o.cls}"><th>${esc(label)}${o.req?'<span class="req">必須</span>':""}</th>
+    <td>${inner}${o.hint?`<span class="hint">${o.hint}</span>`:""}</td></tr>`;
+}
+function cond(showExpr, inner, cls){
+  return `<tr class="cond ${cls||""}" data-show="${esc(showExpr)}" ${evalCond(showExpr)?"":"hidden"}><td colspan="2" style="padding:0;border:none"><table style="width:100%">${inner}</table></td></tr>`;
+}
+function evalCond(expr){
+  const [k, v] = expr.split("=");
+  return String(D()[k]||"") === v;
+}
+
+/* ============ ステップ描画 ============ */
+function renderProducts(){
+  document.getElementById("products").innerHTML = Object.values(PRODUCTS).map(p=>
+    `<button class="${p.key===S.product?"on":""}" data-product="${p.key}">${p.short}</button>`).join("");
+}
+function renderSteps(){
+  const labels=["同意事項","入力 1/2","入力 2/2","確認","完了"];
+  const el=document.getElementById("steps");
+  el.innerHTML = labels.map((l,i)=>{
+    const n=i+1;
+    const cls = n===S.step?"on":(n<S.step?"done":"");
+    return `<div class="st ${cls}"><div class="dot">${n<S.step?"✓":n}</div><div class="lbl">${l}</div></div>`;
+  }).join('<div class="bar"></div>');
+}
+function render(){
+  renderProducts(); renderSteps();
+  document.getElementById("footnote").innerHTML =
+    `本番フォーム：<a href="${P().url}" target="_blank" rel="noopener">${P().name}</a>`;
+  const sc=document.getElementById("screen");
+  if(S.step===1) sc.innerHTML = viewConsent();
+  else if(S.step===2) sc.innerHTML = viewInput1();
+  else if(S.step===3) sc.innerHTML = viewInput2();
+  else if(S.step===4) sc.innerHTML = viewConfirm();
+  else sc.innerHTML = viewDone();
+  bind();
+  window.scrollTo({top:0});
+}
+
+/* ============ STEP1 同意 ============ */
+const CONSENT_TEXT = {
+  attention:{
+    title:"留意事項",
+    html:`<ul>
+      <li>お申込みの受付は滋賀銀行とお取引きのある方または日本国内にお住まいの方に限ります。</li>
+      <li>ご案内の商品は事業資金にはご利用いただけません。</li>
+      <li>ローンのご利用には計画的な無理のないご返済プランをお勧めします。</li>
+      <li>原則、審査結果はSMSまたはお電話にて行います。</li>
+      <li>このお申込みはローンの「仮審査申込」であり、審査の結果「仮承認」となった場合は別途、正式なお申込みが必要です。</li>
+      <li>保証会社は当行が選定いたします。各保証会社の保証審査において、個人信用情報機関の利用および登録が改めて行われます。</li>
+      <li>ローンのお申込み後に当行または保証会社より、ご自宅・ご勤務先にお申込確認の連絡を行う場合がございます。</li>
+      <li>審査の結果、ご希望の借入額を下回ることまたはご希望に添えないことがございます。</li>
+      <li>審査の内容につきましては回答できません。また審査の結果にかかわらずご提出いただいた書類等は返却できません。</li>
+      <li>ご入力内容はSSL方式により暗号化されます。</li>
+    </ul>`
+  },
+  privacy:{
+    title:"個人情報の取扱いに関する同意条項",
+    html:`<p>1. ジャストサポート仮審査申込に関する同意</p>
+      <p>仮審査申込にあたり、当行ではお客様の個人情報を適切に取り扱うため、同意条項の確認をお願いしております。本番ではPDFが開きます。</p>
+      <p>2. 他商品仮審査申込に関する同意</p>
+      <p>審査の結果の内容に応じて、別商品をご案内させていただく場合がございます。</p>`
+  },
+  vendor:{
+    title:"銀行代理業者への委託",
+    html:`<p>当行は、商品・サービスに関するコールセンターでの一部業務を、当行を所属銀行とする以下の銀行代理業者へ委託しております。</p>
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px">
+        <tr><th style="text-align:left;border:1px solid #c8d5e1;padding:4px">所属銀行</th><td style="border:1px solid #c8d5e1;padding:4px">株式会社滋賀銀行</td></tr>
+        <tr><th style="text-align:left;border:1px solid #c8d5e1;padding:4px">銀行代理業者</th><td style="border:1px solid #c8d5e1;padding:4px">株式会社NTTネクシア／株式会社ウィテラス</td></tr>
+        <tr><th style="text-align:left;border:1px solid #c8d5e1;padding:4px">主たる営業所</th><td style="border:1px solid #c8d5e1;padding:4px">東京都港区虎ノ門3丁目8番21号／東京都千代田区神田相生町1番地</td></tr>
+        <tr><th style="text-align:left;border:1px solid #c8d5e1;padding:4px">許可番号</th><td style="border:1px solid #c8d5e1;padding:4px">関東財務局長（銀代）第381号／第380号</td></tr>
+      </table>`
+  }
+};
+let consentOpen = null;
+function viewConsent(){
+  const c = S.consent[S.product];
+  return `<div class="panel">
+    <h2>STEP1　お申込の同意</h2>
+    <div class="lead">「留意事項」「個人情報の取扱いに関する同意条項」「銀行代理業者への委託」の内容を確認のうえ、同意してください。</div>
+    <div style="padding:6px 14px 16px">
+      ${["attention","privacy","vendor"].map(k=>`
+        <button type="button" class="consent-bar ${c[k]?"on":""}" data-consent="${k}">
+          <span class="box">${c[k]?"✓":""}</span><span>${CONSENT_TEXT[k].title}</span>
+        </button>`).join("")}
+      <p class="note" style="margin-top:10px">※本番ではPDF・規定の確認が必要です。ここでは社内確認用に要旨を表示しています。</p>
+      <div class="actions">
+        <button class="btn primary" id="toStep2" ${(c.attention&&c.privacy&&c.vendor)?"":"disabled"}>同意する</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ============ STEP2 入力1 ============ */
+function viewInput1(){
+  const p=P();
+  return `<div class="panel">
+    <h2>STEP2　入力 1/2</h2>
+    <div class="lead">以下のフォームに必要項目を入力のうえ、[次の入力へ]をクリックしてください。</div>
+    <table class="form">
+      <tr><th colspan="2" style="width:auto;text-align:left;background:#fff6dc;color:#8a5a00">社内管理（Slack共有用・お客さまには見せない）</th></tr>
+      ${row("担当営業", textIn("staff",{ph:"例: 長谷川",max:"20"}), {req:true, hint:"Slack投稿の先頭に表示されます"})}
+      ${row("案件名・顧客メモ", textIn("caseName",{ph:"例: 山田太郎様／新宿区◯◯マンション購入",max:"60"}), {req:true, hint:"誰のどの案件か一目で分かる名前にしてください"})}
+      ${row("補足メモ", textIn("caseMemo",{ph:"例: 事前相談済み・22日連絡希望",max:"120"}), {hint:"任意。Slack投稿にそのまま載ります"})}
+
+      <tr><th colspan="2" style="width:auto;text-align:left;background:var(--blue-l);color:var(--blue-d)">ご希望の返済用預金口座</th></tr>
+      ${row("店番号", textIn("branchNo",{cls:"small",inputmode:"numeric"}), {hint:"滋賀銀行の普通預金口座をお持ちでない場合は入力不要です。"})}
+      ${row("店舗名", textIn("branchName"), {hint:"本番はプルダウン選択（店番号一覧あり）"})}
+      ${row("普通預金口座番号", textIn("accountNo",{cls:"",inputmode:"numeric"}), {hint:"(半角数字)"})}
+
+      <tr><th colspan="2" style="width:auto;text-align:left;background:var(--blue-l);color:var(--blue-d)">お申込人について</th></tr>
+      ${row("お名前（漢字）", `<div class="inline">${textIn("sei",{ph:"姓",cls:"small",max:"20"})}${textIn("mei",{ph:"名",cls:"small",max:"20"})}</div>`, {req:true})}
+      ${row("お名前（フリガナ）", `<div class="inline">${textIn("kanaSei",{ph:"セイ",cls:"small",max:"20"})}${textIn("kanaMei",{ph:"メイ",cls:"small",max:"20"})}</div>`, {req:true})}
+      ${row("生年月日", dateEra("birth"), {req:true})}
+      ${row("性別", radioOpts("sex",["男","女"]), {req:true})}
+      ${row("自宅電話番号", `<div class="inline">${selectInline("telType",["自宅","実家"])}${tel3("telHome")}</div>`, {req:true, hint:"自宅に電話をお持ちでない方は実家の電話番号を入力ください"})}
+      ${row("携帯電話番号", tel3("telMobile"), {req:true})}
+      ${p.hasTokutei?row("特定コード", textIn("tokutei",{cls:"small",inputmode:"numeric",max:"6"}), {hint:"お持ちの方は半角数字6桁"}):""}
+    </table>
+    <div class="actions">
+      <button class="btn ghost" id="back1">戻る</button>
+      <button class="btn primary" id="toStep3">次の入力へ</button>
+    </div>
+  </div>`;
+}
+function selectInline(name, opts){
+  return `<select name="${name}" style="width:90px">${opts.map(o=>`<option ${D()[name]===o?"selected":""}>${o}</option>`).join("")}</select>`;
+}
+
+/* ============ STEP3 入力2 ============ */
+function viewInput2(){
+  const p=P();
+  const purposes = p.purposes;
+  return `<div class="panel">
+    <h2>STEP3　入力 2/2</h2>
+    <table class="form">
+      <tr><th colspan="2" style="width:auto;text-align:left;background:var(--blue-l);color:var(--blue-d)">お申込人について（つづき）</th></tr>
+      ${row("郵便番号", textIn("zip",{cls:"small",inputmode:"numeric",max:"7"}), {req:true, hint:"(半角数字、ハイフン不要)"})}
+      ${row("自宅住所１", `<div class="inline">${selectPref("pref")}${textIn("city",{ph:"○○郡××町△△１丁目"})}</div>`, {req:true})}
+      ${row("自宅住所２（番地以降）", `<div class="inline">${textIn("banchi",{ph:"番地"})}${textIn("building",{ph:"アパート等"})}</div>`, {req:true})}
+      ${row("運転免許証", `<div class="inline">${radioOpts("license",["あり","なし"])}<span class="u">第</span>${textIn("licenseNo",{cls:"small",inputmode:"numeric"})}<span class="u">号</span></div>`, {req:true})}
+      ${row("健康保険の種類", selectOpts("insurance",INSURANCE), {req:true})}
+      ${row("本籍", selectOpts("nationality",["日本国籍","外国籍"]), {req:true})}
+      ${row("お住まい（住居種類）", selectOpts("residence",RESIDENCE), {req:true})}
+      ${row("住居費用（自己負担額）", `<div class="inline">${radioOpts("housingCost",["あり","なし"])}<span class="u">毎月</span>${numIn("housingMonthly","small")}<span class="u">,000円</span><span class="u">ボーナス</span>${numIn("housingBonus","small")}<span class="u">,000円</span></div>`, {req:true})}
+      ${row("居住年数", `<div class="inline">${numIn("liveY","small")}<span class="u">年</span>${numIn("liveM","small")}<span class="u">カ月</span></div>`, {req:true})}
+      ${row("ご家族", `<div class="inline">${radioOpts("marital",["独身","既婚"])}${radioOpts("liveTogether",["同居","別居"])}</div>`, {req:true})}
+      ${row("扶養家族人数", `<div class="inline">${numIn("dependents","small")}<span class="u">人（本人を含む）</span><span class="u">うち子供</span>${numIn("children","small")}<span class="u">人</span></div>`, {req:true})}
+      ${row("最終学校卒業年月", dateEra("graduate"), {req:true})}
+
+      <tr><th colspan="2" style="width:auto;text-align:left;background:var(--blue-l);color:var(--blue-d)">お申込内容</th></tr>
+      ${p.hasCollateral?`
+      ${row("ご利用目的", `${selectOpts("purpose",purposes)}<div style="margin-top:4px">${textIn("purposeOther",{ph:"その他の内容"})}</div>`, {req:true})}
+      ${row("ご希望金額", `<div class="inline">${numIn("amount","small")}<span class="u">万円</span></div>`, {req:true, hint:`${p.amountNote}。所要資金（お見積金額）の範囲内でご入力ください`})}
+      ${row("お借入期間", `<div class="inline">${numIn("termY","small")}<span class="u">年</span>${selectInlineUnit("termM")}</div>`, {req:true, hint:`${p.termMax}年以内（6カ月単位）`})}
+      ${row("支払時期", `<div class="inline">${selectInline("payEra",["令和"])}${numIn("payY","tiny")}<span class="u">年</span>${numIn("payM","tiny")}<span class="u">月</span>${numIn("payD","tiny")}<span class="u">日</span></div>`, {hint:"ご不明な場合は入力不要です"})}
+      ${row("支払先", textIn("payee"), {hint:"不動産購入の場合：売主 または 仲介会社名"})}
+      ${row("所要資金（お見積り金額）", `<div class="inline">${numIn("cost","")}<span class="u">円</span></div>`, {req:true, hint:"半角数字、カンマ不要"})}
+      `:`
+      ${row("ご希望金額", `<div class="inline">${numIn("amount","small")}<span class="u">万円</span></div>`, {req:true, hint:p.amountNote})}
+      ${row("お借入期間", `<div class="inline">${numIn("termY","small")}<span class="u">年</span>${selectInlineUnit("termM")}</div>`, {req:true, hint:`${p.termMax}年以内（6カ月単位）${p.key==="home"?"。10年超はがん保障付き団信への加入が必要":""}`})}
+      ${row("ご利用目的", `${selectOpts("purpose",purposes)}<div style="margin-top:4px">${textIn("purposeOther",{ph:"その他の内容"})}</div>`, {req:true})}
+      ${p.hasPayment?`
+      ${row("支払時期", `<div class="inline">${selectInline("payEra",["令和"])}${numIn("payY","tiny")}<span class="u">年</span>${numIn("payM","tiny")}<span class="u">月</span>${numIn("payD","tiny")}<span class="u">日</span></div>`, {req:p.paymentReq})}
+      ${row("支払先（ご購入先）", textIn("payee"), {req:p.paymentReq})}
+      ${row("所要資金（お見積り金額）", `<div class="inline">${numIn("cost","")}<span class="u">円</span></div>`, {req:p.paymentReq, hint:"半角数字、カンマ不要"})}
+      `:""}
+      `}
+
+      ${p.hasCollateral?`
+      <tr><th colspan="2" style="width:auto;text-align:left;background:var(--blue-l);color:var(--blue-d)">担保予定物件情報</th></tr>
+      ${row("担保予定物件数", selectOpts("collCount",["1件","2件","3件"]), {req:true, hint:"区分所有物件は所在地に部屋番号まで入力"})}
+      ${(()=>{const c=parseInt(String(D().collCount||"1件").replace("件",""))||1; return ["1","2","3"].filter(n=>parseInt(n)<=c).map(n=>collateralBlock(n)).join("");})()}
+      `:""}
+
+      <tr><th colspan="2" style="width:auto;text-align:left;background:var(--blue-l);color:var(--blue-d)">勤務先情報</th></tr>
+      ${row("勤務先名（漢字）", textIn("corpName",{max:"20"}), {req:true, hint:"「株式会社」などを含めた正式名称（全角20文字以内）"})}
+      ${row("勤務先名（フリガナ）", textIn("corpKana",{max:"20"}), {req:true, hint:"全角カタカナ20文字以内"})}
+      ${row("郵便番号", textIn("corpZip",{cls:"small",inputmode:"numeric",max:"7"}), {hint:"(半角数字、ハイフン不要)"})}
+      ${row("住所１", `<div class="inline">${selectPref("corpPref")}${textIn("corpCity",{ph:"○○郡××町△△１丁目"})}</div>`, {req:true})}
+      ${row("住所２（番地以降）", `<div class="inline">${textIn("corpBanchi",{ph:"番地"})}${textIn("corpBuilding",{ph:"ビル名等"})}</div>`, {req:true})}
+      ${row("勤務先電話番号", `<div class="inline">${radioOpts("corpTelType",["代表","直通"])}${tel3("corpTel")}</div>`, {req:true})}
+      ${row("業種", selectOpts("industry",INDUSTRY), {req:true})}
+      ${row("社員数", `<div class="inline">${numIn("employees","small")}<span class="u">人</span></div>`, {req:true})}
+      ${row("種類", selectOpts("corpType",CORPTYPE), {req:true, hint:"会社名に「株式会社」等が含まれる場合は「法人企業」"})}
+      ${row("お仕事の内容", selectOpts("jobType",JOBTYPE), {req:true})}
+      ${row("所属部署", textIn("dept"), {hint:"任意"})}
+      ${row("役職", selectOpts("position",POSITION), {req:true})}
+      ${row("入社年月", dateEra("joinDate"), {req:true})}
+      ${row("ご収入（前年度）", `<div class="inline">${numIn("income","small")}<span class="u">万円（税込）</span></div>`, {req:true, hint:"自営業は確定申告書の所得金額。勤続1年未満は今年の見込年収"})}
+      ${row("お給料日", `<div class="inline"><span class="u">毎月</span>${numIn("payDay","tiny")}<span class="u">日</span></div>`)}
+
+      <tr><th colspan="2" style="width:auto;text-align:left;background:var(--blue-l);color:var(--blue-d)">出向・派遣先について（該当する方のみ）</th></tr>
+      ${row("出向・派遣先名（漢字）", textIn("dispName",{max:"20"}))}
+      ${row("出向・派遣先名（フリガナ）", textIn("dispKana",{max:"20"}))}
+      ${row("郵便番号", textIn("dispZip",{cls:"small",inputmode:"numeric",max:"7"}))}
+      ${row("住所", `<div class="inline">${selectPref("dispPref")}${textIn("dispCity",{ph:"市町村・町丁名"})}</div>`)}
+      ${row("番地・ビル名", `<div class="inline">${textIn("dispBanchi",{ph:"番地"})}${textIn("dispBuilding",{ph:"ビル名等"})}</div>`)}
+      ${row("電話番号", `<div class="inline">${radioOpts("dispTelType",["代表","直通"])}${tel3("dispTel")}</div>`)}
+      ${row("所属部署", textIn("dispDept"))}
+      ${row("役職", selectOpts("dispPosition",["一般","管理職","役員","会社オーナー"]))}
+
+      <tr><th colspan="2" style="width:auto;text-align:left;background:var(--blue-l);color:var(--blue-d)">借入状況</th></tr>
+      ${row("当行以外の無担保借入", `<div class="inline">${numIn("unsecuredCount","tiny")}<span class="u">件</span>${numIn("unsecuredAmount","small")}<span class="u">万円</span></div>`, {hint:"自動車ローン、教育ローン、クレジットキャッシング、カードローン等"})}
+      ${row("住宅ローン残高", `<div class="inline"><span class="u">金融機関</span>${numIn("mortgageBank","small")}<span class="u">万円</span><span class="u">住宅支援機構（公庫）等</span>${numIn("mortgageJhf","small")}<span class="u">万円</span></div>`)}
+
+      <tr><th colspan="2" style="width:auto;text-align:left;background:var(--blue-l);color:var(--blue-d)">ご希望連絡先</th></tr>
+      ${row("連絡先", radioOpts("contact",["携帯電話"]), {req:true, hint:"当行からのご連絡は、お客さまの携帯電話へSMSまたはお電話にて行います"})}
+
+      <tr><th colspan="2" style="width:auto;text-align:left;background:var(--blue-l);color:var(--blue-d)">既婚者の方</th></tr>
+      ${row("配偶者はこの申込を承知していますか", radioOpts("spouse",["承知している","承知していない"]))}
+
+      <tr><th colspan="2" style="width:auto;text-align:left;background:var(--blue-l);color:var(--blue-d)">その他</th></tr>
+      ${row("本ローンをどこで知りましたか", selectOpts("known",KNOWN), {hint:"主なものをひとつだけ"})}
+    </table>
+    <div class="actions">
+      <button class="btn ghost" id="back2">戻る</button>
+      <button class="btn primary" id="toStep4">確認画面へ</button>
+    </div>
+  </div>`;
+}
+function selectInlineUnit(name){
+  return `<select name="${name}" style="width:100px"><option ${!D()[name]?"selected":""} value="0">0カ月</option><option ${D()[name]==="6"?"selected":""} value="6">6カ月</option></select>`;
+}
+function selectPref(name){
+  return `<select name="${name}" style="width:120px"><option value="">選択してください▼</option>${PREF.map(o=>`<option ${D()[name]===o?"selected":""}>${o}</option>`).join("")}</select>`;
+}
+function collateralBlock(n){
+  const k = s => `c${n}${s}`;
+  return `
+  <tr><th colspan="2" style="width:auto;text-align:left;background:#f6fafd;color:var(--blue-d);font-size:13px">担保予定物件${n}</th></tr>
+  ${row("担保予定の物件所在地", `<div class="radio" style="flex-direction:column;gap:6px">
+     <label><input type="radio" name="${k("locType")}" value="owned" ${D()[k("locType")]==="owned"?"checked":""}>すでに所有している自宅以外の物件を担保に設定する（家族所有も含む）</label>
+     <label><input type="radio" name="${k("locType")}" value="same" ${D()[k("locType")]==="same"?"checked":""}>申込者住所と同じ（郵便番号・所在地の入力は不要）</label>
+   </div>`, {req:true})}
+  ${row("所有者名", `<div class="inline">${textIn(k("ownerSei"),{ph:"姓",cls:"small"})}${textIn(k("ownerMei"),{ph:"名",cls:"small"})}</div>`, {req:true})}
+  ${row("所有者名（フリガナ）", `<div class="inline">${textIn(k("ownerKanaSei"),{ph:"セイ",cls:"small"})}${textIn(k("ownerKanaMei"),{ph:"メイ",cls:"small"})}</div>`, {req:true})}
+  ${row("所有者生年月日", dateEra(k("ownerBirth")), {req:true})}
+  ${row("所有者性別", radioOpts(k("ownerSex"),["男","女"]), {req:true})}
+  ${row("申込者との関係", textIn(k("relation"),{ph:"例: 本人、親、子供等"}), {req:true})}
+  ${row("郵便番号", textIn(k("zip"),{cls:"small",inputmode:"numeric",max:"7"}), {req:true, hint:"(半角数字、ハイフン不要)"})}
+  ${row("所在地１", `<div class="inline">${selectPref(k("pref"))}${textIn(k("city"),{ph:"○○郡××町△△１丁目"})}</div>`, {req:true})}
+  ${row("所在地２（番地以降）", `<div class="inline">${textIn(k("banchi"),{ph:"番地"})}${textIn(k("building"),{ph:"建物名、部屋番号"})}</div>`, {req:true})}
+  `;
+}
+
+/* ============ STEP4 確認 ============ */
+const LABELS = {
+  staff:"担当営業", caseName:"案件名・顧客メモ", caseMemo:"補足メモ",
+  branchNo:"店番号", branchName:"店舗名", accountNo:"普通預金口座番号",
+  sei:"姓", mei:"名", kanaSei:"セイ", kanaMei:"メイ", birth:"生年月日", sex:"性別",
+  telType:"自宅電話区分", telHome:"自宅電話番号", telMobile:"携帯電話番号", tokutei:"特定コード",
+  zip:"郵便番号", pref:"都道府県", city:"市町村・町丁名", banchi:"番地", building:"アパート等",
+  license:"運転免許証", licenseNo:"免許証番号", insurance:"健康保険の種類", nationality:"本籍",
+  residence:"お住まい", housingCost:"住居費用", housingMonthly:"住居費用（毎月）", housingBonus:"住居費用（ボーナス）",
+  liveY:"居住年数（年）", liveM:"居住年数（カ月）", marital:"ご家族", liveTogether:"同居/別居",
+  dependents:"扶養家族人数", children:"子供の人数", graduate:"最終学校卒業年月",
+  purpose:"ご利用目的", purposeOther:"ご利用目的（その他）", amount:"ご希望金額", termY:"お借入期間（年）", termM:"お借入期間（カ月）",
+  payEra:"支払時期（元号）", payY:"支払時期（年）", payM:"支払時期（月）", payD:"支払時期（日）", payee:"支払先", cost:"所要資金",
+  collCount:"担保予定物件数",
+  corpName:"勤務先名（漢字）", corpKana:"勤務先名（フリガナ）", corpZip:"勤務先郵便番号", corpPref:"勤務先都道府県",
+  corpCity:"勤務先市町村", corpBanchi:"勤務先番地", corpBuilding:"勤務先ビル名", corpTelType:"勤務先電話区分", corpTel:"勤務先電話番号",
+  industry:"業種", employees:"社員数", corpType:"種類", jobType:"お仕事の内容", dept:"所属部署", position:"役職",
+  joinDate:"入社年月", income:"ご収入（前年度）", payDay:"お給料日",
+  dispName:"出向・派遣先名", dispKana:"出向・派遣先フリガナ", dispZip:"出向・派遣先郵便番号", dispPref:"出向・派遣先都道府県",
+  dispCity:"出向・派遣先市町村", dispBanchi:"出向・派遣先番地", dispBuilding:"出向・派遣先ビル名",
+  dispTelType:"出向・派遣先電話区分", dispTel:"出向・派遣先電話番号", dispDept:"出向・派遣先部署", dispPosition:"出向・派遣先役職",
+  unsecuredCount:"当行以外の無担保借入（件数）", unsecuredAmount:"当行以外の無担保借入（金額）",
+  mortgageBank:"住宅ローン残高（金融機関）", mortgageJhf:"住宅ローン残高（住宅支援機構等）",
+  contact:"ご希望連絡先", spouse:"配偶者の同意", known:"本ローンを知ったきっかけ"
+};
+[1,2,3].forEach(n=>{
+  Object.assign(LABELS, {
+    ["c"+n+"locType"]:"担保物件"+n+" 所在地の扱い",
+    ["c"+n+"ownerSei"]:"担保物件"+n+" 所有者姓",
+    ["c"+n+"ownerMei"]:"担保物件"+n+" 所有者名",
+    ["c"+n+"ownerKanaSei"]:"担保物件"+n+" 所有者セイ",
+    ["c"+n+"ownerKanaMei"]:"担保物件"+n+" 所有者メイ",
+    ["c"+n+"ownerBirth"]:"担保物件"+n+" 所有者生年月日",
+    ["c"+n+"ownerSex"]:"担保物件"+n+" 所有者性別",
+    ["c"+n+"relation"]:"担保物件"+n+" 申込者との関係",
+    ["c"+n+"zip"]:"担保物件"+n+" 郵便番号",
+    ["c"+n+"pref"]:"担保物件"+n+" 都道府県",
+    ["c"+n+"city"]:"担保物件"+n+" 市町村",
+    ["c"+n+"banchi"]:"担保物件"+n+" 番地",
+    ["c"+n+"building"]:"担保物件"+n+" 建物名・部屋番号"
+  });
+});
+function fmtField(k, v){
+  if(v==null || v==="") return "";
+  if(k==="birth"||k==="graduate"||k==="joinDate"||/^c[123]ownerBirth$/.test(k)){
+    const p=String(v).split("|"); return `${p[0]||""}${p[1]||""}年${p[2]||""}月${p[3]||""}日`;
+  }
+  if(k==="telHome"||k==="telMobile"||k==="corpTel"||k==="dispTel") return String(v).split("-").filter(Boolean).join("-");
+  if(k==="amount"||k==="income"||k==="mortgageBank"||k==="mortgageJhf"||k==="unsecuredAmount") return `${v}万円`;
+  if(k==="termY") return `${v}年`;
+  if(k==="cost") return `${v}円`;
+  if(/^c[123]locType$/.test(k)) return v==="owned" ? "所有している自宅以外の物件を担保設定" : (v==="same" ? "申込者住所と同じ" : String(v));
+  if(k==="telType"||k==="corpTelType"||k==="dispTelType") return `${v}番号`;
+  return String(v);
+}
+
+/* 1行にまとめて表示する項目 */
+const MERGED = {
+  pay:  {label:"支払時期",   build:g => g("payY") ? `${g("payEra")||"令和"}${g("payY")}年${g("payM")||""}月${g("payD")||""}日` : ""},
+  term: {label:"お借入期間", build:g => g("termY") ? `${g("termY")}年（${g("termM")==="6"?"6カ月":"0カ月"}）` : ""}
+};
+
+/* 確認表・Slack投稿の項目順（ここにないキーは表示しない） */
+const SECTIONS = [
+  {title:"社内管理", keys:["staff","caseName","caseMemo"]},
+  {title:"ご希望の返済用預金口座", keys:["branchNo","branchName","accountNo"]},
+  {title:"お申込人について", keys:["sei","mei","kanaSei","kanaMei","birth","sex","telType","telHome","telMobile","tokutei"]},
+  {title:"お申込人について（つづき）", keys:["zip","pref","city","banchi","building","license","licenseNo","insurance","nationality","residence","housingCost","housingMonthly","housingBonus","liveY","liveM","marital","liveTogether","dependents","children","graduate"]},
+  {title:"お申込内容", keys:["purpose","purposeOther","amount",{m:"term"},"cost",{m:"pay"},"payee"]},
+  {title:"担保予定物件情報", keys:["collCount"]},
+  {title:"勤務先情報", keys:["corpName","corpKana","corpZip","corpPref","corpCity","corpBanchi","corpBuilding","corpTelType","corpTel","industry","employees","corpType","jobType","dept","position","joinDate","income","payDay"]},
+  {title:"出向・派遣先について", keys:["dispName","dispKana","dispZip","dispPref","dispCity","dispBanchi","dispBuilding","dispTelType","dispTel","dispDept","dispPosition"]},
+  {title:"借入状況", keys:["unsecuredCount","unsecuredAmount","mortgageBank","mortgageJhf"]},
+  {title:"ご希望連絡先", keys:["contact"]},
+  {title:"既婚者の方", keys:["spouse"]},
+  {title:"その他", keys:["known"]}
+];
+const COLL_KEYS = ["locType","ownerSei","ownerMei","ownerKanaSei","ownerKanaMei","ownerBirth","ownerSex","relation","zip","pref","city","banchi","building"];
+
+function collectGroups(){
+  const d = D(), out = [];
+  const cnt = Math.min(3, parseInt(String(d.collCount||"1").replace("件",""))||1);
+  const put = (title, items) => { if(items.length) out.push({title:title, items:items}); };
+  for(const sec of SECTIONS){
+    const items = [];
+    for(const key of sec.keys){
+      if(key && typeof key === "object"){
+        const m = MERGED[key.m];
+        if(!m) continue;
+        const v = m.build(k => String(d[k]||""));
+        if(!v) continue;
+        items.push([m.label, v]);
+        continue;
+      }
+      if(/^c[123]/.test(key)) continue;
+      if(!(key in LABELS)) continue;
+      const v = d[key];
+      if(v===""||v==null) continue;
+      if(key==="purposeOther" && String(d.purpose||"")!=="その他") continue;
+      items.push([LABELS[key], fmtField(key, v)]);
+    }
+    put(sec.title, items);
+  }
+  if(P().hasCollateral){
+    for(let n=1; n<=cnt; n++){
+      const items = [];
+      for(const s of COLL_KEYS){
+        const k = `c${n}${s}`;
+        const v = d[k];
+        if(v===""||v==null) continue;
+        items.push([LABELS[k], fmtField(k, v)]);
+      }
+      put(`担保予定物件${n}`, items);
+    }
+  }
+  return out;
+}
+function collectRows(){
+  const out = [];
+  collectGroups().forEach(g => g.items.forEach(it => out.push(it)));
+  return out;
+}
+function buildPayload(){
+  const groups = collectGroups();
+  const count = groups.reduce((a,g)=>a+g.items.length, 0);
+  return {
+    app:"shigagin-form", version:APP_VERSION,
+    product:S.product, productLabel:P().short, productName:P().name,
+    staff:String(val("staff")||"").trim(),
+    caseName:String(val("caseName")||"").trim(),
+    memo:String(val("caseMemo")||"").trim(),
+    submittedAt:isoNow(),
+    pageUrl:String(location.href||"").split("?")[0],
+    itemCount:count,
+    groups:groups,
+    key:formKey()
+  };
+}
+function setSendState(msg, kind){
+  const el = document.getElementById("sendState");
+  if(!el) return;
+  el.className = "sendstate" + (kind ? " "+kind : "");
+  el.textContent = msg || "";
+}
+let isSubmitting = false;
+function sendToSlack(){
+  if(isSubmitting) return;
+  const url = apiEndpoint();
+  if(!url){
+    setSendState("送信先が未設定のため送信できません。「全部コピー」した内容を共有してください。", "ng");
+    return;
+  }
+  let payload;
+  try{ payload = buildPayload(); }catch(e){ setSendState("送信データの作成に失敗しました。", "ng"); return; }
+  isSubmitting = true;
+  const btn = document.getElementById("sendSlack");
+  if(btn){ btn.disabled = true; btn.textContent = "送信中…"; }
+  setSendState("送信中…（そのままお待ちください）", "wait");
+  const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(()=>{ try{ ctrl.abort(); }catch(e){} }, SEND_TIMEOUT_MS) : null;
+  const done = () => { if(timer) clearTimeout(timer); };
+  const restore = (txt) => {
+    isSubmitting = false;
+    const b = document.getElementById("sendSlack");
+    if(b){ b.disabled = !apiEndpoint(); b.innerHTML = "Slack（"+SLACK_CHANNEL_NAME+"）<br>へ送信する"; }
+    setSendState(txt, "ng");
+  };
+  fetch(url, {
+    method:"POST",
+    credentials:"omit",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify(payload),
+    signal: ctrl ? ctrl.signal : undefined
+  }).then(r => r.text().then(txt => {
+    let d = null;
+    try{ d = JSON.parse(txt); }catch(e){ d = null; }
+    if(!d || typeof d !== "object"){
+      throw new Error("サーバーの応答を読み取れませんでした（HTTP "+r.status+"）。時間をおいて再送してください。");
+    }
+    return d;
+  })).then(d => {
+    done();
+    if(d.ok !== true){
+      const m = d.message || (d.code === "key_required" ? "合言葉（FORM_KEY）が必要です。" : "送信に失敗しました。");
+      S.sent = {ok:false, at:isoNow(), error:m, itemCount:payload.itemCount};
+      save();
+      restore(m + "／「全部コピー」で共有してください。");
+      return;
+    }
+    S.sent = {ok:true, at:payload.submittedAt, ts:d.ts||"", channel:d.channel||SLACK_CHANNEL_NAME, itemCount:payload.itemCount};
+    isSubmitting = false;
+    save();
+    S.step = 5;
+    render();
+  }).catch(err => {
+    done();
+    let m = String((err && err.message) || err);
+    if(err && err.name === "AbortError") m = "応答がありません（通信が遅いか送信に時間がかかっています）。送信された可能性があるため、#21 を確認してから再送してください。";
+    S.sent = {ok:false, at:isoNow(), error:m, itemCount:payload.itemCount};
+    save();
+    restore(m + "／「全部コピー」で共有してください。");
+  });
+}
+function viewConfirm(){
+  const groups = collectGroups();
+  const count = groups.reduce((a,g)=>a+g.items.length, 0);
+  const url = apiEndpoint();
+  return `<div class="panel">
+    <h2>STEP4　確認</h2>
+    <div class="confirm" style="padding:8px 14px 14px">
+      <p style="font-size:13.5px;color:var(--gray);margin:0 0 6px">内容を確認して ${esc(SLACK_CHANNEL_NAME)} へ送信してください。<b style="color:var(--red)">送信後も本番フォームへの転記が必要です。</b></p>
+      <div class="copybar">
+        <button class="btn ghost small" id="copyAll">全部コピー</button>
+        <a class="btn ghost small" href="${P().url}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">本番フォームを開く</a>
+        <button class="btn ghost small" id="printBtn">印刷／PDF保存</button>
+      </div>
+      ${groups.map(g=>`<div class="grouphead">${esc(g.title)}</div>
+        <table>${g.items.map(([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table>`).join("")}
+      <div class="sendbox">
+        <h3>${esc(SLACK_CHANNEL_NAME)} へ送信</h3>
+        <p>この内容（${count}項目）を社内共有用にSlackへ投稿します。送信は1回だけです。</p>
+        ${url
+          ? `<button class="btn primary" id="sendSlack">Slack（${esc(SLACK_CHANNEL_NAME)}）<br>へ送信する</button>`
+          : `<p style="color:var(--red);font-weight:700;font-size:12.5px">送信先（GASエンドポイント）が未設定です。下の「全部コピー」で貼り付けて共有してください。</p>
+             <button class="btn primary" id="sendSlack" disabled>Slackへ送信（未設定）</button>`}
+        <div class="sendstate" id="sendState"></div>
+      </div>
+      <p class="note">控えは「全部コピー」か印刷で残してください。</p>
+    </div>
+    <div class="actions">
+      <button class="btn ghost" id="back3">戻る</button>
+      <button class="btn ghost" id="toStep5">送信せずに完了（控えのみ）</button>
+    </div>
+  </div>`;
+}
+
+/* ============ STEP5 完了 ============ */
+function viewDone(){
+  const sent = S.sent;
+  let status;
+  if(sent && sent.ok){
+    status = `<div class="sentbox"><p class="t">✓ ${esc(SLACK_CHANNEL_NAME)} へ送信しました</p>
+      <p class="d">送信日時 ${esc(jpTime(sent.at))}／${esc(String(sent.itemCount||0))}項目${sent.channel?`<br>送信先 ${esc(sent.channel)}`:""}</p></div>`;
+  }else if(sent && !sent.ok){
+    status = `<div class="sentbox ng"><p class="t">Slackへ送信できませんでした</p>
+      <p class="d">${esc(sent.error||"")}／「全部コピー」した内容を ${esc(SLACK_CHANNEL_NAME)} へ貼り付けて共有してください。</p></div>`;
+  }else if(!apiEndpoint()){
+    status = `<div class="sentbox ng"><p class="t">Slack未送信（送信先が未設定）</p>
+      <p class="d">GASエンドポイントが未設定のため送信していません。「全部コピー」した内容を ${esc(SLACK_CHANNEL_NAME)} へ貼り付けて共有してください。</p></div>`;
+  }else{
+    status = `<div class="sentbox ng"><p class="t">Slack未送信（送信せずに完了）</p>
+      <p class="d">「全部コピー」した内容を ${esc(SLACK_CHANNEL_NAME)} へ貼り付けて共有してください。</p></div>`;
+  }
+  return `<div class="panel done">
+    <h2>STEP5　完了</h2>
+    <div style="padding:14px">
+      ${status}
+      <p><b>入力内容はこの端末に保存されました。</b> 次に本番フォームを開いて、同じ順番で転記してください。</p>
+      <ol class="checklist">
+        <li>本番フォームを開く（<a href="${P().url}" target="_blank" rel="noopener">${P().name}</a>）</li>
+        <li>STEP1の同意3つを確認してチェック</li>
+        <li>入力1/2 → 入力2/2 に転記（この画面の確認表を見ながら）</li>
+        <li>確認画面 → 送信</li>
+      </ol>
+      <div class="badge-line">
+        <span class="badge">仮審査 2〜3営業日</span>
+        <span class="badge">本審査 約10日</span>
+        <span class="badge">実行まで平均1か月半</span>
+      </div>
+      <div class="copybar" style="margin-top:14px">
+        <button class="btn ghost small" id="copyAll2">全部コピー</button>
+        <button class="btn ghost small" id="restart">別の申込を入力する</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ============ イベント ============ */
+function bind(){
+  document.querySelectorAll("[data-product]").forEach(b=>b.onclick=()=>{
+    S.product=b.dataset.product; S.step=1; S.sent=null; save(); render();
+  });
+  // 同意
+  document.querySelectorAll("[data-consent]").forEach(el=>el.onclick=()=>{
+    const k=el.dataset.consent;
+    consentOpen=k;
+    document.getElementById("modalTitle").textContent=CONSENT_TEXT[k].title;
+    document.getElementById("modalBody").innerHTML=CONSENT_TEXT[k].html;
+    const okBtn=document.getElementById("modalOk"); if(okBtn) okBtn.hidden=false;
+    document.getElementById("modal").hidden=false;
+  });
+  const mc=document.getElementById("modalClose");
+  if(mc) mc.onclick=()=>{document.getElementById("modal").hidden=true;};
+  const mo=document.getElementById("modalOk");
+  if(mo) mo.onclick=()=>{
+    const c=S.consent[S.product];
+    if(consentOpen && c && typeof c==="object"){ c[consentOpen]=true; }
+    consentOpen=null;
+    document.getElementById("modal").hidden=true; save(); render();
+  };
+  const t2=document.getElementById("toStep2");
+  if(t2) t2.onclick=()=>{ S.step=2; save(); render(); };
+
+  bindInputs();
+
+  const b1=document.getElementById("back1"); if(b1) b1.onclick=()=>{S.step=1;save();render();};
+  const b2=document.getElementById("back2"); if(b2) b2.onclick=()=>{S.step=2;save();render();};
+  const b3=document.getElementById("back3"); if(b3) b3.onclick=()=>{S.step=3;save();render();};
+
+  const n2=document.getElementById("toStep3");
+  if(n2) n2.onclick=()=>{ if(validateStep(2)){S.step=3;save();render();} };
+  const n3=document.getElementById("toStep4");
+  if(n3) n3.onclick=()=>{ if(validateStep(3)){S.step=4;save();render();} };
+  const n4=document.getElementById("toStep5");
+  if(n4) n4.onclick=()=>{ S.step=5; save(); render(); };
+
+  const snd=document.getElementById("sendSlack");
+  if(snd) snd.onclick=()=>{ sendToSlack(); };
+
+  const ca=document.getElementById("copyAll")||document.getElementById("copyAll2");
+  if(ca) ca.onclick=()=>{ showCopy(allText()); };
+
+  const pr=document.getElementById("printBtn");
+  if(pr) pr.onclick=()=>{ window.print(); };
+
+  const rs=document.getElementById("restart");
+  if(rs) rs.onclick=()=>{
+    if(rs.dataset.arm==="1"){
+      S.data[S.product]={}; S.consent[S.product]={attention:false,privacy:false,vendor:false}; S.step=1; S.sent=null; save(); render();
+    }else{
+      rs.dataset.arm="1"; rs.textContent="もう一度押すと消えます";
+      setTimeout(()=>{ if(rs){rs.dataset.arm="";rs.textContent="別の申込を入力する";} },3000);
+    }
+  };
+}
+function bindInputs(){
+  document.querySelectorAll("input[name],select[name],textarea[name]").forEach(el=>{
+    if(el.type==="radio"){
+      el.onchange=()=>{ setv(el.name, el.value); updateConds(el.name); if(el.name==="collCount"){ render(); } };
+    }else{
+      el.oninput=()=>{ setv(el.name, el.value); updateConds(el.name); };
+      el.onchange=()=>{ setv(el.name, el.value); updateConds(el.name); if(el.name==="collCount"){ render(); } };
+    }
+  });
+  // 電話3分割
+  document.querySelectorAll("[data-tel]").forEach(el=>{
+    el.oninput=()=>{
+      const name=el.dataset.tel;
+      const parts=[0,1,2].map(i=>document.querySelector(`[data-tel="${name}"][data-i="${i}"]`).value);
+      setv(name, parts.join("-"));
+    };
+  });
+  // 日付
+  document.querySelectorAll("[data-date]").forEach(el=>{
+    el.oninput=()=>{
+      const name=el.dataset.date;
+      const get=i=>document.querySelector(`[data-date="${name}"][data-i="${i}"]`).value;
+      setv(name, [get("era"),get("y"),get("m"),get("d")].join("|"));
+    };
+    el.onchange=el.oninput;
+  });
+}
+function updateConds(changed){
+  document.querySelectorAll("[data-show]").forEach(tr=>{
+    const expr=tr.dataset.show;
+    const [k]=expr.split("=");
+    if(k!==changed) return;
+    tr.hidden = !evalCond(expr);
+  });
+}
+
+/* ============ 検証 ============ */
+function validateStep(step){
+  let firstErr=null;
+  document.querySelectorAll(".errmsg").forEach(e=>e.remove());
+  document.querySelectorAll(".err").forEach(e=>e.classList.remove("err"));
+
+  const mark=(el)=>{ if(el){ el.classList.add("err"); if(!firstErr) firstErr=el; } };
+  const markRadio=(name)=>{ const r=document.querySelector(`[name="${name}"]`); if(r){ const box=r.closest(".radio"); mark(box||r); } };
+  const need=(name)=>{ const el=document.querySelector(`[name="${name}"]`); if(el && !String(D()[name]||"").trim()) mark(el); };
+  const needTel=(name)=>{ if(!String(D()[name]||"").replace(/-/g,"").trim()){ [0,1,2].forEach(i=>mark(document.querySelector(`[data-tel="${name}"][data-i="${i}"]`))); } };
+  const needDate=(name)=>{ const p=String(D()[name]||"").split("|"); if(!p[1]) mark(document.querySelector(`[data-date="${name}"][data-i="y"]`)); if(!p[2]) mark(document.querySelector(`[data-date="${name}"][data-i="m"]`)); if(!p[3]) mark(document.querySelector(`[data-date="${name}"][data-i="d"]`)); };
+
+  if(step===2){
+    need("staff"); need("caseName");
+    need("sei"); need("mei"); need("kanaSei"); need("kanaMei");
+    needDate("birth");
+    if(!D()["sex"]) markRadio("sex");
+    if(!D()["telHome"]) needTel("telHome");
+    if(!D()["telMobile"]) needTel("telMobile");
+  }
+  if(step===3){
+    need("zip"); need("pref"); need("city"); need("banchi");
+    if(!D()["license"]) markRadio("license");
+    need("insurance"); need("nationality"); need("residence");
+    if(!D()["housingCost"]) markRadio("housingCost");
+    need("liveY");
+    if(!D()["marital"]) markRadio("marital");
+    need("dependents");
+    needDate("graduate");
+    need("purpose");
+    need("amount");
+    if(D()["purpose"]==="その他") need("purposeOther");
+    need("termY");
+    if(P().hasCollateral || P().paymentReq) need("cost");
+    if(P().paymentReq) need("payee");
+    const amt = parseFloat(D()["amount"]);
+    if(!isNaN(amt) && (amt < P().amountMin || amt > P().amountMax)){
+      const el=document.querySelector('[name="amount"]'); if(el){el.classList.add("err"); if(!firstErr)firstErr=el;}
+    }
+    const term = parseFloat(D()["termY"]);
+    if(!isNaN(term) && term > P().termMax){
+      const el=document.querySelector('[name="termY"]'); if(el){el.classList.add("err"); if(!firstErr)firstErr=el;}
+    }
+    need("corpName"); need("corpKana"); need("corpPref"); need("corpCity"); need("corpBanchi");
+    if(!D()["corpTel"]) needTel("corpTel");
+    need("industry"); need("employees"); need("corpType"); need("jobType"); need("position");
+    needDate("joinDate");
+    need("income");
+    if(!D()["contact"]) markRadio("contact");
+    if(P().hasCollateral){
+      need("collCount");
+      for(const n of ["1"]){
+        need(`c${n}ownerSei`); need(`c${n}ownerMei`); need(`c${n}relation`);
+      }
+    }
+  }
+  if(firstErr){
+    const msg=document.createElement("div");
+    msg.className="errmsg";
+    msg.textContent="必須項目が入力されていません。赤くなっている欄を確認してください。";
+    document.getElementById("screen").prepend(msg);
+    firstErr.scrollIntoView({block:"center",behavior:"smooth"});
+    firstErr.focus && firstErr.focus({preventScroll:true});
+    return false;
+  }
+  return true;
+}
+
+/* ============ ユーティリティ ============ */
+function allText(){
+  const groups = collectGroups();
+  const head = `【${P().short}／${P().name}】\n送信日時: ${isoNow()}`;
+  const body = groups.map(g=>`■${g.title}\n`+g.items.map(([k,v])=>`${k}: ${v}`).join("\n")).join("\n\n");
+  return head + "\n\n" + body;
+}
+function showCopy(t){
+  consentOpen=null;
+  document.getElementById("modalTitle").textContent="転記用テキスト";
+  const okBtn=document.getElementById("modalOk"); if(okBtn) okBtn.hidden=true;
+  document.getElementById("modalBody").innerHTML =
+    '<p style="font-size:12px;color:#5c6b78">下のテキストを長押しして全選択→コピーしてください。</p>'+
+    '<textarea id="copyArea" readonly style="width:100%;height:260px;font-size:12.5px;font-family:ui-monospace,monospace">'+esc(t)+'</textarea>';
+  document.getElementById("modal").hidden=false;
+  const ta=document.getElementById("copyArea");
+  setTimeout(()=>{ta.focus();ta.select();},50);
+}
+
+/* ============ 起動 ============ */
+load();
+render();
+</script>
+</body>
+</html>
