@@ -33,7 +33,7 @@ VALUES = {
     "corpPref": "東京都", "corpCity": "新宿区", "corpBanchi": "内藤町1-30",
     "corpBuilding": "テストビル", "corpTel": "03-1111-2222",
     "employees": "10", "income": "500", "tokutei": "123456",
-    "housingMonthly": "0", "housingBonus": "0", "licenseNo": "12345678",
+    "housingMonthly": "0", "housingBonus": "0", "licenseNo": "123456789012",
     "c1ownerSei": "テスト", "c1ownerMei": "花子", "c1relation": "配偶者",
     "c1zip": "1600014", "c1pref": "東京都", "c1city": "新宿区", "c1banchi": "内藤町1-30",
     "c1building": "テストマンション101",
@@ -64,7 +64,8 @@ def fill_all(page):
             el = page.locator("[data-tel]").nth(i)
             n = el.get_attribute("data-tel")
             idx = el.get_attribute("data-i")
-            parts = {"0": "03", "1": "1111", "2": "2222"} if n == "corpTel" else {"0": "03", "1": "1234", "2": "5678"}
+            parts = {"0": "03", "1": "1111", "2": "2222"} if n == "corpTel" else (
+                {"0": "090", "1": "1234", "2": "5678"} if n == "telMobile" else {"0": "03", "1": "1234", "2": "5678"})
             el.fill(parts.get(idx, "1"))
         except Exception:
             continue

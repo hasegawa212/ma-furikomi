@@ -103,6 +103,10 @@ input.err,select.err{background:#fff3f1;border-color:#e0857a}
 .btn.small{padding:8px 12px;font-size:13px;width:auto!important;max-width:none!important}
 .note{color:var(--gray);font-size:12.5px;padding:0 2px 10px}
 .errmsg{color:var(--red);font-size:13px;font-weight:700;padding:8px 2px 0}
+.errmsg ul{margin:4px 0 0;padding-left:18px;font-size:12.5px;font-weight:600;line-height:1.5}
+.errmsg li{margin:2px 0}
+.conv{color:var(--gray);font-size:11.5px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.conv.warn{color:var(--red)}
 .consent-bar{
   width:100%;border:none;text-align:left;font-family:inherit;
   display:flex;align-items:center;gap:10px;margin:8px 0;padding:12px 14px;
@@ -315,7 +319,7 @@ a{color:var(--blue);font-weight:700}
 "use strict";
 
 /* ============ 版・送信先設定（秘密情報は一切置かない） ============ */
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.1.0";
 const SLACK_CHANNEL_ID = "C0AT4FQ4SQP";
 const SLACK_CHANNEL_NAME = "#21_住宅ローン審査報告";
 const SEND_TIMEOUT_MS = 20000;
@@ -448,8 +452,8 @@ function textIn(name, opts){
   const o = Object.assign({ph:"", cls:"", inputmode:"text", max:""}, opts||{});
   return `<input type="text" name="${name}" value="${esc(val(name))}" placeholder="${esc(o.ph)}" class="${o.cls}" inputmode="${o.inputmode}" ${o.max?`maxlength="${o.max}"`:""}>`;
 }
-function numIn(name, cls, ph){
-  return `<input type="text" name="${name}" value="${esc(val(name))}" class="${cls||""}" inputmode="numeric" placeholder="${esc(ph||"")}">`;
+function numIn(name, cls, ph, max){
+  return `<input type="text" name="${name}" value="${esc(val(name))}" class="${cls||""}" inputmode="numeric" placeholder="${esc(ph||"")}"${max?` maxlength="${max}"`:""}>`;
 }
 function tel3(name){
   const v = val(name)||"";
@@ -465,7 +469,7 @@ function tel3(name){
 }
 function dateEra(name){
   const v = val(name)||"";
-  // stored as 昭和|55|1|1
+  // stored as 昭和|55|1|1（年は元号の2桁。西暦4桁は入れたままエラーで知らせる）
   const p = v.split("|");
   const era=p[0]||"昭和", y=p[1]||"", m=p[2]||"", d=p[3]||"";
   return `<div class="inline">
@@ -473,8 +477,9 @@ function dateEra(name){
       ${["昭和","平成","令和"].map(e=>`<option ${era===e?"selected":""}>${e}</option>`).join("")}
     </select>
     <input type="text" class="tiny" data-date="${name}" data-i="y" value="${esc(y)}" inputmode="numeric"> <span class="u">年</span>
-    <input type="text" class="tiny" data-date="${name}" data-i="m" value="${esc(m)}" inputmode="numeric"> <span class="u">月</span>
-    <input type="text" class="tiny" data-date="${name}" data-i="d" value="${esc(d)}" inputmode="numeric"> <span class="u">日</span>
+    <input type="text" class="tiny" data-date="${name}" data-i="m" value="${esc(m)}" inputmode="numeric" maxlength="2"> <span class="u">月</span>
+    <input type="text" class="tiny" data-date="${name}" data-i="d" value="${esc(d)}" inputmode="numeric" maxlength="2"> <span class="u">日</span>
+    <span class="conv" data-convdate="${name}"></span>
   </div>`;
 }
 function row(label, inner, opts){
@@ -594,8 +599,8 @@ function viewInput1(){
       ${row("お名前（フリガナ）", `<div class="inline">${textIn("kanaSei",{ph:"セイ",cls:"small",max:"20"})}${textIn("kanaMei",{ph:"メイ",cls:"small",max:"20"})}</div>`, {req:true})}
       ${row("生年月日", dateEra("birth"), {req:true})}
       ${row("性別", radioOpts("sex",["男","女"]), {req:true})}
-      ${row("自宅電話番号", `<div class="inline">${selectInline("telType",["自宅","実家"])}${tel3("telHome")}</div>`, {req:true, hint:"自宅に電話をお持ちでない方は実家の電話番号を入力ください"})}
-      ${row("携帯電話番号", tel3("telMobile"), {req:true})}
+      ${row("自宅電話番号", `<div class="inline">${selectInline("telType",["自宅","実家"])}${tel3("telHome")}</div>`, {req:true, hint:"固定電話を入力（例: 03-1234-5678）。自宅に電話がなければ実家の固定電話。090/080/070は下の携帯電話欄へ"})}
+      ${row("携帯電話番号", tel3("telMobile"), {req:true, hint:"090/080/070で始まる11桁"})}
       ${p.hasTokutei?row("特定コード", textIn("tokutei",{cls:"small",inputmode:"numeric",max:"6"}), {hint:"お持ちの方は半角数字6桁"}):""}
     </table>
     <div class="actions">
@@ -616,14 +621,14 @@ function viewInput2(){
     <h2>STEP3　入力 2/2</h2>
     <table class="form">
       <tr><th colspan="2" style="width:auto;text-align:left;background:var(--blue-l);color:var(--blue-d)">お申込人について（つづき）</th></tr>
-      ${row("郵便番号", textIn("zip",{cls:"small",inputmode:"numeric",max:"7"}), {req:true, hint:"(半角数字、ハイフン不要)"})}
+      ${row("郵便番号", textIn("zip",{cls:"small",inputmode:"numeric"}), {req:true, hint:"(半角数字7桁。ハイフンは自動で除きます)"})}
       ${row("自宅住所１", `<div class="inline">${selectPref("pref")}${textIn("city",{ph:"○○郡××町△△１丁目"})}</div>`, {req:true})}
       ${row("自宅住所２（番地以降）", `<div class="inline">${textIn("banchi",{ph:"番地"})}${textIn("building",{ph:"アパート等"})}</div>`, {req:true})}
-      ${row("運転免許証", `<div class="inline">${radioOpts("license",["あり","なし"])}<span class="u">第</span>${textIn("licenseNo",{cls:"small",inputmode:"numeric"})}<span class="u">号</span></div>`, {req:true})}
+      ${row("運転免許証", `<div class="inline">${radioOpts("license",["あり","なし"])}<span class="u">第</span>${textIn("licenseNo",{cls:"small",inputmode:"numeric"})}<span class="u">号</span></div>`, {req:true, hint:"12桁の数字（例: 123456789012）"})}
       ${row("健康保険の種類", selectOpts("insurance",INSURANCE), {req:true})}
       ${row("本籍", selectOpts("nationality",["日本国籍","外国籍"]), {req:true})}
       ${row("お住まい（住居種類）", selectOpts("residence",RESIDENCE), {req:true})}
-      ${row("住居費用（自己負担額）", `<div class="inline">${radioOpts("housingCost",["あり","なし"])}<span class="u">毎月</span>${numIn("housingMonthly","small")}<span class="u">,000円</span><span class="u">ボーナス</span>${numIn("housingBonus","small")}<span class="u">,000円</span></div>`, {req:true})}
+      ${row("住居費用（自己負担額）", `<div class="inline">${radioOpts("housingCost",["あり","なし"])}<span class="u">毎月</span>${numIn("housingMonthly","small")}<span class="u">,000円</span><span class="conv" data-conv="housingMonthly"></span><span class="u">ボーナス</span>${numIn("housingBonus","small")}<span class="u">,000円</span><span class="conv" data-conv="housingBonus"></span></div>`, {req:true, hint:"千円単位です（例: 50 → 50,000円＝5万円）。「50000」は5,000万円になるので注意"})}
       ${row("居住年数", `<div class="inline">${numIn("liveY","small")}<span class="u">年</span>${numIn("liveM","small")}<span class="u">カ月</span></div>`, {req:true})}
       ${row("ご家族", `<div class="inline">${radioOpts("marital",["独身","既婚"])}${radioOpts("liveTogether",["同居","別居"])}</div>`, {req:true})}
       ${row("扶養家族人数", `<div class="inline">${numIn("dependents","small")}<span class="u">人（本人を含む）</span><span class="u">うち子供</span>${numIn("children","small")}<span class="u">人</span></div>`, {req:true})}
@@ -634,17 +639,17 @@ function viewInput2(){
       ${row("ご利用目的", `${selectOpts("purpose",purposes)}<div style="margin-top:4px">${textIn("purposeOther",{ph:"その他の内容"})}</div>`, {req:true})}
       ${row("ご希望金額", `<div class="inline">${numIn("amount","small")}<span class="u">万円</span></div>`, {req:true, hint:`${p.amountNote}。所要資金（お見積金額）の範囲内でご入力ください`})}
       ${row("お借入期間", `<div class="inline">${numIn("termY","small")}<span class="u">年</span>${selectInlineUnit("termM")}</div>`, {req:true, hint:`${p.termMax}年以内（6カ月単位）`})}
-      ${row("支払時期", `<div class="inline">${selectInline("payEra",["令和"])}${numIn("payY","tiny")}<span class="u">年</span>${numIn("payM","tiny")}<span class="u">月</span>${numIn("payD","tiny")}<span class="u">日</span></div>`, {hint:"ご不明な場合は入力不要です"})}
+      ${row("支払時期", `<div class="inline">${selectInline("payEra",["令和"])}${numIn("payY","tiny")}<span class="u">年</span>${numIn("payM","tiny","",2)}<span class="u">月</span>${numIn("payD","tiny","",2)}<span class="u">日</span></div>`, {hint:"ご不明な場合は入力不要です。年は2桁（例: 令和7年 → 7）"})}
       ${row("支払先", textIn("payee"), {hint:"不動産購入の場合：売主 または 仲介会社名"})}
-      ${row("所要資金（お見積り金額）", `<div class="inline">${numIn("cost","")}<span class="u">円</span></div>`, {req:true, hint:"半角数字、カンマ不要"})}
+      ${row("所要資金（お見積り金額）", `<div class="inline">${numIn("cost","")}<span class="u">円</span><span class="conv" data-conv="cost"></span></div>`, {req:true, hint:"円単位・半角数字（例: 15000000）。「万円」や全角は入力できません"})}
       `:`
       ${row("ご希望金額", `<div class="inline">${numIn("amount","small")}<span class="u">万円</span></div>`, {req:true, hint:p.amountNote})}
       ${row("お借入期間", `<div class="inline">${numIn("termY","small")}<span class="u">年</span>${selectInlineUnit("termM")}</div>`, {req:true, hint:`${p.termMax}年以内（6カ月単位）${p.key==="home"?"。10年超はがん保障付き団信への加入が必要":""}`})}
       ${row("ご利用目的", `${selectOpts("purpose",purposes)}<div style="margin-top:4px">${textIn("purposeOther",{ph:"その他の内容"})}</div>`, {req:true})}
       ${p.hasPayment?`
-      ${row("支払時期", `<div class="inline">${selectInline("payEra",["令和"])}${numIn("payY","tiny")}<span class="u">年</span>${numIn("payM","tiny")}<span class="u">月</span>${numIn("payD","tiny")}<span class="u">日</span></div>`, {req:p.paymentReq})}
+      ${row("支払時期", `<div class="inline">${selectInline("payEra",["令和"])}${numIn("payY","tiny")}<span class="u">年</span>${numIn("payM","tiny","",2)}<span class="u">月</span>${numIn("payD","tiny","",2)}<span class="u">日</span></div>`, {req:p.paymentReq, hint:"年は2桁（例: 令和7年 → 7）"})}
       ${row("支払先（ご購入先）", textIn("payee"), {req:p.paymentReq})}
-      ${row("所要資金（お見積り金額）", `<div class="inline">${numIn("cost","")}<span class="u">円</span></div>`, {req:p.paymentReq, hint:"半角数字、カンマ不要"})}
+      ${row("所要資金（お見積り金額）", `<div class="inline">${numIn("cost","")}<span class="u">円</span><span class="conv" data-conv="cost"></span></div>`, {req:p.paymentReq, hint:"円単位・半角数字（例: 15000000）。「万円」や全角は入力できません"})}
       `:""}
       `}
 
@@ -657,7 +662,7 @@ function viewInput2(){
       <tr><th colspan="2" style="width:auto;text-align:left;background:var(--blue-l);color:var(--blue-d)">勤務先情報</th></tr>
       ${row("勤務先名（漢字）", textIn("corpName",{max:"20"}), {req:true, hint:"「株式会社」などを含めた正式名称（全角20文字以内）"})}
       ${row("勤務先名（フリガナ）", textIn("corpKana",{max:"20"}), {req:true, hint:"全角カタカナ20文字以内"})}
-      ${row("郵便番号", textIn("corpZip",{cls:"small",inputmode:"numeric",max:"7"}), {hint:"(半角数字、ハイフン不要)"})}
+      ${row("郵便番号", textIn("corpZip",{cls:"small",inputmode:"numeric"}), {hint:"(半角数字7桁。ハイフンは自動で除きます)"})}
       ${row("住所１", `<div class="inline">${selectPref("corpPref")}${textIn("corpCity",{ph:"○○郡××町△△１丁目"})}</div>`, {req:true})}
       ${row("住所２（番地以降）", `<div class="inline">${textIn("corpBanchi",{ph:"番地"})}${textIn("corpBuilding",{ph:"ビル名等"})}</div>`, {req:true})}
       ${row("勤務先電話番号", `<div class="inline">${radioOpts("corpTelType",["代表","直通"])}${tel3("corpTel")}</div>`, {req:true})}
@@ -674,7 +679,7 @@ function viewInput2(){
       <tr><th colspan="2" style="width:auto;text-align:left;background:var(--blue-l);color:var(--blue-d)">出向・派遣先について（該当する方のみ）</th></tr>
       ${row("出向・派遣先名（漢字）", textIn("dispName",{max:"20"}))}
       ${row("出向・派遣先名（フリガナ）", textIn("dispKana",{max:"20"}))}
-      ${row("郵便番号", textIn("dispZip",{cls:"small",inputmode:"numeric",max:"7"}))}
+      ${row("郵便番号", textIn("dispZip",{cls:"small",inputmode:"numeric"}))}
       ${row("住所", `<div class="inline">${selectPref("dispPref")}${textIn("dispCity",{ph:"市町村・町丁名"})}</div>`)}
       ${row("番地・ビル名", `<div class="inline">${textIn("dispBanchi",{ph:"番地"})}${textIn("dispBuilding",{ph:"ビル名等"})}</div>`)}
       ${row("電話番号", `<div class="inline">${radioOpts("dispTelType",["代表","直通"])}${tel3("dispTel")}</div>`)}
@@ -719,7 +724,7 @@ function collateralBlock(n){
   ${row("所有者生年月日", dateEra(k("ownerBirth")), {req:true})}
   ${row("所有者性別", radioOpts(k("ownerSex"),["男","女"]), {req:true})}
   ${row("申込者との関係", textIn(k("relation"),{ph:"例: 本人、親、子供等"}), {req:true})}
-  ${row("郵便番号", textIn(k("zip"),{cls:"small",inputmode:"numeric",max:"7"}), {req:true, hint:"(半角数字、ハイフン不要)"})}
+  ${row("郵便番号", textIn(k("zip"),{cls:"small",inputmode:"numeric"}), {req:true, hint:"(半角数字7桁。ハイフンは自動で除きます)"})}
   ${row("所在地１", `<div class="inline">${selectPref(k("pref"))}${textIn(k("city"),{ph:"○○郡××町△△１丁目"})}</div>`, {req:true})}
   ${row("所在地２（番地以降）", `<div class="inline">${textIn(k("banchi"),{ph:"番地"})}${textIn(k("building"),{ph:"建物名、部屋番号"})}</div>`, {req:true})}
   `;
@@ -1073,19 +1078,50 @@ function bindInputs(){
   document.querySelectorAll("[data-tel]").forEach(el=>{
     el.oninput=()=>{
       const name=el.dataset.tel;
+      const clean = digitsOnly(el.value).slice(0,5);
+      if(el.value !== clean) el.value = clean;
       const parts=[0,1,2].map(i=>document.querySelector(`[data-tel="${name}"][data-i="${i}"]`).value);
-      setv(name, parts.join("-"));
+      const joined = parts.join("-");
+      setv(name, /[0-9]/.test(joined) ? joined : "");
     };
   });
-  // 日付
+  // 日付（年月日は数字だけ、年は元号2桁）
   document.querySelectorAll("[data-date]").forEach(el=>{
     el.oninput=()=>{
       const name=el.dataset.date;
+      if(el.dataset.i !== "era"){
+        const clean = digitsOnly(el.value).slice(0,4);
+        if(el.value !== clean) el.value = clean;
+      }
       const get=i=>document.querySelector(`[data-date="${name}"][data-i="${i}"]`).value;
       setv(name, [get("era"),get("y"),get("m"),get("d")].join("|"));
+      liveDate(name);
     };
     el.onchange=el.oninput;
   });
+  // 数字だけの欄（全角→半角・数字以外を除去）
+  const DIGIT_NAMES = ["zip","corpZip","dispZip","c1zip","c2zip","c3zip","licenseNo",
+    "housingMonthly","housingBonus","liveY","liveM","dependents","children","employees","income",
+    "payDay","termY","amount","unsecuredCount","unsecuredAmount","mortgageBank","mortgageJhf",
+    "branchNo","accountNo","tokutei","payY","payM","payD"];
+  DIGIT_NAMES.forEach(nm=>{
+    document.querySelectorAll(`input[name="${nm}"]`).forEach(el=>{
+      el.oninput=()=>{
+        const clean = digitsOnly(el.value).slice(0,12);
+        if(el.value !== clean) el.value = clean;
+        setv(nm, clean);
+        updateConds(nm);
+        liveConv(nm);
+      };
+    });
+  });
+  // 所要資金は文字を勝手に消さない（「万円」や全角はエラーで知らせる）
+  document.querySelectorAll('input[name="cost"]').forEach(el=>{
+    el.oninput=()=>{ setv("cost", el.value); liveConv("cost"); };
+  });
+  // 描画直後の換算・西暦表示（下書き復元時も出す）
+  document.querySelectorAll("[data-conv]").forEach(el=>liveConv(el.dataset.conv));
+  document.querySelectorAll("[data-convdate]").forEach(el=>liveDate(el.dataset.convdate));
 }
 function updateConds(changed){
   document.querySelectorAll("[data-show]").forEach(tr=>{
@@ -1096,7 +1132,256 @@ function updateConds(changed){
   });
 }
 
+/* ============ 入力ミス検出用の小道具（2026/12/14にSlackに届いた入力ミスの再発防止） ============ */
+const ERA_BASE = {"昭和":1925, "平成":1988, "令和":2018};  // 昭和1=1926, 平成1=1989, 令和1=2019
+const ERA_MINMAX = {"昭和":[1,64], "平成":[1,31], "令和":[1,20]};
+
+/* 全角数字→半角数字 */
+function toHalf(s){
+  return String(s==null?"":s).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+}
+function digitsOnly(s){ return toHalf(s).replace(/[^0-9]/g, ""); }
+function fmtNum(n){
+  const p = String(n).split(".");
+  return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (p[1] ? "." + p[1] : "");
+}
+/* 千円単位→万円表示（50 → 5、50000 → 5,000、9999 → 999.9） */
+function fmtMan(man){
+  const v = Math.round(Number(man) * 10) / 10;
+  return fmtNum(v);
+}
+function splitEra(v){
+  const p = String(v==null?"":v).split("|");
+  return {era:p[0]||"", y:p[1]||"", m:p[2]||"", d:p[3]||""};
+}
+function eraToAd(era, y, m, d){
+  const base = ERA_BASE[era], n = parseInt(y, 10);
+  if(!base || isNaN(n)) return null;
+  return {y: base + n, m: parseInt(m,10)||0, d: parseInt(d,10)||0};
+}
+function adKey(o){ return o ? (o.y * 10000 + o.m * 100 + o.d) : 0; }
+function adText(o){ return o ? `${o.y}年${o.m||""}月${o.d||""}日` : ""; }
+
+/* A. 和暦の年（元号ごとの妥当範囲・2桁） */
+function eraYearCheck(era, y){
+  const s = String(y==null?"":y);
+  if(!s) return "";
+  if(!/^[0-9]+$/.test(s)) return "年は数字で入力してください";
+  if(s.length > 2) return `年は2桁で入力してください（西暦ではなく元号の年。例: 昭和55年 → 55）`;
+  const r = ERA_MINMAX[era] || [1, 99];
+  const n = parseInt(s, 10);
+  if(n < r[0] || n > r[1]) return `${era}は${r[0]}〜${r[1]}年です（${era}${s}年は存在しません）`;
+  return "";
+}
+function eraMonthCheck(m){
+  const s = String(m==null?"":m);
+  if(!s) return "";
+  if(!/^[0-9]+$/.test(s)) return "月は数字で入力してください";
+  const n = parseInt(s, 10);
+  return (n >= 1 && n <= 12) ? "" : "月は1〜12で入力してください";
+}
+function eraDayCheck(d){
+  const s = String(d==null?"":d);
+  if(!s) return "";
+  if(!/^[0-9]+$/.test(s)) return "日は数字で入力してください";
+  const n = parseInt(s, 10);
+  return (n >= 1 && n <= 31) ? "" : "日は1〜31で入力してください";
+}
+function realDateCheck(era, y, m, d){
+  const ad = eraToAd(era, y, m, d);
+  if(!ad || !ad.m || !ad.d) return "";
+  const dt = new Date(ad.y, ad.m - 1, ad.d);
+  if(dt.getFullYear() !== ad.y || dt.getMonth() !== ad.m - 1 || dt.getDate() !== ad.d)
+    return `存在しない日付です（${era}${y}年${m}月${d}日）`;
+  return "";
+}
+
+/* B. 電話番号 */
+function isMobileNo(d){ return /^0[789]0[0-9]{8}$/.test(String(d||"")); }
+function telFormatCheck(d){
+  if(!d) return "";
+  if(d.length !== 10 && d.length !== 11) return "桁数が違います。ハイフンを除いて10桁または11桁で入力してください（例: 03-1234-5678／090-1234-5678）";
+  if(d.length === 11 && !/^0[789]0/.test(d)) return "11桁は携帯電話（070/080/090）だけです。固定電話は10桁で入力してください";
+  if(d.length === 10 && d.charAt(0) !== "0") return "市外局番（0）から入力してください（例: 03-1234-5678）";
+  return "";
+}
+function mobileFormatCheck(d){
+  if(!d) return "";
+  return isMobileNo(d) ? "" : "090/080/070で始まる11桁で入力してください（例: 090-1234-5678）";
+}
+
+/* C. 金額の単位 */
+function costCap(){
+  // 不動産担保型は取得総額が1億を超える案件があるため上限を広げる
+  return (typeof P === "function" && P() && P().key === "collateral") ? 999999999 : 99999999;
+}
+function costCheck(raw){
+  const s = String(raw==null?"":raw).trim();
+  if(!s) return "";
+  if(!/^[0-9,]+$/.test(s)) return "円で入力してください（例: 15000000）。円単位・半角数字で、「万円」や全角数字は使えません";
+  const n = parseInt(s.replace(/,/g, ""), 10);
+  const cap = costCap();
+  if(!isFinite(n) || n < 10000 || n > cap) return `10,000円〜${fmtNum(cap)}円の範囲で入力してください（円単位）`;
+  return "";
+}
+function housingCheck(raw){
+  const s = String(raw==null?"":raw).trim();
+  if(!s) return "";
+  if(!/^[0-9]+$/.test(s)) return "千円単位の数字だけで入力してください（例: 50 → 50,000円）";
+  const n = parseInt(s, 10);
+  if(n > 9999) return `桁が大きすぎます（${fmtNum(n)}千円＝${fmtMan(n/10)}万円）。千円単位・9,999以下（999.9万円まで）で入力してください`;
+  return "";
+}
+
+/* E. 免許証番号 / F. 郵便番号 */
+function licenseCheck(raw){
+  const d = digitsOnly(raw);
+  if(!d) return "";
+  return /^[0-9]{12}$/.test(d) ? "" : "12桁の数字で入力してください（例: 123456789012）";
+}
+function zipCheck(raw){
+  const d = digitsOnly(raw);
+  if(!d) return "";
+  return /^[0-9]{7}$/.test(d) ? "" : "7桁の数字で入力してください（例: 1600014）";
+}
+
 /* ============ 検証 ============ */
+/* --------- 入力内容のチェック（必須チェック以外の「入力ミス」） --------- */
+function semanticProblems(step){
+  const out = [];
+  const push = (name, kind, msg) => out.push({name:name, kind:kind, msg:msg});
+  const d = D();
+
+  /* A. 和暦の年・月・日（該当ステップの日付欄だけ） */
+  const dateFields = (step===2 ? ["birth"] : ["graduate","joinDate","c1ownerBirth","c2ownerBirth","c3ownerBirth"]);
+  for(const nm of dateFields){
+    const v = splitEra(d[nm]);
+    if(!v.y && !v.m && !v.d) continue;
+    const era = v.era || "昭和";
+    const label = LABELS[nm] || nm;
+    const msgs = [eraYearCheck(era, v.y), eraMonthCheck(v.m), eraDayCheck(v.d), realDateCheck(era, v.y, v.m, v.d)].filter(Boolean);
+    if(msgs.length) push(nm, "date", label + "：" + msgs.join("／"));
+  }
+
+  /* B. 電話番号（自宅・携帯・勤務先・出向先） */
+  if(step===2 || step===3){
+    const home = digitsOnly(d.telHome);
+    if(home){
+      const msgs = [];
+      if(/^0[789]0/.test(home)) msgs.push("携帯電話（090/080/070）が入っています。携帯電話番号の欄に入力し、こちらは固定電話（例: 03-1234-5678）にしてください");
+      msgs.push(telFormatCheck(home));
+      const m = msgs.filter(Boolean).join("／");
+      if(m) push("telHome", "tel", "自宅電話番号：" + m);
+    }
+    const mob = digitsOnly(d.telMobile);
+    if(mob){ const m = mobileFormatCheck(mob); if(m) push("telMobile", "tel", "携帯電話番号：" + m); }
+  }
+  if(step===3){
+    const corp = digitsOnly(d.corpTel);
+    if(corp){ const m = telFormatCheck(corp); if(m) push("corpTel", "tel", "勤務先電話番号：" + m); }
+    const disp = digitsOnly(d.dispTel);
+    if(disp){ const m = telFormatCheck(disp); if(m) push("dispTel", "tel", "出向・派遣先電話番号：" + m); }
+
+    /* C. 金額の単位 */
+    const costRaw = String(d.cost==null?"":d.cost).trim();
+    if(costRaw){ const m = costCheck(costRaw); if(m) push("cost", "input", "所要資金（お見積り金額）：" + m); }
+    for(const nm of ["housingMonthly","housingBonus"]){
+      const raw = String(d[nm]==null?"":d[nm]).trim();
+      if(!raw) continue;
+      const m = housingCheck(raw);
+      if(m) push(nm, "input", (LABELS[nm]||nm) + "：" + m);
+    }
+
+    /* D. 生年月日より前の卒業・入社 */
+    const b = splitEra(d.birth);
+    const bAd = b.y ? eraToAd(b.era||"昭和", b.y, b.m, b.d) : null;
+    if(bAd){
+      for(const [nm, label] of [["graduate","最終学校卒業年月"],["joinDate","入社年月"]]){
+        const x = splitEra(d[nm]);
+        if(!x.y) continue;
+        const xAd = eraToAd(x.era||"昭和", x.y, x.m, x.d);
+        if(!xAd) continue;
+        if(adKey(xAd) < adKey(bAd))
+          push(nm, "date", `${label}：生年月日（${b.era||""}${b.y}年${b.m}月${b.d}日）より前の日付です`);
+      }
+    }
+
+    /* E. 免許証番号（入力があるときだけ12桁） */
+    const lic = String(d.licenseNo==null?"":d.licenseNo);
+    if(lic){ const m = licenseCheck(lic); if(m) push("licenseNo", "input", "免許証番号：" + m); }
+
+    /* F. 郵便番号（7桁） */
+    for(const nm of ["zip","corpZip","dispZip","c1zip","c2zip","c3zip"]){
+      const raw = String(d[nm]==null?"":d[nm]);
+      if(!raw) continue;
+      const m = zipCheck(raw);
+      if(m) push(nm, "input", (LABELS[nm]||nm) + "：" + m);
+    }
+
+    /* 支払時期（任意だが、入れたら年月日そろえる・令和1〜20） */
+    const py = String(d.payY||""), pm = String(d.payM||""), pd = String(d.payD||"");
+    if(py || pm || pd){
+      const msgs = [];
+      if(!py || !pm || !pd) msgs.push("年月日をすべて入力するか、未定なら空欄にしてください");
+      if(py) msgs.push(eraYearCheck("令和", py));
+      if(pm) msgs.push(eraMonthCheck(pm));
+      if(pd) msgs.push(eraDayCheck(pd));
+      const m = msgs.filter(Boolean).join("／");
+      if(m) push("payY", "pay", "支払時期：" + m);
+    }
+  }
+  return out;
+}
+
+function markProblem(p){
+  const add = el => { if(el) el.classList.add("err"); };
+  if(p.kind === "date"){ document.querySelectorAll(`[data-date="${p.name}"]`).forEach(add); }
+  else if(p.kind === "tel"){ [0,1,2].forEach(i=>add(document.querySelector(`[data-tel="${p.name}"][data-i="${i}"]`))); }
+  else if(p.kind === "pay"){ ["payY","payM","payD"].forEach(n=>add(document.querySelector(`[name="${n}"]`))); }
+  else { add(document.querySelector(`[name="${p.name}"]`)); }
+}
+
+/* 入力中の換算表示（住居費用＝万円、所要資金＝万円） */
+function liveConv(name){
+  const el = document.querySelector(`.conv[data-conv="${name}"]`);
+  if(!el) return;
+  const raw = String(D()[name]==null?"":D()[name]).trim();
+  if(!raw){ el.textContent = ""; el.className = "conv"; return; }
+  if(name === "cost"){
+    if(!/^[0-9,]+$/.test(raw)){
+      el.textContent = "！円単位の半角数字で入力してください";
+      el.className = "conv warn";
+      return;
+    }
+    const n = parseInt(raw.replace(/,/g, ""), 10) || 0;
+    const over = (n < 10000 || n > costCap());
+    el.textContent = `＝${fmtMan(n/10000)}万円` + (over ? "（範囲外）" : "");
+    el.className = "conv" + (over ? " warn" : "");
+    return;
+  }
+  const dig = digitsOnly(raw);
+  if(!dig){ el.textContent = ""; el.className = "conv"; return; }
+  const over = parseInt(dig, 10) > 9999;
+  el.textContent = `＝${fmtMan(parseInt(dig,10)/10)}万円`;
+  el.className = "conv" + (over ? " warn" : "");
+}
+
+/* 入力中の和暦→西暦表示（警告は短く。詳細は次へ押したときのエラー一覧で出す） */
+function liveDate(name){
+  const el = document.querySelector(`[data-convdate="${name}"]`);
+  if(!el) return;
+  const v = splitEra(D()[name]);
+  if(!v.y){ el.textContent = ""; el.className = "conv"; return; }
+  const era = v.era || "昭和";
+  const r = ERA_MINMAX[era] || [1, 99];
+  if(!/^[0-9]+$/.test(v.y)){ el.textContent = "！年は数字で"; el.className = "conv warn"; return; }
+  if(v.y.length > 2){ el.textContent = "！年は2桁（例: 55）"; el.className = "conv warn"; return; }
+  const n = parseInt(v.y, 10);
+  if(n < r[0] || n > r[1]){ el.textContent = `！${era}は${r[0]}〜${r[1]}年`; el.className = "conv warn"; return; }
+  el.textContent = `＝西暦${adText(eraToAd(era, v.y, v.m, v.d))}`;
+  el.className = "conv";
+}
+
 function validateStep(step){
   let firstErr=null;
   document.querySelectorAll(".errmsg").forEach(e=>e.remove());
@@ -1105,7 +1390,7 @@ function validateStep(step){
   const mark=(el)=>{ if(el){ el.classList.add("err"); if(!firstErr) firstErr=el; } };
   const markRadio=(name)=>{ const r=document.querySelector(`[name="${name}"]`); if(r){ const box=r.closest(".radio"); mark(box||r); } };
   const need=(name)=>{ const el=document.querySelector(`[name="${name}"]`); if(el && !String(D()[name]||"").trim()) mark(el); };
-  const needTel=(name)=>{ if(!String(D()[name]||"").replace(/-/g,"").trim()){ [0,1,2].forEach(i=>mark(document.querySelector(`[data-tel="${name}"][data-i="${i}"]`))); } };
+  const needTel=(name)=>{ if(!digitsOnly(D()[name])){ [0,1,2].forEach(i=>mark(document.querySelector(`[data-tel="${name}"][data-i="${i}"]`))); } };
   const needDate=(name)=>{ const p=String(D()[name]||"").split("|"); if(!p[1]) mark(document.querySelector(`[data-date="${name}"][data-i="y"]`)); if(!p[2]) mark(document.querySelector(`[data-date="${name}"][data-i="m"]`)); if(!p[3]) mark(document.querySelector(`[data-date="${name}"][data-i="d"]`)); };
 
   if(step===2){
@@ -1113,8 +1398,8 @@ function validateStep(step){
     need("sei"); need("mei"); need("kanaSei"); need("kanaMei");
     needDate("birth");
     if(!D()["sex"]) markRadio("sex");
-    if(!D()["telHome"]) needTel("telHome");
-    if(!D()["telMobile"]) needTel("telMobile");
+    needTel("telHome");
+    needTel("telMobile");
   }
   if(step===3){
     need("zip"); need("pref"); need("city"); need("banchi");
@@ -1140,7 +1425,7 @@ function validateStep(step){
       const el=document.querySelector('[name="termY"]'); if(el){el.classList.add("err"); if(!firstErr)firstErr=el;}
     }
     need("corpName"); need("corpKana"); need("corpPref"); need("corpCity"); need("corpBanchi");
-    if(!D()["corpTel"]) needTel("corpTel");
+    needTel("corpTel");
     need("industry"); need("employees"); need("corpType"); need("jobType"); need("position");
     needDate("joinDate");
     need("income");
@@ -1152,13 +1437,24 @@ function validateStep(step){
       }
     }
   }
-  if(firstErr){
+  /* 入力ミス（和暦・電話番号・金額の単位・生年月日との矛盾・免許証・郵便番号） */
+  const problems = semanticProblems(step);
+  problems.forEach(p => markProblem(p));
+
+  if(firstErr || problems.length){
     const msg=document.createElement("div");
     msg.className="errmsg";
-    msg.textContent="必須項目が入力されていません。赤くなっている欄を確認してください。";
+    let head = "";
+    if(firstErr) head += "必須項目が入力されていません。";
+    if(problems.length) head += "入力内容に誤りがあります。";
+    msg.innerHTML = esc(head) + "赤くなっている欄を確認してください。"
+      + (problems.length ? "<ul>" + problems.map(p=>`<li>${esc(p.msg)}</li>`).join("") + "</ul>" : "");
     document.getElementById("screen").prepend(msg);
-    firstErr.scrollIntoView({block:"center",behavior:"smooth"});
-    firstErr.focus && firstErr.focus({preventScroll:true});
+    const target = firstErr || document.querySelector(".err");
+    if(target){
+      target.scrollIntoView({block:"center",behavior:"smooth"});
+      target.focus && target.focus({preventScroll:true});
+    }
     return false;
   }
   return true;

@@ -73,6 +73,16 @@ ENV = dict(os.environ, LD_LIBRARY_PATH="/workspace/work/chromedeps/root/usr/lib/
 
 PRODUCTS = [("collateral", "不動産担保型"), ("free", "フリーローン"), ("home", "リフォームローン")]
 
+# 日付欄の正常値（生年月日→卒業→入社の順に矛盾しない値。入力チェックの誤検知防止も兼ねる）
+DATE_FILL = {
+    "birth": ("昭和", "55", "1", "1"),
+    "graduate": ("平成", "15", "3", "1"),
+    "joinDate": ("平成", "20", "4", "1"),
+    "c1ownerBirth": ("昭和", "30", "5", "5"),
+    "c2ownerBirth": ("昭和", "35", "6", "6"),
+    "c3ownerBirth": ("昭和", "40", "7", "7"),
+}
+
 VALUES = {
     "staff": "長谷川",
     "caseName": "山田太郎様／新宿区テストマンション リフォーム",
@@ -82,6 +92,9 @@ VALUES = {
     "telHome": "03-1234-5678", "telMobile": "090-1234-5678",
     "zip": "1600014", "pref": "東京都", "city": "新宿区", "banchi": "内藤町1-30",
     "liveY": "3", "dependents": "1", "amount": "1000", "termY": "10",
+    "cost": "15000000", "housingMonthly": "50", "housingBonus": "0",
+    "licenseNo": "123456789012", "liveM": "0", "children": "0", "payDay": "25",
+    "payY": "7", "payM": "3", "payD": "15",
     "corpName": "株式会社テスト", "corpKana": "カブシキガイシャテスト",
     "corpPref": "東京都", "corpCity": "新宿区", "corpBanchi": "内藤町1-30",
     "corpTel": "03-1111-2222", "employees": "10", "income": "500", "tokutei": "123456",
@@ -264,6 +277,8 @@ def fill_all(page, values=None):
                 parts = {"0": "03", "1": "1111", "2": "2222"}
             elif name == "dispTel":
                 parts = {"0": "06", "1": "1234", "2": "5678"}
+            elif name == "telMobile":
+                parts = {"0": "090", "1": "1234", "2": "5678"}
             else:
                 parts = {"0": "03", "1": "1234", "2": "5678"}
             el.fill(parts.get(idx, "1"))
@@ -275,10 +290,11 @@ def fill_all(page, values=None):
         try:
             el = dates.nth(i)
             idx = el.get_attribute("data-i")
+            era, y, m, d = DATE_FILL.get(el.get_attribute("data-date"), ("昭和", "55", "1", "1"))
             if idx == "era":
-                el.select_option(label="昭和")
+                el.select_option(label=era)
             else:
-                el.fill({"y": "55", "m": "1", "d": "1"}.get(idx, "1"))
+                el.fill({"y": y, "m": m, "d": d}.get(idx, "1"))
         except Exception:
             continue
 
@@ -969,6 +985,8 @@ def run_product_flow(product, label):
         check(payload["itemCount"] == len(flat) and payload["itemCount"] > 0,
               "[%s] itemCount が実件数と違います: %s / %s" % (label, payload["itemCount"], len(flat)))
         check(payload.get("key", "") == "", "[%s] key が空ではありません" % label)
+        check("＝" not in rec["body"], "[%s] 画面の換算表示（＝◯◯万円）がSlack送信データに混ざっています" % label)
+        check("赤くなっている" not in rec["body"], "[%s] 画面のエラー文がSlack送信データに混ざっています" % label)
         if product == "collateral":
             check(any(t == "担保予定物件1" for t, _, _ in flat), "[%s] 担保予定物件1がpayloadにありません" % label)
         if product == "home":
@@ -1081,6 +1099,369 @@ def test_config_js_is_loadable():
         ctx.close()
 
 
+# ================================================================ 入力チェック（A〜F）
+# 2026/12/14 に Slack #21 へ実際に届いた入力ミスを入口で止める検証。
+#   A 和暦の年（西暦4桁・元号ごとの範囲）      B 電話番号の桁数・携帯/固定の取り違え
+#   C 金額の単位（所要資金＝円／住居費用＝千円）  D 生年月日より前の卒業・入社
+#   E 免許証番号12桁                          F 郵便番号7桁
+
+EVIDENCE = os.path.join(HERE, "evidence")
+
+
+def set_date(page, name, era=None, y=None, m=None, d=None):
+    if era:
+        page.locator('[data-date="%s"][data-i="era"]' % name).select_option(label=era)
+    for idx, v in (("y", y), ("m", m), ("d", d)):
+        if v is not None:
+            page.locator('[data-date="%s"][data-i="%s"]' % (name, idx)).fill(str(v))
+
+
+def set_tel(page, name, a, b, c):
+    for i, v in enumerate((a, b, c)):
+        page.locator('[data-tel="%s"][data-i="%d"]' % (name, i)).fill(str(v))
+
+
+def field(page, name):
+    return page.locator('input[name="%s"]' % name)
+
+
+def err_text(page):
+    return " ".join(page.locator(".errmsg").all_inner_texts())
+
+
+def goto_step(page, product, step, prepare=None):
+    """正常データで STEP2 / STEP3 まで進む（prepare はSTEP2で実行）"""
+    page.locator('[data-product="%s"]' % product).click()
+    consent_and_step2(page)
+    fill_all(page)
+    if prepare:
+        prepare(page)
+    if step == 2:
+        return
+    page.locator("#toStep3").click()
+    page.wait_for_selector("h2:has-text('STEP3')")
+    fill_all(page)
+    if product == "collateral":
+        page.locator('select[name="collCount"]').select_option(label="1件")
+        fill_all(page)
+
+
+def _birth_heisei13(p):
+    set_date(p, "birth", era="平成", y="13", m="1", d="1")
+
+
+# 1件 = (ID, ステップ, STEP2で生年月日を差し替える準備, 値を入れる操作, エラー文に必ず含まれる語)
+VALIDATION_CASES = [
+    ("birth_year_4digit", 2, None, lambda p: set_date(p, "birth", y="2027"),
+     ["年は2桁で入力してください"]),
+    ("birth_year_206", 2, None, lambda p: set_date(p, "birth", y="206"),
+     ["年は2桁で入力してください"]),
+    ("birth_showa65", 2, None, lambda p: set_date(p, "birth", era="昭和", y="65"),
+     ["昭和は1〜64年"]),
+    ("birth_reiwa21", 2, None, lambda p: set_date(p, "birth", era="令和", y="21"),
+     ["令和は1〜20年"]),
+    ("birth_month13", 2, None, lambda p: set_date(p, "birth", m="13"),
+     ["月は1〜12"]),
+    ("tel_home_short", 2, None, lambda p: set_tel(p, "telHome", "042", "412", "345"),
+     ["10桁または11桁"]),
+    ("tel_home_mobile", 2, None, lambda p: set_tel(p, "telHome", "080", "1234", "5678"),
+     ["携帯電話（090/080/070）"]),
+    ("tel_mobile_fixed", 2, None, lambda p: set_tel(p, "telMobile", "03", "1234", "5678"),
+     ["090/080/070で始まる11桁"]),
+    ("join_before_birth", 3, _birth_heisei13,
+     lambda p: set_date(p, "joinDate", era="平成", y="2", m="3", d="1"),
+     ["入社年月", "生年月日", "より前の日付です"]),
+    ("graduate_before_birth", 3, _birth_heisei13,
+     lambda p: set_date(p, "graduate", era="平成", y="2", m="3", d="1"),
+     ["最終学校卒業年月", "より前の日付です"]),
+    ("cost_man_yen", 3, None, lambda p: field(p, "cost").fill("1500万円"),
+     ["円で入力してください"]),
+    ("cost_1500", 3, None, lambda p: field(p, "cost").fill("1500"),
+     ["10,000円〜", "円単位"]),
+    ("cost_fullwidth", 3, None, lambda p: field(p, "cost").fill("１５００００００"),
+     ["円で入力してください"]),
+    ("housing_bonus_50000", 3, None, lambda p: field(p, "housingBonus").fill("50000"),
+     ["桁が大きすぎます", "5,000万円"]),
+    ("license_8digits", 3, None, lambda p: field(p, "licenseNo").fill("12345678"),
+     ["12桁の数字"]),
+    ("zip_6digits", 3, None, lambda p: field(p, "zip").fill("160001"),
+     ["7桁の数字"]),
+    ("pay_year_4digit", 3, None, lambda p: field(p, "payY").fill("2027"),
+     ["支払時期", "年は2桁で入力してください"]),
+    ("pay_partial", 3, None, lambda p: field(p, "payM").fill(""),
+     ["支払時期", "年月日をすべて入力"]),
+]
+
+# その商品に欄がないケース（フリーローンに所要資金・支払時期はない）
+CASE_SKIP = {("free", "cost_") , ("free", "pay_")}
+
+
+def case_applies(product, cid):
+    for prod, prefix in CASE_SKIP:
+        if product == prod and cid.startswith(prefix):
+            return False
+    return True
+
+
+def test_validation_helpers():
+    """判定関数の境界値（正常系・異常系）を1回のJS実行で確認"""
+    page, errors, ctx = new_page()
+    try:
+        fails = page.evaluate("""() => {
+          const bad = [];
+          const ng = (label, got, want) => { if (String(got) !== String(want)) bad.push(label + ' → ' + JSON.stringify(got)); };
+          const ok = (label, msg) => { if (msg) bad.push(label + ' → ' + JSON.stringify(msg)); };
+          const has = (label, msg, sub) => { if (String(msg).indexOf(sub) < 0) bad.push(label + ' → ' + JSON.stringify(msg)); };
+
+          // A. 和暦の年
+          ok('昭和1', eraYearCheck('昭和','1'));
+          ok('昭和64', eraYearCheck('昭和','64'));
+          ok('平成31', eraYearCheck('平成','31'));
+          ok('令和20', eraYearCheck('令和','20'));
+          has('昭和65', eraYearCheck('昭和','65'), '1〜64');
+          has('平成32', eraYearCheck('平成','32'), '1〜31');
+          has('令和21', eraYearCheck('令和','21'), '1〜20');
+          has('令和2027', eraYearCheck('令和','2027'), '年は2桁');
+          has('平成206', eraYearCheck('平成','206'), '年は2桁');
+          ok('年空欄', eraYearCheck('令和',''));
+          has('月0', eraMonthCheck('0'), '1〜12');
+          has('月13', eraMonthCheck('13'), '1〜12');
+          ok('月12', eraMonthCheck('12'));
+          has('日32', eraDayCheck('32'), '1〜31');
+          ok('日31', eraDayCheck('31'));
+          has('2月30日', realDateCheck('平成','2','2','30'), '存在しない日付');
+          ok('2月28日', realDateCheck('平成','2','2','28'));
+          ng('昭和55→1980', eraToAd('昭和','55','1','1').y, 1980);
+          ng('平成1→1989', eraToAd('平成','1','1','1').y, 1989);
+          ng('令和1→2019', eraToAd('令和','1','1','1').y, 2019);
+
+          // B. 電話番号
+          ok('03-1234-5678', telFormatCheck('0312345678'));
+          ok('090-1234-5678', telFormatCheck('09012345678'));
+          ok('080', telFormatCheck('08012345678'));
+          ok('070', telFormatCheck('07012345678'));
+          has('042-412-345', telFormatCheck('042412345'), '10桁または11桁');
+          has('03-0000-000', telFormatCheck('030000000'), '10桁または11桁');
+          has('060は許さない', telFormatCheck('06012345678'), '11桁は携帯電話');
+          has('携帯欄に固定', mobileFormatCheck('0312345678'), '11桁');
+          ok('携帯欄に090', mobileFormatCheck('09012345678'));
+          ng('isMobileNo 090', isMobileNo('09012345678'), true);
+          ng('isMobileNo 03', isMobileNo('0312345678'), false);
+          ng('全角→半角', digitsOnly('０９０-１２３４-５６７８'), '09012345678');
+
+          // C. 金額
+          ok('15000000', costCheck('15000000'));
+          ok('15,000,000', costCheck('15,000,000'));
+          ok('10000', costCheck('10000'));
+          ok('99999999', costCheck('99999999'));
+          has('9999は下限未満', costCheck('9999'), '10,000円〜');
+          const prevProduct = S.product;
+          S.product = 'collateral'; ok('担保型は1.2億OK', costCheck('120000000'));
+          S.product = 'home'; has('リフォームは1.2億で上限超', costCheck('120000000'), '10,000円〜');
+          S.product = prevProduct;
+          has('10億は上限超', costCheck('1000000000'), '10,000円〜');
+          has('1,500万円', costCheck('1500万円'), '円で入力してください');
+          has('全角', costCheck('１５００'), '円で入力してください');
+          ok('住居費用50', housingCheck('50'));
+          ok('住居費用9999', housingCheck('9999'));
+          has('住居費用50000', housingCheck('50000'), '5,000万円');
+          has('住居費用5万', housingCheck('5万'), '千円単位');
+          ng('換算50→5万円', fmtMan(50/10), '5');
+          ng('換算9999→999.9万円', fmtMan(9999/10), '999.9');
+          ng('換算50000→5,000万円', fmtMan(50000/10), '5,000');
+
+          // E/F
+          ok('免許12桁', licenseCheck('123456789012'));
+          has('免許8桁', licenseCheck('12345678'), '12桁');
+          ok('免許空欄', licenseCheck(''));
+          ok('郵便7桁', zipCheck('1600014'));
+          has('郵便6桁', zipCheck('160001'), '7桁');
+          has('郵便8桁', zipCheck('16000145'), '7桁');
+
+          return bad;
+        }""")
+        check(not fails, "判定関数のユニットテスト失敗: %s" % fails)
+        check(not errors, "コンソール/ページエラー: %s" % errors)
+    finally:
+        ctx.close()
+
+
+def test_validation_matrix():
+    """3商品 × 入力ミス各種：エラーで止まり、次のステップに進まない"""
+    shots = []
+    executed = 0
+    for product, label in PRODUCTS:
+        for cid, step, pre, apply, expects in VALIDATION_CASES:
+            if not case_applies(product, cid):
+                continue
+            executed += 1
+            page, errors, ctx = new_page()
+            try:
+                goto_step(page, product, step, prepare=pre)
+                apply(page)
+                page.locator("#toStep3" if step == 2 else "#toStep4").click()
+                check(page.locator("h2:has-text('STEP%d')" % step).count() == 1,
+                      "[%s/%s] エラーなのにSTEP%dから進みました" % (label, cid, step))
+                text = err_text(page)
+                check(text, "[%s/%s] エラー表示がありません" % (label, cid))
+                for e in expects:
+                    check(e in text, "[%s/%s] エラー文に「%s」がありません: %s" % (label, cid, e, text))
+                check(page.locator(".err").count() >= 1,
+                      "[%s/%s] 該当欄が赤くなっていません" % (label, cid))
+                check(not errors, "[%s/%s] コンソール/ページエラー: %s" % (label, cid, errors))
+                if product == "collateral":
+                    path = os.path.join(EVIDENCE, "validation_%s.png" % cid)
+                    page.locator(".errmsg").screenshot(path=path)
+                    shots.append(path)
+                if cid == "birth_year_4digit":
+                    path = os.path.join(EVIDENCE, "validation_full_%s.png" % product)
+                    page.evaluate("() => window.scrollTo(0, 0)")
+                    page.wait_for_timeout(150)
+                    page.screenshot(path=path, full_page=True)
+                    shots.append(path)
+            finally:
+                ctx.close()
+    expected = sum(1 for prod, _ in PRODUCTS for cid, *_ in VALIDATION_CASES if case_applies(prod, cid))
+    check(executed == expected, "検証ケース数が足りません: %s / %s" % (executed, expected))
+    check(len(shots) >= 15, "エラー画面のスクリーンショットが足りません: %s" % len(shots))
+
+
+def test_validation_multi_error_summary():
+    """複数の入力ミスを一度に直せるよう、エラーを箇条書きで全部出す"""
+    page, errors, ctx = new_page()
+    try:
+        page.locator('[data-product="collateral"]').click()
+        consent_and_step2(page)
+        fill_all(page)
+        set_date(page, "birth", era="平成", y="13", m="1", d="1")
+        page.locator("#toStep3").click()
+        page.wait_for_selector("h2:has-text('STEP3')")
+        fill_all(page)
+        page.locator('select[name="collCount"]').select_option(label="1件")
+        fill_all(page)
+        set_date(page, "joinDate", era="平成", y="2", m="3", d="1")
+        field(page, "cost").fill("1500万円")
+        field(page, "licenseNo").fill("12345678")
+        page.locator("#toStep4").click()
+        check(page.locator(".errmsg").count() == 1, "エラー枠は1つにまとめる必要があります")
+        items = page.locator(".errmsg li").all_inner_texts()
+        check(len(items) >= 3, "エラーが箇条書きで出ていません: %s" % items)
+        joined = " ".join(items)
+        for token in ("入社年月", "所要資金", "免許証番号", "円で入力してください"):
+            check(token in joined, "エラー一覧に「%s」がありません: %s" % (token, items))
+        page.locator(".errmsg").screenshot(path=os.path.join(EVIDENCE, "validation_multi_error.png"))
+        page.evaluate("() => window.scrollTo(0, 0)")
+        page.wait_for_timeout(150)
+        page.screenshot(path=os.path.join(EVIDENCE, "validation_multi_error_full.png"), full_page=True)
+        check(not errors, "コンソール/ページエラー: %s" % errors)
+    finally:
+        ctx.close()
+
+
+def test_validation_live_conversions():
+    """桁ミスに気づけるよう、入力横に「＝◯◯万円」「＝西暦」を live 表示（payloadには混ぜない）"""
+    for product, label in PRODUCTS:
+        page, errors, ctx = new_page()
+        try:
+            goto_step(page, product, 2)
+            # 生年月日 → 西暦
+            set_date(page, "birth", era="昭和", y="55", m="1", d="1")
+            conv = page.locator('[data-convdate="birth"]').inner_text()
+            check("＝西暦1980年1月1日" in conv, "[%s] 生年月日の西暦表示が違います: %s" % (label, conv))
+            set_date(page, "birth", y="2027")
+            conv = page.locator('[data-convdate="birth"]').inner_text()
+            check("2桁" in conv, "[%s] 西暦を入れたときの注意が換算欄に出ていません: %s" % (label, conv))
+            check(overflow_px(page) == 0, "[%s] 換算表示で横はみ出し %spx" % (label, overflow_px(page)))
+
+            # STEP3：住居費用（千円）→ 万円 ／ 所要資金（円）→ 万円
+            set_date(page, "birth", era="昭和", y="55", m="1", d="1")
+            page.locator("#toStep3").click()
+            page.wait_for_selector("h2:has-text('STEP3')")
+            fill_all(page)
+            if product == "collateral":
+                page.locator('select[name="collCount"]').select_option(label="1件")
+                fill_all(page)
+            field(page, "housingMonthly").fill("50")
+            conv = page.locator('.conv[data-conv="housingMonthly"]').inner_text()
+            check("5万円" in conv, "[%s] 住居費用（毎月）の換算表示がありません: %s" % (label, conv))
+            field(page, "housingBonus").fill("50000")
+            box = page.locator('.conv[data-conv="housingBonus"]')
+            check("5,000万円" in box.inner_text(), "[%s] 50000千円の換算が5,000万円になっていません: %s" % (label, box.inner_text()))
+            check("warn" in (box.get_attribute("class") or ""), "[%s] 桁ミスの換算が赤くなっていません" % label)
+            field(page, "housingBonus").fill("0")
+            if field(page, "cost").count():
+                field(page, "cost").fill("15000000")
+                conv = page.locator('.conv[data-conv="cost"]').inner_text()
+                check("1,500万円" in conv, "[%s] 所要資金の換算表示がありません: %s" % (label, conv))
+                field(page, "cost").fill("1500")
+                conv = page.locator('.conv[data-conv="cost"]').inner_text()
+                check("範囲外" in conv, "[%s] 所要資金の範囲外表示がありません: %s" % (label, conv))
+                field(page, "cost").fill("15000000")
+            check(overflow_px(page) == 0, "[%s] 換算表示で横はみ出し %spx" % (label, overflow_px(page)))
+            check(not errors, "[%s] コンソール/ページエラー: %s" % (label, errors))
+        finally:
+            ctx.close()
+
+
+def test_validation_fullwidth_autofix():
+    """全角数字・ハイフンは入力時に半角数字へ直す（郵便番号・電話・日付の年）"""
+    page, errors, ctx = new_page()
+    try:
+        page.locator('[data-product="home"]').click()
+        consent_and_step2(page)
+        fill_all(page)
+        set_date(page, "birth", era="昭和", y="５５", m="１", d="１")
+        set_tel(page, "telHome", "０３", "１２３４", "５６７８")
+        set_tel(page, "telMobile", "０９０", "１２３４", "５６７８")
+        check(page.locator('[data-date="birth"][data-i="y"]').input_value() == "55",
+              "和暦の年の全角数字が半角になっていません")
+        check(page.locator('[data-tel="telMobile"][data-i="0"]').input_value() == "090",
+              "電話番号の全角数字が半角になっていません")
+        page.locator("#toStep3").click()
+        check(page.locator(".errmsg").count() == 0, "全角を直したのにエラーになりました: %s" % err_text(page))
+        page.wait_for_selector("h2:has-text('STEP3')")
+        fill_all(page)
+        field(page, "zip").fill("１６０-００１４")
+        check(field(page, "zip").input_value() == "1600014",
+              "郵便番号の全角・ハイフンが直っていません: %s" % field(page, "zip").input_value())
+        # 住居費用（千円）は数字以外を捨てる（「5万」→「5」）
+        field(page, "housingMonthly").fill("5万")
+        check(field(page, "housingMonthly").input_value() == "5",
+              "住居費用の数字以外が残っています: %s" % field(page, "housingMonthly").input_value())
+        page.locator("#toStep4").click()
+        check(page.locator(".errmsg").count() == 0, "郵便番号を直したのにエラー: %s" % err_text(page))
+        page.wait_for_selector("h2:has-text('STEP4')")
+        check(not errors, "コンソール/ページエラー: %s" % errors)
+    finally:
+        ctx.close()
+
+
+def test_validation_valid_boundaries_pass():
+    """境界値の正常データは通す（厳しすぎないことの確認）"""
+    page, errors, ctx = new_page()
+    try:
+        page.locator('[data-product="collateral"]').click()
+        consent_and_step2(page)
+        fill_all(page)
+        set_date(page, "birth", era="昭和", y="64", m="1", d="1")
+        set_tel(page, "telHome", "03", "1234", "5678")
+        set_tel(page, "telMobile", "070", "1234", "5678")
+        page.locator("#toStep3").click()
+        page.wait_for_selector("h2:has-text('STEP3')")
+        fill_all(page)
+        page.locator('select[name="collCount"]').select_option(label="1件")
+        fill_all(page)
+        set_date(page, "joinDate", era="平成", y="31", m="4", d="30")
+        field(page, "housingMonthly").fill("9999")
+        field(page, "cost").fill("99999999")
+        page.locator("#toStep4").click()
+        check(page.locator(".errmsg").count() == 0, "正常データがエラーになりました: %s" % err_text(page))
+        page.wait_for_selector("h2:has-text('STEP4')")
+        check(not errors, "コンソール/ページエラー: %s" % errors)
+    finally:
+        ctx.close()
+
+
 # ================================================================ ランナー
 
 TESTS = [
@@ -1106,6 +1487,12 @@ TESTS = [
     test_double_submit_guard,
     test_send_failure_then_retry,
     test_api_not_configured,
+    test_validation_helpers,
+    test_validation_matrix,
+    test_validation_multi_error_summary,
+    test_validation_live_conversions,
+    test_validation_fullwidth_autofix,
+    test_validation_valid_boundaries_pass,
 ]
 
 
