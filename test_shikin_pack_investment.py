@@ -70,3 +70,9 @@ def test_gas_has_single_sheet_summary_upsert():
     assert "sameDayCustomerProp" in gs
     assert "sh.deleteRow(dupRows[d])" in gs
 
+
+def test_form_toggles_sections_by_purchase_method():
+    assert "$('packBlock').style.display = isPack() ? '' : 'none';" in HTML
+    assert "$('cashBlock').style.display = isCash() ? '' : 'none';" in HTML
+    assert "document.querySelectorAll('#sec-03 .pat-block')" in HTML
+

@@ -1817,6 +1817,11 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
     }
     if ($('cashNote')) $('cashNote').style.display = isCash() ? '' : 'none';
     if ($('packNote')) $('packNote').style.display = isPack() ? '' : 'none';
+    if ($('packBlock')) $('packBlock').style.display = isPack() ? '' : 'none';
+    if ($('cashBlock')) $('cashBlock').style.display = isCash() ? '' : 'none';
+    document.querySelectorAll('#sec-03 .pat-block').forEach(function (el) {
+      el.style.display = (isCash() || isPack()) ? 'none' : '';
+    });
     if ($('packFeeTaxView')) {
       var _pf = P.num(val('packFee'));
       if (_pf > 0) {
