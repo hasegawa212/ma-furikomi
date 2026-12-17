@@ -385,7 +385,7 @@ var CalcCore = (function () {
     secondYearMonthly: secondYearMonthly, costsTotal: costsTotal,
     patternTotals: patternTotals, maxLoanYears: maxLoanYears, ageAt: ageAt, eraOf: eraOf,
     commission: commission, bcSellPrice: bcSellPrice, totals: totals, outlay: outlay,
-    isCashPurchase: isCashPurchase, cashPattern: cashPattern, profitTarget: profitTarget,
+    isCashPurchase: isCashPurchase, isPackPurchase: isPackPurchase, cashPattern: cashPattern, profitTarget: profitTarget,
     fmtMan: fmtMan,
     RATES: RATES, LABELS: LABELS, CAP: CAP,
     PROFIT_TARGET_MAN: PROFIT_TARGET_MAN, PURCHASE_METHODS: PURCHASE_METHODS
