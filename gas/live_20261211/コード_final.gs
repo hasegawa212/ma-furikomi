@@ -1303,7 +1303,8 @@ function upsertSummaryRow_(p, est, files, sub) {
   var editId = (sub && sub.editId) ? String(sub.editId) : '';
   var dateStr = Utilities.formatDate(new Date(), CONFIG.TZ, 'yyyy/MM/dd');
   var c = CalcCore.commission({
-    sell: p.sellPrice, priceTotal: est.totals.price, buy: p.commBuy, expense: p.commExpense, tax: p.acquisitionTax,
+    sell: p.sellPrice, priceTotal: est.totals.price, buy: p.commBuy, expense: p.commExpense,
+    regFee: p.companyRegFee, packFee: p.packFee, isPack: CalcCore.isPackPurchase(p.purchaseMethod), tax: p.acquisitionTax,
     cb: p.commCustomerCb, kind: p.commKind, target: p.commTarget, buyOwner: p.buyOwner,
     owner: p.commOwner, with1: p.commWith1, with2: p.commWith2, ops: p.commOps, settleDate: p.settleDate
   });
@@ -1313,7 +1314,14 @@ function upsertSummaryRow_(p, est, files, sub) {
   if (CalcCore.num(p.cashMgmtProrated) > 0) memoParts.push('管積:' + p.cashMgmtProrated + '万');
   if (CalcCore.num(p.cashShibosaiOffset) > 0) memoParts.push('私募債振替:' + p.cashShibosaiOffset + '万');
   if (p.cashSettleMemo) memoParts.push(p.cashSettleMemo);
-  var pdfUrl = (files && files.pdfUrl) ? files.pdfUrl : '';
+  var pdfUrl = '';
+  if (files && files.length) {
+    for (var fi = 0; fi < files.length; fi++) {
+      if (files[fi] && files[fi].pdfUrl) { pdfUrl = files[fi].pdfUrl; break; }
+    }
+  } else if (files && files.pdfUrl) {
+    pdfUrl = files.pdfUrl;
+  }
   var editUrl = (sub && sub.editUrl) ? sub.editUrl : '';
   var rowVals = [
     dateStr,
@@ -1366,7 +1374,8 @@ function upsertSummaryRow_(p, est, files, sub) {
 
 function internalRows_(p, est, files, steps, meta) {
   var c = CalcCore.commission({
-    sell: p.sellPrice, priceTotal: est.totals.price, buy: p.commBuy, expense: p.commExpense, tax: p.acquisitionTax,
+    sell: p.sellPrice, priceTotal: est.totals.price, buy: p.commBuy, expense: p.commExpense,
+    regFee: p.companyRegFee, packFee: p.packFee, isPack: CalcCore.isPackPurchase(p.purchaseMethod), tax: p.acquisitionTax,
     cb: p.commCustomerCb, kind: p.commKind, target: p.commTarget, buyOwner: p.buyOwner,
     owner: p.commOwner, with1: p.commWith1, with2: p.commWith2, ops: p.commOps, settleDate: p.settleDate
   });
@@ -1708,7 +1717,8 @@ function settleStateOf_(p) {
  */
 function slackCard_(p, est, files, steps, sub) {
   var c = CalcCore.commission({
-    sell: p.sellPrice, priceTotal: est.totals.price, buy: p.commBuy, expense: p.commExpense, tax: p.acquisitionTax,
+    sell: p.sellPrice, priceTotal: est.totals.price, buy: p.commBuy, expense: p.commExpense,
+    regFee: p.companyRegFee, packFee: p.packFee, isPack: CalcCore.isPackPurchase(p.purchaseMethod), tax: p.acquisitionTax,
     cb: p.commCustomerCb, kind: p.commKind, target: p.commTarget, buyOwner: p.buyOwner,
     owner: p.commOwner, with1: p.commWith1, with2: p.commWith2, ops: p.commOps, settleDate: p.settleDate
   });
@@ -2566,7 +2576,8 @@ function approvalUpsert_(rec) {
 /* カード・シートに載せる要約（顧客No・名前・物件・総必要資金・粗利・歩合原資・CB・決済日） */
 function approvalSummary_(p, est) {
   var c = CalcCore.commission({
-    sell: p.sellPrice, priceTotal: est.totals.price, buy: p.commBuy, expense: p.commExpense, tax: p.acquisitionTax,
+    sell: p.sellPrice, priceTotal: est.totals.price, buy: p.commBuy, expense: p.commExpense,
+    regFee: p.companyRegFee, packFee: p.packFee, isPack: CalcCore.isPackPurchase(p.purchaseMethod), tax: p.acquisitionTax,
     cb: p.commCustomerCb, kind: p.commKind, target: p.commTarget, buyOwner: p.buyOwner,
     owner: p.commOwner, with1: p.commWith1, with2: p.commWith2, ops: p.commOps, settleDate: p.settleDate
   });
