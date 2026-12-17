@@ -1292,6 +1292,12 @@ function summarySheet_() {
   return sh;
 }
 
+function normKeyText_(s, dropSama) {
+  var t = String(s || '').replace(/[\s\u3000]+/g, '');
+  if (dropSama) t = t.replace(/様$/g, '');
+  return t;
+}
+
 function upsertSummaryRow_(p, est, files, sub) {
   var sh = summarySheet_();
   var editId = (sub && sub.editId) ? String(sub.editId) : '';
@@ -1327,17 +1333,31 @@ function upsertSummaryRow_(p, est, files, sub) {
     editId
   ];
   var targetRow = 0;
-  if (editId && sh.getLastRow() >= 2) {
-    var ids = sh.getRange(2, SUMMARY_HEADERS.length, sh.getLastRow() - 1, 1).getValues();
-    for (var i = 0; i < ids.length; i++) {
-      if (String(ids[i][0] || '') === editId) {
-        targetRow = i + 2;
-        break;
+  var dupRows = [];
+  if (sh.getLastRow() >= 2) {
+    var all = sh.getRange(2, 1, sh.getLastRow() - 1, SUMMARY_HEADERS.length).getValues();
+    var cKey = normKeyText_(p.customer, true);
+    var propKey = normKeyText_(p.propertyName, false);
+    for (var i = 0; i < all.length; i++) {
+      var rEditId = String(all[i][SUMMARY_HEADERS.length - 1] || '');
+      var rDate = all[i][0] instanceof Date
+        ? Utilities.formatDate(all[i][0], CONFIG.TZ, 'yyyy/MM/dd')
+        : String(all[i][0] || '').trim();
+      var sameEdit = editId && rEditId === editId;
+      var sameDayCustomerProp = cKey && propKey && rDate === dateStr
+        && normKeyText_(all[i][1], true) === cKey
+        && normKeyText_(all[i][3], false) === propKey;
+      if (sameEdit || sameDayCustomerProp) {
+        if (targetRow === 0) targetRow = i + 2;
+        else dupRows.push(i + 2);
       }
     }
   }
   if (targetRow > 0) {
     sh.getRange(targetRow, 1, 1, SUMMARY_HEADERS.length).setValues([rowVals]);
+    for (var d = dupRows.length - 1; d >= 0; d--) {
+      sh.deleteRow(dupRows[d]);
+    }
   } else {
     sh.appendRow(rowVals);
   }

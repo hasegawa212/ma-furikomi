@@ -67,4 +67,6 @@ def test_gas_has_single_sheet_summary_upsert():
     assert "function upsertSummaryRow_(" in gs
     assert "SUMMARY_HEADERS" in gs
     assert "sh.appendRow(rowVals)" in gs
+    assert "sameDayCustomerProp" in gs
+    assert "sh.deleteRow(dupRows[d])" in gs
 
