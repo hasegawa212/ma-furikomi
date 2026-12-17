@@ -63,6 +63,7 @@ var CONFIG = {
   WEBAPP_DOMAIN    : 'hikaruhasegawa0708.com', // Webアプリを /a/macros/<domain>/s/ 形式で開くための社内ドメイン
   SPREADSHEET_ID   : '1GT-mkUA_18JXIQizS1mLBO1WKqBZI9j-E-nbNvx6vlM',
   INTERNAL_SHEET   : '社内用',                 // 社内ブロックの追記先（無ければ自動作成）
+  SUMMARY_SHEET    : '案件一覧',               // 1枚のシートに日付とお客様ごとに1行ずつ自動追加
   HISTORY_SHEET    : '送信履歴',               // 編集用（投稿はそのまま・内容だけ更新）
   BANK_TEMPLATE_ID : '1xJugd0uT2oom5BqBiazmfjujVEPx37ohjbSRrNd4ZXw', // 銀行用_資金計画書_FM
   BANK_SHEET_NAME  : 'FM',
@@ -767,6 +768,11 @@ function submitFromForm(p) {
         internalAt = writeInternalBlock_(payload, est, files, steps, { revision: sub && sub.isEdit ? sub.revision : 0, approvalText: approvalText });
         steps.sheet.message = '社内用タブに記録しました';
       }
+      try {
+        upsertSummaryRow_(payload, est, files, sub);
+      } catch (errSum) {
+        Logger.log('upsertSummaryRow_ error: ' + errSum);
+      }
       steps.sheet.ok = true;
     } catch (errSheet) {
       steps.sheet.ok = false;
@@ -1264,6 +1270,77 @@ function updateInternalResult_(at, steps) {
   if (!sheet) throw new Error('「' + CONFIG.INTERNAL_SHEET + '」タブが見つかりません');
   var row = at.start + at.rows - 1;
   sheet.getRange(row, 2, 1, 1).setValues([[stepSummary_(steps)]]);
+  SpreadsheetApp.flush();
+}
+
+/* ============================================================ ③-2 1枚のシート「案件一覧」（日付・お客様ごとに1行自動追加）
+ */
+var SUMMARY_HEADERS = [
+  '送信日', 'お客様名', '案件No', '物件名・所在地', '物件種別', '購入方法',
+  '販売価格(万円)', '仕入れ価格(万円)', '総必要資金(万円)', '想定粗利(万円)', '歩合原資(万円)',
+  '現金精算・パックメモ', '銀行用PDF', '編集リンク', 'editId'
+];
+
+function summarySheet_() {
+  var ss = SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
+  var sh = ss.getSheetByName(CONFIG.SUMMARY_SHEET);
+  if (!sh) sh = ss.insertSheet(CONFIG.SUMMARY_SHEET);
+  if (sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, SUMMARY_HEADERS.length).setValues([SUMMARY_HEADERS]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function upsertSummaryRow_(p, est, files, sub) {
+  var sh = summarySheet_();
+  var editId = (sub && sub.editId) ? String(sub.editId) : '';
+  var dateStr = Utilities.formatDate(new Date(), CONFIG.TZ, 'yyyy/MM/dd');
+  var c = CalcCore.commission({
+    sell: p.sellPrice, priceTotal: est.totals.price, buy: p.commBuy, expense: p.commExpense, tax: p.acquisitionTax,
+    cb: p.commCustomerCb, kind: p.commKind, target: p.commTarget, buyOwner: p.buyOwner,
+    owner: p.commOwner, with1: p.commWith1, with2: p.commWith2, ops: p.commOps, settleDate: p.settleDate
+  });
+  var memoParts = [];
+  if (p.packPartner) memoParts.push('パック:' + p.packPartner + (p.packFee ? '(' + p.packFee + '万)' : ''));
+  if (CalcCore.num(p.cashTaxProrated) > 0) memoParts.push('固都税:' + p.cashTaxProrated + '万');
+  if (CalcCore.num(p.cashMgmtProrated) > 0) memoParts.push('管積:' + p.cashMgmtProrated + '万');
+  if (CalcCore.num(p.cashShibosaiOffset) > 0) memoParts.push('私募債振替:' + p.cashShibosaiOffset + '万');
+  if (p.cashSettleMemo) memoParts.push(p.cashSettleMemo);
+  var pdfUrl = (files && files.pdfUrl) ? files.pdfUrl : '';
+  var editUrl = (sub && sub.editUrl) ? sub.editUrl : '';
+  var rowVals = [
+    dateStr,
+    p.customer || '',
+    p.caseNo || '',
+    p.propertyName || '',
+    p.propertyCategory || '居住用',
+    p.purchaseMethod || '',
+    CalcCore.num(est.totals.price),
+    CalcCore.num(p.commBuy),
+    CalcCore.num(est.totals.total),
+    CalcCore.num(c.gross),
+    CalcCore.num(c.pool),
+    memoParts.join('｜'),
+    pdfUrl,
+    editUrl,
+    editId
+  ];
+  var targetRow = 0;
+  if (editId && sh.getLastRow() >= 2) {
+    var ids = sh.getRange(2, SUMMARY_HEADERS.length, sh.getLastRow() - 1, 1).getValues();
+    for (var i = 0; i < ids.length; i++) {
+      if (String(ids[i][0] || '') === editId) {
+        targetRow = i + 2;
+        break;
+      }
+    }
+  }
+  if (targetRow > 0) {
+    sh.getRange(targetRow, 1, 1, SUMMARY_HEADERS.length).setValues([rowVals]);
+  } else {
+    sh.appendRow(rowVals);
+  }
   SpreadsheetApp.flush();
 }
 

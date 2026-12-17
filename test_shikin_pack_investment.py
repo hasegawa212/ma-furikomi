@@ -59,3 +59,12 @@ def test_calccore_pack_purchase_and_gross():
     assert res["comm"]["gross"] == 300
     assert res["comm"]["pool"] == 66  # 300 * 22%
     assert res["cashWithReg"]["gross"] == 481.4  # 750 - 254.5 - 14.1
+
+
+def test_gas_has_single_sheet_summary_upsert():
+    gs = (Path(__file__).parent / "gas" / "live_20261211" / "コード_final.gs").read_text(encoding="utf-8")
+    assert "SUMMARY_SHEET    : '案件一覧'" in gs
+    assert "function upsertSummaryRow_(" in gs
+    assert "SUMMARY_HEADERS" in gs
+    assert "sh.appendRow(rowVals)" in gs
+
