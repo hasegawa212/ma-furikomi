@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="UTF-8">
+<!-- 公開用（GitHub Pages）: 顧客データ・PIN・秘密情報は含みません。データはPIN認証後にGAS JSON APIから取得します。 -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>GMOサイン ダッシュボード</title>
+<style>
+  :root {
+    --bg: #f3f5f8;
+    --surface: #ffffff;
+    --surface-2: #fbfcfe;
+    --tabs-bg: #e9edf3;
+    --ink: #0d1522;
+    --muted: #6b7787;
+    --line: #e3e8ef;
+    --blue: #1f57d6;
+    --blue-soft: #eef3fe;
+    --red: #c9202c;
+    --red-soft: #fdeff0;
+    --amber: #8a5000;
+    --amber-soft: #fff4e5;
+    --green: #07753f;
+    --green-soft: #e9f7f0;
+    --slate: #55637c;
+    --slate-soft: #eef1f6;
+    --violet: #5b3fbf;
+    --violet-soft: #f1edfd;
+    --gray: #5a6577;
+    --gray-soft: #f0f2f5;
+    --toyo: #0b5aa8;
+    --toyo-soft: #e7f0fb;
+    --ma: #6c3bb8;
+    --ma-soft: #f2ecfd;
+    --shadow: 0 1px 2px rgba(13, 21, 34, .05);
+    --safe: env(safe-area-inset-bottom);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #080d16;
+      --surface: #111a26;
+      --surface-2: #0e1722;
+      --tabs-bg: #0c131e;
+      --ink: #eef2f8;
+      --muted: #8b98ab;
+      --line: #1d2735;
+      --blue: #7ba3ff;
+      --blue-soft: rgba(123, 163, 255, .14);
+      --red: #ff8a8a;
+      --red-soft: rgba(255, 138, 138, .14);
+      --amber: #f0b34a;
+      --amber-soft: rgba(240, 179, 74, .14);
+      --green: #58d99a;
+      --green-soft: rgba(88, 217, 154, .13);
+      --slate: #a9b6c9;
+      --slate-soft: rgba(169, 182, 201, .13);
+      --violet: #b39bff;
+      --violet-soft: rgba(179, 155, 255, .14);
+      --gray: #a2adbd;
+      --gray-soft: rgba(162, 173, 189, .13);
+      --toyo: #8dc0ff;
+      --toyo-soft: rgba(141, 192, 255, .13);
+      --ma: #c3a8ff;
+      --ma-soft: rgba(195, 168, 255, .13);
+      --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    padding-bottom: calc(20px + var(--safe));
+  }
+  button { font: inherit; color: inherit; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 12px 12px 0; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+
+  /* ---------- PIN画面 ---------- */
+  .pin-wrap {
+    min-height: 100vh; min-height: 100svh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px 18px calc(24px + var(--safe));
+  }
+  .pin-card {
+    width: 100%; max-width: 360px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 28px 22px 22px;
+    box-shadow: 0 10px 30px rgba(13, 21, 34, .08);
+    text-align: center;
+  }
+  .pin-card .logo {
+    width: 52px; height: 52px; margin: 0 auto 10px;
+    display: grid; place-items: center;
+    font-size: 26px; border-radius: 16px;
+    background: var(--blue-soft);
+  }
+  .pin-card h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+  .pin-card .sub { margin: 3px 0 22px; font-size: 12px; color: var(--muted); }
+  .pin {
+    width: 100%; height: 52px; margin-bottom: 10px;
+    text-align: center; letter-spacing: .32em; font-size: 20px; font-weight: 700;
+    color: var(--ink); background: var(--surface-2);
+    border: 1px solid var(--line); border-radius: 12px;
+    padding: 0 14px;
+  }
+  .pin:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+  .err { min-height: 18px; margin: 10px 0 0; font-size: 12px; color: var(--red); }
+  .hint { margin: 12px 0 0; font-size: 11px; color: var(--muted); }
+
+  /* ---------- 共通ボタン ---------- */
+  .btn {
+    appearance: none; border: 1px solid transparent; cursor: pointer;
+    min-height: 42px; padding: 9px 16px; border-radius: 11px;
+    font-size: 13.5px; font-weight: 700;
+  }
+  .btn--primary { background: var(--blue); color: #fff; }
+  @media (prefers-color-scheme: dark) { .btn--primary { color: #08111f; } }
+  .btn--primary:disabled { opacity: .55; }
+  .btn--soft { background: var(--blue-soft); color: var(--blue); border-color: transparent; }
+  .btn--ghost { background: transparent; color: var(--muted); border-color: var(--line); }
+  .btn--block { width: 100%; }
+
+  /* ---------- 見出し ---------- */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .brand { min-width: 0; }
+  h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; }
+  h1 .brand-co {
+    display: inline-block; vertical-align: 1px;
+    font-size: 11.5px; font-weight: 900; letter-spacing: .04em;
+    color: #fff; background: var(--ma);
+    border-radius: 6px; padding: 1px 7px 2px; margin-right: 4px;
+  }
+  @media (prefers-color-scheme: dark) { h1 .brand-co { color: #0b1220; } }
+  .sub { margin: 2px 0 0; font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .top .sub { display: flex; align-items: baseline; min-width: 0; }
+  .top .sub .co-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .top .sub #sub { flex: 0 0 auto; white-space: nowrap; }
+  .top-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  .refresh {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 36px; min-height: 36px; padding: 0 9px; border-radius: 999px;
+    background: var(--blue); color: #fff; border: 0; cursor: pointer;
+    font-size: 14px; font-weight: 700;
+  }
+  @media (prefers-color-scheme: dark) { .refresh { color: #08111f; } }
+  .ghostbtn {
+    min-height: 36px; padding: 0 11px; border-radius: 999px;
+    background: transparent; border: 1px solid var(--line);
+    color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+
+  /* ---------- タブ（4つ） ---------- */
+  .tabs {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; padding: 3px;
+    background: var(--tabs-bg); border-radius: 12px; margin-bottom: 7px;
+  }
+  .tab {
+    appearance: none; border: 0; background: transparent; color: var(--muted);
+    font-size: 11px; font-weight: 800; min-height: 40px;
+    padding: 6px 1px; border-radius: 9px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 2px;
+    white-space: nowrap;
+  }
+  .tab.is-on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+  .tab-i { font-size: 12px; line-height: 1; }
+  .tab-n {
+    font-size: 10.5px; font-weight: 800; color: var(--blue);
+    font-variant-numeric: tabular-nums;
+    background: var(--blue-soft); border-radius: 999px; padding: 0 6px; min-width: 19px;
+  }
+  .tab.is-on .tab-n { background: var(--blue); color: #fff; }
+  @media (prefers-color-scheme: dark) { .tab.is-on .tab-n { color: #08111f; } }
+
+  .hint-line { margin: 0 2px 8px; font-size: 10.5px; color: var(--muted); }
+
+  /* ---------- 会社フィルタ ---------- */
+  .filterbar { display: flex; align-items: center; gap: 6px; margin: 0 0 9px; }
+  .chips { display: flex; flex: 1 1 auto; gap: 5px; min-width: 0; }
+  .chip {
+    appearance: none; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px;
+    min-height: 32px; padding: 0 10px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--line);
+    color: var(--muted); font-size: 12px; font-weight: 800; white-space: nowrap;
+  }
+  .chip b { font-size: 10.5px; font-variant-numeric: tabular-nums; opacity: .8; }
+  .chip.is-on { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+  .chip.is-on b { opacity: 1; }
+
+  .addbtn {
+    flex: 0 0 auto; min-height: 32px; padding: 0 11px;
+    border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap;
+  }
+
+  /* ---------- カード ---------- */
+  .cards { display: grid; gap: 9px; }
+  @media (min-width: 700px) { .cards { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1000px) { .cards { grid-template-columns: 1fr 1fr 1fr; } }
+  .card {
+    display: flex; flex-direction: column; gap: 6px;
+    background: var(--surface); border: 1px solid var(--line);
+    border-left: 3px solid var(--line);
+    border-radius: 12px; padding: 9px 10px 8px;
+    box-shadow: var(--shadow);
+  }
+  .card--toyo { border-left-color: var(--toyo); }
+  .card--ma { border-left-color: var(--ma); }
+  .ctop { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .co {
+    flex: 0 0 auto;
+    font-size: 9.5px; font-weight: 800; line-height: 1.7;
+    letter-spacing: .02em; padding: 0 5px; border-radius: 5px;
+    color: var(--muted); background: var(--gray-soft);
+  }
+  .co--toyo { color: var(--toyo); background: var(--toyo-soft); }
+  .co--ma { color: var(--ma); background: var(--ma-soft); }
+  .badge {
+    flex: 0 0 auto;
+    font-size: 10px; font-weight: 800; line-height: 1.7;
+    padding: 0 7px; border-radius: 999px; white-space: nowrap;
+  }
+  .badge--red { background: var(--red-soft); color: var(--red); }
+  .badge--amber { background: var(--amber-soft); color: var(--amber); }
+  .badge--slate { background: var(--slate-soft); color: var(--slate); }
+  .badge--blue { background: var(--blue-soft); color: var(--blue); }
+  .badge--violet { background: var(--violet-soft); color: var(--violet); }
+  .badge--gray { background: var(--gray-soft); color: var(--gray); }
+  .badge--green { background: var(--green-soft); color: var(--green); }
+  .due {
+    margin-left: auto; flex: 0 0 auto;
+    font-size: 9.5px; font-weight: 700; color: var(--muted);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .due.soon { color: var(--amber); }
+  .due.over { color: var(--red); }
+  .t {
+    margin: 0; font-size: 15.5px; font-weight: 800; line-height: 1.32;
+    letter-spacing: -.01em; word-break: break-word;
+  }
+  .todo {
+    display: grid; gap: 1px;
+    background: var(--blue-soft); border-radius: 9px; padding: 6px 9px 7px;
+  }
+  .todo-k { font-size: 9px; font-weight: 800; color: var(--blue); letter-spacing: .04em; }
+  .todo-v {
+    margin: 0; font-size: 12.5px; font-weight: 700; line-height: 1.45;
+    color: var(--ink); word-break: break-word;
+  }
+  .cfoot { display: flex; align-items: center; gap: 6px; }
+  .ids {
+    margin: 0; font-size: 9.5px; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .act {
+    flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+    min-height: 32px; padding: 5px 11px; border-radius: 9px;
+    font-size: 12px; font-weight: 700; white-space: nowrap;
+    border: 1px solid transparent; cursor: pointer;
+  }
+  .act--primary { background: var(--blue); color: #fff; }
+  @media (prefers-color-scheme: dark) { .act--primary { color: #08111f; } }
+  .act--ghost { background: var(--surface-2); color: var(--muted); border-color: var(--line); }
+
+  /* ---------- クイックリンク（ヘッダー） ---------- */
+  .quick { display: flex; gap: 8px; margin: 0 0 8px; }
+  .quick a {
+    flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    min-height: 36px; padding: 6px 8px; border-radius: 10px;
+    font-size: 12px; font-weight: 800; text-decoration: none;
+    color: var(--blue); background: var(--blue-soft); border: 1px solid var(--line);
+  }
+  .quick a:active { opacity: .7; }
+
+  /* ---------- カード内の直リンク ---------- */
+  .links { display: flex; flex-wrap: wrap; gap: 5px; flex: 1 1 auto; min-width: 0; }
+  .lnk {
+    display: inline-flex; align-items: center; gap: 2px;
+    min-height: 28px; padding: 2px 9px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 800; text-decoration: none;
+    color: var(--blue); background: var(--blue-soft); border: 1px solid transparent;
+  }
+  .lnk:active { opacity: .7; }
+
+  /* ---------- 完了 ---------- */
+  .done-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+  .done-row {
+    display: flex; align-items: flex-start; gap: 9px;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 12px; padding: 9px 11px;
+  }
+  .ok { flex: 0 0 auto; font-size: 13px; line-height: 1.45; }
+  .done-main { min-width: 0; flex: 1 1 auto; display: grid; gap: 3px; }
+  .done-main .t { margin: 0; display: block; font-size: 14.5px; }
+  .done-main .n { display: block; font-size: 11px; color: var(--muted); white-space: normal; }
+  .memo-tag { margin: 0; font-size: 10.5px; color: var(--amber); }
+
+  .empty {
+    margin: 0; padding: 26px 16px; text-align: center; font-size: 12.5px;
+    color: var(--muted); background: var(--surface);
+    border: 1px dashed var(--line); border-radius: 12px;
+  }
+  .foot-note { margin: 14px 2px 0; font-size: 10.5px; color: var(--muted); }
+
+  /* hidden 属性を常に優先させる（.modal などの display 指定に負けないように） */
+  [hidden] { display: none !important; }
+
+  /* ---------- ファイル（契約書PDF） ---------- */
+  .fsearch { position: relative; margin: 0 0 8px; }
+  .fsearch input {
+    width: 100%; min-height: 44px; padding: 9px 44px 9px 36px;
+    font-size: 15px; color: var(--ink); background: var(--surface);
+    border: 1px solid var(--line); border-radius: 12px;
+    -webkit-appearance: none; appearance: none;
+  }
+  .fsearch input:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+  .fsearch input::-webkit-search-cancel-button,
+  .fsearch input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+  .fsearch .mag {
+    position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    font-size: 14px; opacity: .55; pointer-events: none;
+  }
+  .fsearch .clr {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    width: 32px; height: 32px; border: 0; border-radius: 999px;
+    background: var(--gray-soft); color: var(--muted); font-size: 12px; cursor: pointer;
+  }
+  .fgroup { margin: 0 2px 4px; font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: .04em; }
+  .fchips {
+    display: flex; gap: 5px; overflow-x: auto; padding: 1px 1px 7px; margin: 0 0 2px;
+    -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .fchips::-webkit-scrollbar { display: none; }
+  .fchips .chip { flex: 0 0 auto; }
+  .fcount {
+    margin: 5px 2px 8px; font-size: 11px; color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .fcards { display: grid; gap: 8px; }
+  .fcard {
+    display: grid; gap: 5px;
+    background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--line);
+    border-radius: 12px; padding: 9px 10px; box-shadow: var(--shadow);
+  }
+  .fcard--toyo { border-left-color: var(--toyo); }
+  .fcard--ma { border-left-color: var(--ma); }
+  .fcard--suma { border-left-color: #0d7f6f; }
+  .fcard--dori { border-left-color: #b4650a; }
+  .co--suma { color: #0d7f6f; background: #e6f5f1; }
+  .co--dori { color: #9a5200; background: #fff2e2; }
+  @media (prefers-color-scheme: dark) {
+    .co--suma { color: #7fd9c8; background: rgba(127, 217, 200, .13); }
+    .co--dori { color: #f0b34a; background: rgba(240, 179, 74, .13); }
+  }
+  .per {
+    flex: 0 0 auto; font-size: 10px; font-weight: 800; line-height: 1.7;
+    color: var(--muted); background: var(--gray-soft); border-radius: 5px; padding: 0 5px;
+  }
+  .gyo {
+    flex: 0 0 auto; font-size: 9.5px; font-weight: 800; line-height: 1.7;
+    padding: 0 5px; border-radius: 4px; white-space: nowrap;
+    color: var(--ink); background: var(--surface-2, var(--surface));
+    border: 1px dashed var(--line);
+  }
+  .fdate {
+    margin-left: auto; flex: 0 0 auto; font-size: 9.5px; font-weight: 700; color: var(--muted);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .fcard .t { font-size: 14.5px; }
+  .fmeta { margin: 0; font-size: 10.5px; color: var(--muted); word-break: break-word; }
+  .fopen {
+    justify-self: start; display: inline-flex; align-items: center; gap: 4px;
+    min-height: 34px; padding: 5px 14px; border-radius: 9px;
+    font-size: 12.5px; font-weight: 800; text-decoration: none;
+    color: #fff; background: var(--blue);
+  }
+  @media (prefers-color-scheme: dark) { .fopen { color: #08111f; } }
+  .fopen:active { opacity: .75; }
+  .fnone { font-size: 11px; color: var(--muted); }
+
+  /* ---------- モーダル ---------- */
+  .modal {
+    position: fixed; inset: 0; z-index: 40;
+    display: flex; align-items: flex-end; justify-content: center;
+    background: rgba(8, 13, 22, .48);
+    padding: 12px 12px calc(12px + var(--safe));
+    -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  }
+  @media (min-width: 640px) { .modal { align-items: center; } }
+  .sheet {
+    width: 100%; max-width: 520px; max-height: 92vh; overflow: auto;
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 18px; padding: 16px 16px 18px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .28);
+  }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .sheet-head h2 { margin: 0; font-size: 15px; font-weight: 800; }
+  .x {
+    appearance: none; border: 0; background: transparent; color: var(--muted);
+    font-size: 18px; line-height: 1; width: 34px; height: 34px;
+    border-radius: 9px; cursor: pointer;
+  }
+  .sheet-sub { margin: 4px 0 12px; font-size: 12px; color: var(--muted); word-break: break-word; }
+
+  /* ---------- フォーム ---------- */
+  .form { display: grid; gap: 10px; margin-top: 12px; }
+  .form label { display: grid; gap: 4px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .form input, .form select {
+    width: 100%; min-height: 42px; padding: 8px 10px;
+    font-size: 14px; font-weight: 400; color: var(--ink);
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
+  }
+  .form input:focus, .form select:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+  .form .form-note { margin: -2px 0 0; font-size: 10.5px; font-weight: 400; color: var(--muted); }
+  .form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+  .form-actions .btn { min-width: 96px; }
+
+  /* ---------- トースト ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: calc(20px + var(--safe)); transform: translateX(-50%);
+    z-index: 60; max-width: calc(100% - 32px);
+    padding: 10px 16px; border-radius: 999px;
+    background: #101826; color: #fff; font-size: 12.5px; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .3);
+  }
+  @media (prefers-color-scheme: dark) { .toast { background: #eaf0fa; color: #0b1220; } }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- 起動中 -->
+<div id="bootView" class="pin-wrap">
+  <div class="pin-card">
+    <div class="logo">🔏</div>
+    <h1>GMOサイン</h1>
+    <p class="sub">読み込み中…</p>
+  </div>
+</div>
+
+<!-- PIN -->
+<section id="pinView" class="pin-wrap" hidden>
+  <div class="pin-card">
+    <div class="logo">🔏</div>
+    <h1>GMOサイン</h1>
+    <p class="sub">株式会社Martial Arts｜契約書ダッシュボード</p>
+    <form id="pinForm" autocomplete="off">
+      <label class="sr-only" for="pinInput">PIN</label>
+      <input id="pinInput" class="pin" type="password" inputmode="numeric" pattern="[0-9]*"
+             maxlength="12" placeholder="PIN（数字4〜12桁）" autocomplete="current-password" required>
+      <button class="btn btn--primary btn--block" type="submit" id="pinSubmit">開く</button>
+    </form>
+    <p id="pinErr" class="err" role="alert"></p>
+    <p class="hint">5回間違えると15分ロックされます。</p>
+  </div>
+</section>
+
+<!-- ダッシュボード -->
+<section id="dashView" hidden>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <h1><span class="brand-co">MA</span>契約書ダッシュボード</h1>
+        <p class="sub"><span class="co-name">株式会社Martial Arts</span><span id="sub"></span></p>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="refresh" id="reload" aria-label="更新">↻</button>
+        <button type="button" class="ghostbtn" id="logout">閉じる</button>
+      </div>
+    </header>
+
+    <nav class="quick" aria-label="クイックリンク">
+      <a href="https://app.gmosign.com/management/envelopes" target="_blank" rel="noopener noreferrer">📄 GMOサインを開く</a>
+      <a id="driveQuick" href="https://drive.google.com/" target="_blank" rel="noopener noreferrer">📁 Driveフォルダ</a>
+    </nav>
+
+    <div id="tabs"></div>
+    <p class="hint-line" id="hint"></p>
+
+    <section id="filePane" hidden>
+      <div class="fsearch">
+        <span class="mag" aria-hidden="true">🔍</span>
+        <label class="sr-only" for="fq">ファイル検索</label>
+        <input id="fq" type="search" inputmode="search" autocomplete="off" enterkeyhint="search"
+               placeholder="顧客名・ファイル名・期で検索">
+        <button type="button" class="clr" id="fqClear" aria-label="検索をクリア" hidden>✕</button>
+      </div>
+      <p class="fgroup">会社</p>
+      <div class="fchips" id="fCo" role="group" aria-label="会社で絞り込む"></div>
+      <p class="fgroup">契約者（あ行〜わ行）</p>
+      <div class="fchips" id="fGyo" role="group" aria-label="契約者の行で絞り込む"></div>
+      <p class="fgroup">区分</p>
+      <div class="fchips" id="fKind" role="group" aria-label="区分で絞り込む"></div>
+      <p class="fgroup">期別</p>
+      <div class="fchips" id="fPeriod" role="group" aria-label="期別で絞り込む"></div>
+      <p class="fcount" id="fCount"></p>
+      <div class="fcards" id="fList"></div>
+      <p id="fEmpty" class="empty" hidden></p>
+      <button type="button" class="btn btn--soft btn--block" id="fMore" hidden>もっと見る</button>
+    </section>
+
+    <div class="filterbar" id="itemBar">
+      <div class="chips" id="chips" role="group" aria-label="会社で絞り込む"></div>
+      <button type="button" class="btn btn--soft addbtn" id="addBtn" aria-label="新規案件を登録">＋ 新規</button>
+    </div>
+
+    <main id="list" aria-live="polite"></main>
+    <p id="filterEmpty" class="empty" hidden></p>
+    <p class="foot-note" id="foot"></p>
+  </div>
+</section>
+
+<!-- 登録・変更 -->
+<div id="formModal" class="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+    <div class="sheet-head">
+      <h2 id="formTitle">新規案件を登録</h2>
+      <button type="button" class="x" data-close aria-label="閉じる">✕</button>
+    </div>
+    <form id="itemForm" class="form" autocomplete="off">
+      <input type="hidden" id="fId">
+      <label>会社
+        <select id="fCompany">
+          <option value="">選択してください</option>
+          <option value="東洋">東洋</option>
+          <option value="MA">MA</option>
+        </select>
+      </label>
+      <label>案件名（誰の・何の案件か） <input id="fTitle" maxlength="80" required></label>
+      <label>👉 やること（次アクション） <input id="fNext" maxlength="120"></label>
+      <label>期限 <input id="fDue" type="date"></label>
+      <label>相手先 <input id="fCounterpart" maxlength="80"></label>
+      <label>Drive
+        <select id="fDrive">
+          <option value="">未設定</option>
+          <option value="未">未</option>
+          <option value="済">済</option>
+        </select>
+      </label>
+      <label>Drive URL（フォルダ）
+        <input id="fDriveUrl" maxlength="300" inputmode="url" autocomplete="off"
+               placeholder="https://drive.google.com/drive/folders/...">
+      </label>
+      <label id="statusRow" hidden>ステータス <select id="fStatus"></select></label>
+      <label>管理ID（管理ラベル） <input id="fLabel" maxlength="80" placeholder="R261121112433"></label>
+      <label>備考 <input id="fMemo" maxlength="120"></label>
+      <p class="form-note">「やること」に <b>#社内</b> と書くと社内整理タブ、「#顧客」と書くと要対応タブに固定できます。</p>
+      <div class="form-actions">
+        <button type="button" class="btn btn--ghost" data-close>やめる</button>
+        <button type="submit" class="btn btn--primary" id="fSubmit">登録する</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var TOKEN_KEY = 'gmo_dash_token';
+  var token = '';
+  var state = {
+    tab: 'files',
+    co: 'all',
+    fq: '',
+    fco: 'MA',
+    fgyo: 'all',
+    fkind: 'all',
+    fp: 'all',
+    fshown: 40,
+    tabs: {},
+    views: {},
+    statuses: [],
+    open: [],
+    done: [],
+    files: [],
+    fileMeta: {},
+    editingId: ''
+  };
+  var toastTimer = 0;
+
+  function $(id) { return document.getElementById(id); }
+
+  /* ---- 公開版（GitHub Pages）: GAS JSON API へ通信 ----
+   * 第一方式: fetch POST（Content-Type: text/plain はCORSプリフライトなし）。
+   *   GASは302で script.googleusercontent.com へ転送するが、両応答に
+   *   Access-Control-Allow-Origin: * が付くため iPhone Safari / LINE・Slack内ブラウザでも読める。
+   * 予備方式: JSONP GET（scriptタグ）。fetchが通信できない環境でのみ使う。
+   * 応答: {ok:true, data:...} / {ok:false, error:'...'}
+   */
+  var API_URL = 'https://script.google.com/macros/s/AKfycbwNznX3-7XnlGC4NQo3TMk2xlOFyHTn31hr4aGiF5soQUkzmA_YlPr48RJGSfZm7tUB/exec';
+  var API_ACTIONS = {
+    apiLogin: 'login',
+    apiLogout: 'logout',
+    apiGetDashboard: 'getDashboard',
+    apiAddItem: 'addItem',
+    apiUpdateItem: 'updateItem',
+    apiSetStatus: 'setStatus'
+  };
+  var jsonpSeq = 0;
+
+  function apiPayload_(fn, args) {
+    var a = args || [];
+    var p = { action: API_ACTIONS[fn] || String(fn || '') };
+    if (fn === 'apiLogin') p.pin = a[0];
+    else if (fn === 'apiLogout' || fn === 'apiGetDashboard') p.token = a[0];
+    else if (fn === 'apiAddItem') { p.token = a[0]; p.item = a[1] || {}; }
+    else if (fn === 'apiUpdateItem') { p.token = a[0]; p.id = a[1]; p.patch = a[2] || {}; }
+    else if (fn === 'apiSetStatus') { p.token = a[0]; p.id = a[1]; p.status = a[2]; p.note = a[3]; }
+    return p;
+  }
+
+  function apiUnwrap_(j) {
+    if (j && j.ok) return j.data;
+    var e = new Error((j && j.error) || '通信できませんでした');
+    e.fromServer = true;
+    if (j && j.code) e.code = j.code;
+    throw e;
+  }
+
+  function apiServerError_(message) {
+    var e = new Error(message || '通信できませんでした');
+    e.fromServer = true;
+    return e;
+  }
+
+  function callViaFetch_(url, payload) {
+    if (typeof fetch !== 'function') {
+      return Promise.reject(new Error('fetch unavailable'));
+    }
+    return fetch(url, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      if (!r.ok) throw apiServerError_('通信できませんでした（' + r.status + '）');
+      return r.text();
+    }).then(function (txt) {
+      var j;
+      try { j = JSON.parse(txt); } catch (e2) { throw apiServerError_('応答を読み取れませんでした'); }
+      return apiUnwrap_(j);
+    });
+  }
+
+  function callViaJsonp_(url, payload) {
+    return new Promise(function (resolve, reject) {
+      var name = '__gmoApiCb' + (++jsonpSeq) + '_' + Math.floor(Math.random() * 1e9);
+      var s = document.createElement('script');
+      var done = false;
+      var timer = setTimeout(function () { finish(new Error('通信できませんでした')); }, 15000);
+      function clean() {
+        if (timer) { clearTimeout(timer); timer = 0; }
+        try { delete window[name]; } catch (e) { window[name] = undefined; }
+        if (s.parentNode) s.parentNode.removeChild(s);
+      }
+      function finish(err, data) {
+        if (done) return;
+        done = true;
+        clean();
+        if (err) reject(err); else resolve(data);
+      }
+      window[name] = function (j) {
+        try { finish(null, apiUnwrap_(j)); }
+        catch (err) { finish(err); }
+      };
+      s.onerror = function () { finish(new Error('通信できませんでした')); };
+      var qs = 'action=' + encodeURIComponent(payload.action) +
+        '&payload=' + encodeURIComponent(JSON.stringify(payload)) +
+        '&callback=' + encodeURIComponent(name);
+      s.src = url + (url.indexOf('?') >= 0 ? '&' : '?') + qs;
+      s.async = true;
+      (document.head || document.documentElement).appendChild(s);
+    });
+  }
+
+  function call(fn, args) {
+    var payload = apiPayload_(fn, args || []);
+    return callViaFetch_(API_URL, payload).catch(function (err) {
+      if (err && err.fromServer) throw err;
+      return callViaJsonp_(API_URL, payload);
+    });
+  }
+
+  function errText(err) {
+    if (!err) return '通信できませんでした';
+    var msg = String(err.message || err);
+    if (msg.indexOf('unauthorized') >= 0) return 'unauthorized';
+    return msg || '通信できませんでした';
+  }
+
+  function show(view) {
+    $('bootView').hidden = view !== 'boot';
+    $('pinView').hidden = view !== 'pin';
+    $('dashView').hidden = view !== 'dash';
+  }
+
+  function showPin(message) {
+    show('pin');
+    $('pinErr').textContent = message || '';
+    setTimeout(function () { $('pinInput').focus(); }, 60);
+  }
+
+  function toast(message) {
+    var t = $('toast');
+    t.textContent = message;
+    t.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 2600);
+  }
+
+  /* 「2026/12/04 17:12」→「12/4 17:12」 */
+  function shortTime(v) {
+    var m = String(v || '').match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})(?:[ T](\d{1,2}:\d{2}))?/);
+    if (!m) return '';
+    var s = Number(m[2]) + '/' + Number(m[3]);
+    if (m[4]) s += ' ' + m[4];
+    return s;
+  }
+
+  /* ---------------- ログイン ---------------- */
+
+  function resetFilters() {
+    state.tab = 'files';
+    state.co = 'all';
+    state.fq = '';
+    state.fco = 'MA';
+    state.fkind = 'all';
+    state.fp = 'all';
+    state.fshown = 40;
+    $('fq').value = '';
+    $('fqClear').hidden = true;
+  }
+
+  function login(e) {
+    if (e) e.preventDefault();
+    var pin = $('pinInput').value.trim();
+    if (!/^\d{4,12}$/.test(pin)) {
+      $('pinErr').textContent = 'PINは数字4〜12桁です。';
+      return;
+    }
+    var btn = $('pinSubmit');
+    btn.disabled = true;
+    $('pinErr').textContent = '';
+    call('apiLogin', [pin]).then(function (r) {
+      btn.disabled = false;
+      if (r && r.ok) {
+        token = r.token;
+        resetFilters();
+        try { sessionStorage.setItem(TOKEN_KEY, token); } catch (err) {}
+        $('pinInput').value = '';
+        show('boot');
+        load();
+        return;
+      }
+      var msg = (r && r.message) || 'PINが違います。';
+      if (r && r.code === 'invalid' && r.remaining != null) {
+        msg += '（あと' + r.remaining + '回）';
+      }
+      if (r && r.code === 'locked' && r.retryAfterSec) {
+        msg += '（約' + Math.ceil(r.retryAfterSec / 60) + '分後）';
+      }
+      $('pinErr').textContent = msg;
+    }).catch(function (err) {
+      btn.disabled = false;
+      $('pinErr').textContent = errText(err);
+    });
+  }
+
+  function logout() {
+    if (token) call('apiLogout', [token]).catch(function () {});
+    token = '';
+    resetFilters();
+    try { sessionStorage.removeItem(TOKEN_KEY); } catch (err) {}
+    closeModals();
+    showPin('');
+  }
+
+  /* ---------------- 読み込み・描画 ---------------- */
+
+  function load() {
+    if (!token) { showPin(''); return; }
+    setReloading(true);
+    call('apiGetDashboard', [token]).then(function (res) {
+      setReloading(false);
+      if (!res || !res.ok) { showPin(''); return; }
+      state.statuses = res.statuses || [];
+      state.open = res.open || [];
+      state.done = res.done || [];
+      state.views = res.views || {};
+      state.tabs = res.counts || {};
+      state.files = res.files || [];
+      state.fileMeta = res.fileMeta || {};
+      if (res.meta && res.meta.driveFolderUrl) {
+        var dq = document.getElementById('driveQuick');
+        if (dq) dq.href = res.meta.driveFolderUrl;
+      }
+      if (!state.views[state.tab]) state.tab = 'files';
+      $('tabs').innerHTML = res.tabs || '';
+      var c = res.counts || {};
+      var at = shortTime(res.meta && res.meta.updatedAt);
+      $('sub').textContent = '｜要対応 ' + (c.customer || 0) +
+        '・整理 ' + (c.admin || 0) + '・完了 ' + (c.done || 0);
+      $('sub').title = '株式会社Martial Arts｜要対応 ' + (c.customer || 0) +
+        '・整理 ' + (c.admin || 0) + '・完了 ' + (c.done || 0) + (at ? '｜' + at + ' 時点' : '');
+      $('foot').textContent = 'Webhook: ' +
+        (res.meta && res.meta.webhookConfigured
+          ? '最終受信 ' + ((res.meta.lastWebhook) || '未受信')
+          : '未設定（setupWebhookSecret を実行）') +
+        ' / 台帳（スプレッドシート）が正本です' + (at ? ' / 最終更新 ' + at : '');
+      renderAll();
+      show('dash');
+    }).catch(function (err) {
+      setReloading(false);
+      if (errText(err) === 'unauthorized') {
+        token = '';
+        try { sessionStorage.removeItem(TOKEN_KEY); } catch (e2) {}
+        showPin('もう一度PINを入れてください。');
+      } else {
+        showPin(errText(err));
+      }
+    });
+  }
+
+  function renderChips() {
+    var v = state.views[state.tab] || {};
+    var c = v.counts || { all: 0, '東洋': 0, 'MA': 0 };
+    var defs = [['MA', 'MA'], ['all', 'すべて'], ['東洋', '東洋']];
+    var html = '';
+    for (var i = 0; i < defs.length; i++) {
+      var key = defs[i][0];
+      var on = state.co === key;
+      html += '<button type="button" class="chip' + (on ? ' is-on' : '') + '" data-company="' + key + '"' +
+        ' aria-pressed="' + (on ? 'true' : 'false') + '">' + defs[i][1] +
+        '<b>' + (c[key] || 0) + '</b></button>';
+    }
+    $('chips').innerHTML = html;
+  }
+
+  function applyCo() {
+    var els = $('list').querySelectorAll('[data-co]');
+    var shown = 0;
+    for (var i = 0; i < els.length; i++) {
+      var co = els[i].getAttribute('data-co') || '';
+      var hide = state.co !== 'all' && co !== state.co;
+      els[i].hidden = hide;
+      if (!hide) shown += 1;
+    }
+    var none = els.length > 0 && shown === 0;
+    $('filterEmpty').hidden = !none;
+    if (none) $('filterEmpty').textContent = state.co + 'の案件はありません（「すべて」に戻すと表示されます）';
+  }
+
+  function renderList() {
+    var v = state.views[state.tab];
+    $('list').innerHTML = v ? (v.html || '') : '';
+    $('hint').textContent = v ? (v.hint || '') : '';
+    renderChips();
+    applyCo();
+  }
+
+  function markTabs() {
+    var tabs = $('tabs').querySelectorAll('[data-tab]');
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute('data-tab') === state.tab;
+      tabs[i].classList.toggle('is-on', on);
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+  }
+
+  function renderAll() {
+    var isFiles = state.tab === 'files';
+    $('filePane').hidden = !isFiles;
+    $('itemBar').hidden = isFiles;
+    $('list').hidden = isFiles;
+    if (isFiles) {
+      $('filterEmpty').hidden = true;
+      renderFileChips();
+      renderFiles();
+    } else {
+      renderList();
+    }
+    markTabs();
+  }
+
+  /* ---------------- ファイル（契約書PDF） ---------------- */
+
+  /* @gyo-start（この行と @gyo-end の間は build_gyo_block.py が作る） */
+  var GYO_ROWS = ['あ行', 'か行', 'さ行', 'た行', 'な行', 'は行', 'ま行', 'や行', 'ら行', 'わ行'];
+  var GYO_COMPANY = '法人';
+  var GYO_OTHER = 'その他';
+  var GYO_ALL = GYO_ROWS.concat([GYO_COMPANY, GYO_OTHER]);
+  var GYO_KANA = [['あいうえお', 'あ行'], ['かきくけこがぎぐげご', 'か行'], ['さしすせそざじずぜぞ', 'さ行'], ['たちつてとだぢづでど', 'た行'], ['なにぬねの', 'な行'], ['はひふへほばびぶべぼぱぴぷぺぽ', 'は行'], ['まみむめも', 'ま行'], ['やゆよゃゅょ', 'や行'], ['らりるれろ', 'ら行'], ['わをんゐゑ', 'わ行']];
+  var GYO_COMPANIES = {
+    'MA': 1, 'アインズコート': 1, 'アプラス': 1, 'サンアベニュー': 1,
+    'セルフリジェネレーション': 1, 'ドリファク': 1, 'ドリームファクトリー': 1, 'ネクスト': 1,
+    'ネットプラン': 1, 'ファインド': 1, 'フリジェネレーション': 1, 'マーシャル': 1,
+    'マーシャルアーツ': 1, 'ライオンズマンション': 1, 'ランドネット': 1, '住まいのアシスト': 1,
+    '住まアシ': 1, '東洋': 1, '東洋建設ホーム': 1,
+  };
+  var SURNAME = {
+    '阿部': 'あべ', '阿久津': 'あくつ', '會澤': 'あいざわ', '会沢': 'あいざわ', '相沢': 'あいざわ',
+    '安藤': 'あんどう', '安部': 'あべ', '安達': 'あだち', '青木': 'あおき', '青柳': 'あおやぎ',
+    '赤堀': 'あかほり', '赤木': 'あかぎ', '秋吉': 'あきよし', '秋山': 'あきやま', '秋田': 'あきた',
+    '浅野': 'あさの', '浅井': 'あさい', '朝倉': 'あさくら', '荒井': 'あらい', '荒木': 'あらき',
+    '新井': 'あらい', '有田': 'ありた', '有馬': 'ありま', '石川': 'いしかわ', '石田': 'いしだ',
+    '石井': 'いしい', '石原': 'いしはら', '石橋': 'いしばし', '石黒': 'いしぐろ', '石倭': 'いしわ',
+    '石塚': 'いしづか', '石山': 'いしやま', '石渡': 'いしわた', '伊藤': 'いとう', '伊東': 'いとう',
+    '井上': 'いのうえ', '井口': 'いぐち', '井坂': 'いさか', '池田': 'いけだ', '池上': 'いけがみ',
+    '市川': 'いちかわ', '市原': 'いちはら', '市毛': 'いちげ', '一色': 'いっしき', '今井': 'いまい',
+    '今村': 'いまむら', '今泉': 'いまいずみ', '今飯田': 'いまいいだ', '岩田': 'いわた', '岩崎': 'いわさき',
+    '岩本': 'いわもと', '岩井': 'いわい', '上田': 'うえだ', '上野': 'うえの', '上原': 'うえはら',
+    '上村': 'うえむら', '植田': 'うえだ', '植村': 'うえむら', '内田': 'うちだ', '内山': 'うちやま',
+    '内海': 'うつみ', '宇野': 'うの', '宇都宮': 'うつのみや', '梅田': 'うめだ', '梅津': 'うめづ',
+    '梅村': 'うめむら', '海野': 'うんの', '江口': 'えぐち', '江藤': 'えとう', '遠藤': 'えんどう',
+    '榎本': 'えのもと', '大原': 'おおはら', '大野': 'おおの', '大塚': 'おおつか', '大西': 'おおにし',
+    '大石': 'おおいし', '大森': 'おおもり', '大川': 'おおかわ', '大木': 'おおき', '大枝': 'おおえだ',
+    '大賀': 'おおが', '大地': 'おおち', '大槻': 'おおつき', '大山': 'おおやま', '大谷': 'おおたに',
+    '大島': 'おおしま', '大久保': 'おおくぼ', '太田': 'おおた', '近江': 'おうみ', '小澤': 'おざわ',
+    '小沢': 'おざわ', '小田': 'おだ', '小野寺': 'おのでら', '小倉': 'おぐら', '岡田': 'おかだ',
+    '岡本': 'おかもと', '岡': 'おか', '奥田': 'おくだ', '奥村': 'おくむら', '奥山': 'おくやま',
+    '片桐': 'かたぎり', '片山': 'かたやま', '加藤': 'かとう', '加來': 'かく', '加来': 'かく',
+    '川村': 'かわむら', '川名': 'かわな', '川添': 'かわぞえ', '川口': 'かわぐち', '川崎': 'かわさき',
+    '川上': 'かわかみ', '川田': 'かわだ', '川本': 'かわもと', '河野': 'こうの', '木村': 'きむら',
+    '木下': 'きのした', '木内': 'きうち', '岸本': 'きしもと', '北村': 'きたむら', '北原': 'きたはら',
+    '北川': 'きたがわ', '北山': 'きたやま', '北': 'きた', '久保': 'くぼ', '久野': 'くの',
+    '工藤': 'くどう', '國重': 'くにしげ', '国重': 'くにしげ', '草村': 'くさむら', '黒澤': 'くろさわ',
+    '黒沢': 'くろさわ', '黒田': 'くろだ', '小松': 'こまつ', '小林': 'こばやし', '小池': 'こいけ',
+    '小島': 'こじま', '小泉': 'こいずみ', '小西': 'こにし', '小柳': 'こやなぎ', '小坂': 'こさか',
+    '小森': 'こもり', '古賀': 'こが', '近藤': 'こんどう', '後藤': 'ごとう', '五味': 'ごみ',
+    '角': 'かど', '金井': 'かない', '金子': 'かねこ', '金田': 'かねだ', '佐藤': 'さとう',
+    '佐々木': 'ささき', '佐竹': 'さたけ', '佐野': 'さの', '佐伯': 'さえき', '坂本': 'さかもと',
+    '坂根': 'さかね', '坂井': 'さかい', '酒井': 'さかい', '榊原': 'さかきばら', '榊': 'さかき',
+    '櫻': 'さくら', '桜': 'さくら', '櫻井': 'さくらい', '桜井': 'さくらい', '笹尾': 'ささお',
+    '笹川': 'ささがわ', '斎藤': 'さいとう', '斉藤': 'さいとう', '齋藤': 'さいとう', '齊藤': 'さいとう',
+    '三枝': 'さえぐさ', '島根': 'しまね', '島田': 'しまだ', '島崎': 'しまざき', '清水': 'しみず',
+    '柴田': 'しばた', '芝本': 'しばもと', '篠原': 'しのはら', '篠田': 'しのだ', '塩川': 'しおかわ',
+    '塩谷': 'しおや', '庄司': 'しょうじ', '城': 'しろ', '代田': 'しろた', '白石': 'しらいし',
+    '白井': 'しらい', '菅本': 'すがもと', '菅原': 'すがわら', '菅': 'すが', '杉浦': 'すぎうら',
+    '杉本': 'すぎもと', '杉山': 'すぎやま', '鈴木': 'すずき', '須藤': 'すどう', '首藤': 'すどう',
+    '住田': 'すみた', '関': 'せき', '関口': 'せきぐち', '瀬川': 'せがわ', '染谷': 'そめや',
+    '曽根': 'そね', '蛇嶋': 'じゃじま', '高橋': 'たかはし', '髙橋': 'たかはし', '高田': 'たかだ',
+    '高木': 'たかぎ', '高山': 'たかやま', '高野': 'たかの', '高井': 'たかい', '高松': 'たかまつ',
+    '高梨': 'たかなし', '滝': 'たき', '瀧': 'たき', '竹内': 'たけうち', '竹田': 'たけだ',
+    '武井': 'たけい', '武田': 'たけだ', '田村': 'たむら', '田中': 'たなか', '田口': 'たぐち',
+    '田城': 'たしろ', '田羅間': 'たらま', '多羅間': 'たらま', '田原': 'たはら', '立花': 'たちばな',
+    '谷口': 'たにぐち', '谷': 'たに', '千葉': 'ちば', '辻': 'つじ', '辻本': 'つじもと',
+    '綱川': 'つなかわ', '土屋': 'つちや', '鶴田': 'つるた', '十倉': 'とくら', '富田': 'とみた',
+    '富地': 'とみち', '鳥潟': 'とりがた', '鳥居': 'とりい', '豊田': 'とよだ', '戸田': 'とだ',
+    '寺田': 'てらだ', '出口': 'でぐち', '帯刀': 'たてわき', '中村': 'なかむら', '中': 'なか',
+    '中川': 'なかがわ', '中島': 'なかじま', '中原': 'なかはら', '中山': 'なかやま', '永田': 'ながた',
+    '長田': 'ながた', '長野': 'ながの', '永井': 'ながい', '西村': 'にしむら', '西田': 'にしだ',
+    '西山': 'にしやま', '西澤': 'にしざわ', '西沢': 'にしざわ', '西川': 'にしかわ', '西': 'にし',
+    '新田': 'にった', '丹羽': 'にわ', '二宮': 'にのみや', '布川': 'ぬのかわ', '根岸': 'ねぎし',
+    '野村': 'のむら', '野口': 'のぐち', '野田': 'のだ', '野中': 'のなか', '成澤': 'なりさわ',
+    '成田': 'なりた', '鳴海': 'なるみ', '橋本': 'はしもと', '長谷川': 'はせがわ', '長谷': 'はせ',
+    '畑': 'はた', '畠山': 'はたけやま', '服部': 'はっとり', '花田': 'はなだ', '林': 'はやし',
+    '原田': 'はらだ', '原': 'はら', '平山': 'ひらやま', '平野': 'ひらの', '平田': 'ひらた',
+    '平井': 'ひらい', '平川': 'ひらかわ', '広瀬': 'ひろせ', '廣谷': 'ひろたに', '広谷': 'ひろたに',
+    '疋田': 'ひきた', '福田': 'ふくだ', '福井': 'ふくい', '福島': 'ふくしま', '藤田': 'ふじた',
+    '藤原': 'ふじわら', '藤井': 'ふじい', '藤本': 'ふじもと', '藤川': 'ふじかわ', '古川': 'ふるかわ',
+    '古田': 'ふるた', '星野': 'ほしの', '細田': 'ほそだ', '堀': 'ほり', '堀越': 'ほりこし',
+    '堀内': 'ほりうち', '堀江': 'ほりえ', '本田': 'ほんだ', '本多': 'ほんだ', '本間': 'ほんま',
+    '速水': 'はやみ', '萩原': 'はぎわら', '浜田': 'はまだ', '濱田': 'はまだ', '早川': 'はやかわ',
+    '早田': 'はやた', '前川': 'まえかわ', '前田': 'まえだ', '松本': 'まつもと', '松田': 'まつだ',
+    '松井': 'まつい', '松木': 'まつき', '松倉': 'まつくら', '松島': 'まつしま', '松尾': 'まつお',
+    '松岡': 'まつおか', '松村': 'まつむら', '松山': 'まつやま', '馬場': 'ばば', '三浦': 'みうら',
+    '三塚': 'みつづか', '三木': 'みき', '三宅': 'みやけ', '三好': 'みよし', '水口': 'みずぐち',
+    '水野': 'みずの', '水谷': 'みずたに', '溝口': 'みぞぐち', '宮本': 'みやもと', '宮崎': 'みやざき',
+    '宮下': 'みやした', '宮田': 'みやた', '光田': 'みつた', '南': 'みなみ', '森田': 'もりた',
+    '森': 'もり', '森本': 'もりもと', '森下': 'もりした', '毛利': 'もうり', '村上': 'むらかみ',
+    '村田': 'むらた', '村木': 'むらき', '村松': 'むらまつ', '山田': 'やまだ', '山中': 'やまなか',
+    '山口': 'やまぐち', '山本': 'やまもと', '山崎': 'やまざき', '山下': 'やました', '山内': 'やまうち',
+    '山岸': 'やまぎし', '山根': 'やまね', '矢野': 'やの', '矢口': 'やぐち', '安田': 'やすだ',
+    '安井': 'やすい', '柳田': 'やなぎだ', '柳': 'やなぎ', '八木': 'やぎ', '湯浅': 'ゆあさ',
+    '横山': 'よこやま', '横田': 'よこた', '吉田': 'よしだ', '吉本': 'よしもと', '吉村': 'よしむら',
+    '吉川': 'よしかわ', '吉岡': 'よしおか', '米川': 'よねかわ', '米山': 'よねやま', '米田': 'よねだ',
+    '渡辺': 'わたなべ', '渡邊': 'わたなべ', '渡邉': 'わたなべ', '和田': 'わだ', '若林': 'わかばやし',
+    '若松': 'わかまつ', '脇田': 'わきた', '綿貫': 'わたぬき', '陸': 'りく', '六車': 'ろくしゃ',
+  };
+  var GYO_COMPANY_RE = /株式会社|㈱|（株）|\(株\)|有限会社|合同会社|合資会社|合名会社|社団法人|財団法人|協同組合|事業組合|組合|銀行|信用金庫|信用組合|証券|保険|事務所|コーポレーション|カンパニー|ホールディングス|リミテッド|不動産|建設|管理|サービス|ホーム|商事|工業|産業/;
+  var GYO_TOKEN_SPLIT = /[\s\u3000_/／・、,，.．:：;；\-‐－?？!！'\"“”（）()［］\[\]【】「」『』<>＜＞⇔⇒→←⇄⇆=＝~～]+/;
+  var GYO_SAMA_RE = /([^\s\u3000_/／・、,，.．（()）\[\]【】「」<>＜＞]+?)様/;
+  var GYO_KATA_NAME_RE = /^([\u4e00-\u9fa5]{1,3})([ァ-ヶ]{2,8})$/;
+  var GYO_AFTER_SURNAME_RE = /^(AB|BC|CD|MA|重説|重要|契約|様|から|[0-9０-９]|_|-)/;
+  var GYO_KANJI_RE = /[\u4e00-\u9fa5]/;
+  var SURNAME_FIRST = (function () {
+    var map = {};
+    Object.keys(SURNAME).forEach(function (k) {
+      var head = k.charAt(0);
+      if (!Object.prototype.hasOwnProperty.call(map, head)) map[head] = SURNAME[k].charAt(0);
+    });
+    return map;
+  })();
+
+  function gyoNorm(text) {
+    var s = String(text == null ? '' : text);
+    try { s = s.normalize('NFKC'); } catch (e) {}
+    return s.replace(/^[\s\u3000\-‐－_]+|[\s\u3000\-‐－_]+$/g, '');
+  }
+
+  /* カナ・ひらがなの頭1音から行を返す。 */
+  function gyoKanaRow(text) {
+    if (!text) return null;
+    var ch = text.charAt(0);
+    var code = ch.charCodeAt(0);
+    if (code >= 0x30A1 && code <= 0x30F6) ch = String.fromCharCode(code - 0x60);
+    for (var i = 0; i < GYO_KANA.length; i++) {
+      if (GYO_KANA[i][0].indexOf(ch) >= 0) return GYO_KANA[i][1];
+    }
+    return null;
+  }
+
+  /* 漢字の姓名から行を返す（辞書の長い一致 → 頭1文字の代表読み）。 */
+  function gyoSurnameRow(token) {
+    var t = String(token || '');
+    for (var size = Math.min(4, t.length); size > 1; size--) {
+      var head = t.slice(0, size);
+      if (Object.prototype.hasOwnProperty.call(SURNAME, head)) return gyoKanaRow(SURNAME[head]);
+    }
+    if (t && Object.prototype.hasOwnProperty.call(SURNAME, t.charAt(0))) {
+      return gyoKanaRow(SURNAME[t.charAt(0)]);
+    }
+    if (t && Object.prototype.hasOwnProperty.call(SURNAME_FIRST, t.charAt(0))) {
+      return gyoKanaRow(SURNAME_FIRST[t.charAt(0)]);
+    }
+    return null;
+  }
+
+  function gyoIsCompany(token) {
+    var t = String(token || '');
+    if (!t) return false;
+    if (Object.prototype.hasOwnProperty.call(GYO_COMPANIES, t)) return true;
+    return GYO_COMPANY_RE.test(t);
+  }
+
+  function gyoTokenRow(token, allowKana) {
+    var t = gyoNorm(token);
+    if (!t || t.length > 20) return null;
+    t = t.replace(/(様|さん|殿|氏|君)$/, '');
+    t = t.replace(/(から|より).*$/, '');
+    if (!t) return null;
+    if (gyoIsCompany(t)) return GYO_COMPANY;
+    if (/^[A-Za-z]{1,3}間?$/.test(t)) return null;
+    if (/^[0-9０-９]/.test(t)) return null;
+    if (GYO_KANJI_RE.test(t)) return gyoSurnameRow(t);
+    return allowKana === false ? null : gyoKanaRow(t);
+  }
+
+  /* 「顧客名・キーワード」列から行を拾う。 */
+  function gyoFieldRows(text) {
+    var src = gyoNorm(text);
+    var out = [];
+    var re = new RegExp(GYO_SAMA_RE.source, 'g');
+    var m;
+    while ((m = re.exec(src)) !== null) {
+      gyoPushRows(out, m[1]);
+      if (re.lastIndex <= m.index) re.lastIndex = m.index + 1;
+    }
+    if (!out.length) gyoPushRows(out, src);
+    return out;
+  }
+
+  /* ファイル名から行を拾う。様の直前は名前。様が無ければ人名と分かる形だけ。 */
+  function gyoFileRows(text) {
+    var src = gyoNorm(text);
+    var out = [];
+    var re = new RegExp(GYO_SAMA_RE.source, 'g');
+    var m;
+    while ((m = re.exec(src)) !== null) {
+      gyoPushRows(out, m[1]);
+      if (re.lastIndex <= m.index) re.lastIndex = m.index + 1;
+    }
+    if (out.length) return out;
+    var tokens = src.split(GYO_TOKEN_SPLIT);
+    for (var i = 0; i < tokens.length; i++) {
+      var base = gyoNorm(tokens[i]).replace(/\.(pdf|PDF)$/, '');
+      var hit = GYO_KATA_NAME_RE.exec(base);
+      if (hit) {
+        var row = gyoSurnameRow(hit[1]);
+        if (row) out.push(row);
+        continue;
+      }
+      /* 取引先・自社の名前だけの書類（MA→東洋、ランドネット⇒マーシャル等）は法人 */
+      if (Object.prototype.hasOwnProperty.call(GYO_COMPANIES, base)) {
+        out.push(GYO_COMPANY);
+        continue;
+      }
+      if (!GYO_KANJI_RE.test(base)) continue;
+      for (var size = Math.min(4, base.length - 1); size > 1; size--) {
+        var head = base.slice(0, size);
+        if (Object.prototype.hasOwnProperty.call(SURNAME, head) &&
+            GYO_AFTER_SURNAME_RE.test(base.slice(size))) {
+          out.push(gyoKanaRow(SURNAME[head]));
+          break;
+        }
+      }
+    }
+    return out;
+  }
+
+  function gyoPushRows(out, chunk) {
+    var parts = String(chunk || '').split(GYO_TOKEN_SPLIT);
+    for (var i = 0; i < parts.length; i++) {
+      var row = gyoTokenRow(parts[i]);
+      if (row) out.push(row);
+    }
+  }
+
+  /* 契約者様の行（あ行〜わ行・法人・その他）。 */
+  function gyoOf(keyword, name) {
+    var groups = [gyoFieldRows(keyword), gyoFileRows(name)];
+    for (var g = 0; g < groups.length; g++) {
+      var rows = groups[g];
+      for (var i = 0; i < rows.length; i++) {
+        if (rows[i] !== GYO_COMPANY) return rows[i];
+      }
+      if (rows.indexOf(GYO_COMPANY) >= 0) return GYO_COMPANY;
+    }
+    return GYO_OTHER;
+  }
+  /* @gyo-end */
+
+  var COMPANY_RANK = { 'MA': 0, '東洋': 1, '住まアシ': 2, 'ドリファク': 3 };
+  var FILE_CO_ORDER = ['MA', '東洋', '住まアシ', 'ドリファク', 'その他'];
+  /* 同じ会社・期の中で、契約書らしい種類を先に並べる（その他契約・GMOは後）。 */
+  var KIND_RANK = {
+    '私募債': 0, '重要事項説明書': 1, '売買契約': 2, '媒介契約': 3, '賃貸': 4,
+    '請負契約': 5, '業務委託': 6, '覚書・合意書': 7, 'その他契約': 8, 'GMO': 9, '証明書': 10
+  };
+  var KIND_TONE = {
+    '私募債': 'violet', '重要事項説明書': 'gray', '売買契約': 'blue', '媒介契約': 'amber',
+    '請負契約': 'slate', '業務委託': 'slate', '賃貸': 'green', '証明書': 'green',
+    'GMO': 'red', 'その他契約': 'gray', '覚書・合意書': 'amber'
+  };
+
+  function normText(v) {
+    var s = String(v == null ? '' : v);
+    try { s = s.normalize('NFKC'); } catch (e) {}
+    s = s.replace(/[\u30a1-\u30f6]/g, function (m) {
+      return String.fromCharCode(m.charCodeAt(0) - 0x60);
+    });
+    return s.toLowerCase();
+  }
+
+  function compactText(v) {
+    return normText(v).replace(/[\s\u3000・･_\-\u30fc]+/g, '');
+  }
+
+  function periodNum(p) {
+    var m = String(p == null ? '' : p).match(/第\s*(\d{1,2})\s*[回期]/);
+    return m ? Number(m[1]) : -1;
+  }
+
+  function fileTerms() {
+    var q = String(state.fq || '').trim();
+    if (!q) return [];
+    return q.split(/[\s\u3000]+/).filter(function (s) { return !!s; }).map(normText);
+  }
+
+  function fileMatches(f, terms) {
+    if (state.fco !== 'all' && (f.company || 'その他') !== state.fco) return false;
+    if (state.fgyo !== 'all' && fileGyo(f) !== state.fgyo) return false;
+    if (state.fkind !== 'all' && f.kind !== state.fkind) return false;
+    if (state.fp !== 'all' && f.period !== state.fp) return false;
+    if (!terms.length) return true;
+    var hay = normText([f.name, f.keyword, f.folder, f.company, f.kind, f.period].join(' '));
+    var hayFlat = compactText(hay);
+    for (var i = 0; i < terms.length; i++) {
+      var t = terms[i];
+      if (hay.indexOf(t) < 0 && hayFlat.indexOf(compactText(t)) < 0) return false;
+    }
+    return true;
+  }
+
+  function fileSort(a, b) {
+    var ra = COMPANY_RANK[a.company];
+    var rb = COMPANY_RANK[b.company];
+    if (ra == null) ra = 9;
+    if (rb == null) rb = 9;
+    if (ra !== rb) return ra - rb;
+    var pa = periodNum(a.period);
+    var pb = periodNum(b.period);
+    if (pa !== pb) return pb - pa;
+    var ka = KIND_RANK[a.kind];
+    var kb = KIND_RANK[b.kind];
+    if (ka == null) ka = 10;
+    if (kb == null) kb = 10;
+    if (ka !== kb) return ka - kb;
+    var ua = String(a.updated || '');
+    var ub = String(b.updated || '');
+    if (ua !== ub) return ua < ub ? 1 : -1;
+    var na = String(a.name || '');
+    var nb = String(b.name || '');
+    if (na === nb) return 0;
+    return na < nb ? -1 : 1;
+  }
+
+  function makeChip(name, value, label, count, on) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip' + (on ? ' is-on' : '');
+    b.setAttribute('data-f', name);
+    b.setAttribute('data-v', value);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.appendChild(document.createTextNode(label));
+    var n = document.createElement('b');
+    n.textContent = String(count);
+    b.appendChild(n);
+    return b;
+  }
+
+  function chipRow(el, name, items, total, current) {
+    el.innerHTML = '';
+    el.appendChild(makeChip(name, 'all', 'すべて', total, current === 'all'));
+    (items || []).forEach(function (it) {
+      el.appendChild(makeChip(name, it.key, it.label, it.count, current === it.key));
+    });
+  }
+
+  function renderFileChips() {
+    var m = state.fileMeta || {};
+    var total = m.total || 0;
+    var companies = (m.companies || []).slice().sort(function (a, b) {
+      var ia = FILE_CO_ORDER.indexOf(a.key);
+      var ib = FILE_CO_ORDER.indexOf(b.key);
+      if (ia < 0) ia = 9;
+      if (ib < 0) ib = 9;
+      return ia - ib;
+    });
+    renderCompanyChips(companies, total);
+    chipRow($('fKind'), 'kind', m.kinds, total, state.fkind);
+    chipRow($('fPeriod'), 'period', m.periods, total, state.fp);
+    var gyoHits = gyoFacets().filter(function (g) { return g.count > 0; });
+    chipRow($('fGyo'), 'gyo', gyoHits, total, state.fgyo);
+  }
+
+  /* 契約者の行の件数（サーバーの数は使わず、この画面の一覧から数える）。 */
+  function gyoFacets() {
+    var c = {};
+    (state.files || []).forEach(function (f) {
+      var g = fileGyo(f);
+      c[g] = (c[g] || 0) + 1;
+    });
+    return GYO_ALL.map(function (g) { return { key: g, label: g, count: c[g] || 0 }; });
+  }
+
+  function fileGyo(f) {
+    return (f && f.gyo) || gyoOf(f && f.keyword, f && f.name);
+  }
+
+  /* 会社チップは MA（メイン）を先頭に、次に「すべて」、続けて他社。 */
+  function renderCompanyChips(companies, total) {
+    var el = $('fCo');
+    el.innerHTML = '';
+    var by = {};
+    (companies || []).forEach(function (c) { by[c.key] = c; });
+    if (by['MA']) el.appendChild(makeChip('co', 'MA', 'MA', by['MA'].count, state.fco === 'MA'));
+    el.appendChild(makeChip('co', 'all', 'すべて', total, state.fco === 'all'));
+    (companies || []).forEach(function (c) {
+      if (c.key === 'MA') return;
+      el.appendChild(makeChip('co', c.key, c.label, c.count, state.fco === c.key));
+    });
+  }
+
+  function fileCard(f) {
+    var co = f.company || '';
+    var coCls = co === '東洋' ? 'toyo' : (co === 'MA' ? 'ma' : (co === '住まアシ' ? 'suma' : (co === 'ドリファク' ? 'dori' : 'none')));
+    var card = document.createElement('article');
+    card.className = 'fcard fcard--' + coCls;
+    card.setAttribute('data-co', co);
+
+    var top = document.createElement('div');
+    top.className = 'ctop';
+    var coEl = document.createElement('span');
+    coEl.className = 'co co--' + coCls;
+    coEl.textContent = co || '会社未設定';
+    top.appendChild(coEl);
+    var gyoEl = document.createElement('span');
+    gyoEl.className = 'gyo';
+    gyoEl.textContent = fileGyo(f);
+    top.appendChild(gyoEl);
+    if (f.kind) {
+      var kEl = document.createElement('span');
+      kEl.className = 'badge badge--' + (KIND_TONE[f.kind] || 'gray');
+      kEl.textContent = f.kind;
+      top.appendChild(kEl);
+    }
+    coEl.title = co === 'MA' ? '株式会社Martial Arts' : co;
+    if (f.period) {
+      var pEl = document.createElement('span');
+      pEl.className = 'per';
+      pEl.textContent = f.period;
+      top.appendChild(pEl);
+    }
+    if (f.updated) {
+      var dEl = document.createElement('span');
+      dEl.className = 'fdate';
+      dEl.textContent = f.updated;
+      top.appendChild(dEl);
+    }
+    card.appendChild(top);
+
+    var title = document.createElement('h3');
+    title.className = 't';
+    title.textContent = f.name || '（無題）';
+    card.appendChild(title);
+
+    var metaBits = [];
+    if (f.keyword) metaBits.push(f.keyword);
+    if (f.folder) metaBits.push(f.folder);
+    if (metaBits.length) {
+      var meta = document.createElement('p');
+      meta.className = 'fmeta';
+      meta.textContent = metaBits.join('・');
+      card.appendChild(meta);
+    }
+
+    if (f.url) {
+      var a = document.createElement('a');
+      a.className = 'fopen';
+      a.href = f.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = '📄 PDFを開く';
+      card.appendChild(a);
+    } else {
+      var none = document.createElement('p');
+      none.className = 'fnone';
+      none.textContent = 'リンクがありません（スプレッドシートで確認）';
+      card.appendChild(none);
+    }
+    return card;
+  }
+
+  function renderFiles() {
+    var terms = fileTerms();
+    var total = (state.fileMeta && state.fileMeta.total) || state.files.length;
+    var hits = state.files.filter(function (f) { return fileMatches(f, terms); });
+    hits.sort(fileSort);
+
+    var shown = Math.min(state.fshown, hits.length);
+    var list = $('fList');
+    list.innerHTML = '';
+    for (var i = 0; i < shown; i++) list.appendChild(fileCard(hits[i]));
+
+    $('fEmpty').hidden = hits.length !== 0;
+    $('fEmpty').textContent = '「' + String(state.fq || '').trim() + '」に合うファイルはありません。別の言葉で検索してください。';
+    $('fMore').hidden = hits.length <= shown;
+    if (hits.length > shown) $('fMore').textContent = 'もっと見る（残り ' + (hits.length - shown) + '件）';
+
+    var text = hits.length === total
+      ? '全 ' + total + '件'
+      : hits.length + '件 / 全 ' + total + '件';
+    var onlyCompany = state.fco !== 'all' && !String(state.fq || '').trim() &&
+      state.fkind === 'all' && state.fp === 'all' && state.fgyo === 'all';
+    if (onlyCompany) {
+      text = (state.fco === 'MA' ? 'MAの契約書 ' : state.fco + ' ') + hits.length + '件 / 全 ' + total + '件';
+    }
+    if (state.fgyo !== 'all') {
+      var scope = (state.fco !== 'all' ? state.fco + '・' : '') + state.fgyo;
+      text = scope + ' ' + hits.length + '件 / 全 ' + total + '件';
+    }
+    if (hits.length > shown) text += '（上から' + shown + '件）';
+    if (!total) text = 'ファイル一覧がまだ空です（スプレッドシートの「ファイル一覧」に追記してください）';
+    $('fCount').textContent = text;
+    $('hint').textContent = fileHint();
+    $('fqClear').hidden = !String(state.fq || '');
+  }
+
+  /* ファイルタブの説明。既定は MA（株式会社Martial Arts）メイン。 */
+  function fileHint() {
+    if (state.fgyo === GYO_OTHER) {
+      return '「その他」は、AB間の売買契約書や重説のドラフトなど、顧客名のない書式・社内書類です。';
+    }
+    if (state.fgyo !== 'all') {
+      return '契約者の「' + state.fgyo + '」で絞り込み中。ほかの行はチップで切り替え。';
+    }
+    if (state.fco === 'MA') return 'MA（株式会社Martial Arts）の契約書。上のチップで他社も。';
+    if (state.fco === 'all') return 'すべての会社の契約書。名前・期別で探せます。';
+    return state.fco + 'の契約書。名前・期別で探せます。';
+  }
+
+  function setFileFilter(name, value) {
+    if (name === 'co') state.fco = value;
+    else if (name === 'gyo') state.fgyo = value;
+    else if (name === 'kind') state.fkind = value;
+    else if (name === 'period') state.fp = value;
+    state.fshown = 40;
+    renderFileChips();
+    renderFiles();
+  }
+
+  function setReloading(on) {
+    var b = $('reload');
+    b.textContent = on ? '…' : '↻';
+    b.disabled = !!on;
+  }
+
+  function findItem(id) {
+    var all = state.open.concat(state.done);
+    for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+    return null;
+  }
+
+  /* ---------------- 登録・変更フォーム ---------------- */
+
+  function openForm(item) {
+    state.editingId = item ? item.id : '';
+    $('formTitle').textContent = item ? '案件を変更' : '新規案件を登録';
+    $('fSubmit').textContent = item ? '保存する' : '登録する';
+    $('fCompany').value = item && item.company ? item.company : '';
+    $('fTitle').value = item ? (item.title || '') : '';
+    $('fCounterpart').value = item ? (item.counterpart || '') : '';
+    $('fLabel').value = item ? (item.label || '') : '';
+    $('fDue').value = item && item.dueDate ? toInputDate(item.dueDate) : '';
+    $('fNext').value = item ? (item.nextAction || '') : '';
+    $('fDrive').value = item ? (item.drive || '') : '';
+    $('fDriveUrl').value = item ? (item.driveUrl || '') : '';
+    $('fMemo').value = item ? (item.memo || '') : '';
+
+    var sel = $('fStatus');
+    sel.innerHTML = '';
+    state.statuses.forEach(function (s) {
+      var o = document.createElement('option');
+      o.value = s.key;
+      o.textContent = s.icon + ' ' + s.label;
+      sel.appendChild(o);
+    });
+    var status = item ? item.status : 'new';
+    if (status === 'unregistered') status = 'new';
+    sel.value = status;
+    $('statusRow').hidden = !item;
+
+    $('formModal').hidden = false;
+    setTimeout(function () { $('fTitle').focus(); }, 60);
+  }
+
+  function toInputDate(v) {
+    var m = String(v || '').match(/^(\d{4})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})/);
+    if (!m) return '';
+    return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+  }
+
+  function saveItem(e) {
+    if (e) e.preventDefault();
+    var payload = {
+      company: $('fCompany').value,
+      title: $('fTitle').value,
+      counterpart: $('fCounterpart').value,
+      label: $('fLabel').value,
+      dueDate: $('fDue').value ? $('fDue').value.replace(/-/g, '/') : '',
+      nextAction: $('fNext').value,
+      drive: $('fDrive').value,
+      driveUrl: $('fDriveUrl').value,
+      memo: $('fMemo').value
+    };
+    if (state.editingId) payload.status = $('fStatus').value;
+    if (!payload.company) { toast('会社を選んでください'); return; }
+    if (!payload.title.trim()) { toast('案件名を入れてください'); return; }
+
+    var btn = $('fSubmit');
+    btn.disabled = true;
+    var req = state.editingId
+      ? call('apiUpdateItem', [token, state.editingId, payload])
+      : call('apiAddItem', [token, payload]);
+    req.then(function (res) {
+      btn.disabled = false;
+      closeModals();
+      toast(res && res.message ? res.message : '保存しました');
+      load();
+    }).catch(function (err) {
+      btn.disabled = false;
+      toast(errText(err));
+    });
+  }
+
+  /* ---------------- モーダル操作 ---------------- */
+
+  function closeModals() {
+    $('formModal').hidden = true;
+  }
+
+  document.addEventListener('click', function (e) {
+    var tab = e.target.closest ? e.target.closest('[data-tab]') : null;
+    if (tab) {
+      state.tab = tab.getAttribute('data-tab') || 'files';
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return;
+    }
+    var fchip = e.target.closest ? e.target.closest('[data-f]') : null;
+    if (fchip) {
+      setFileFilter(fchip.getAttribute('data-f'), fchip.getAttribute('data-v') || 'all');
+      return;
+    }
+    var chip = e.target.closest ? e.target.closest('[data-company]') : null;
+    if (chip) {
+      state.co = chip.getAttribute('data-company') || 'all';
+      renderChips();
+      applyCo();
+      return;
+    }
+    var edit = e.target.closest ? e.target.closest('[data-act="edit"]') : null;
+    if (edit) {
+      var target = findItem(edit.getAttribute('data-id'));
+      openForm(target);
+      return;
+    }
+    var closer = e.target.closest ? e.target.closest('[data-close]') : null;
+    if (closer) {
+      closeModals();
+      return;
+    }
+    if (e.target === $('formModal')) closeModals();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeModals();
+  });
+
+  $('pinForm').addEventListener('submit', login);
+  $('logout').addEventListener('click', logout);
+  $('reload').addEventListener('click', load);
+  $('addBtn').addEventListener('click', function () { openForm(null); });
+  $('itemForm').addEventListener('submit', saveItem);
+  $('fq').addEventListener('input', function (e) {
+    state.fq = e.target.value || '';
+    state.fshown = 40;
+    renderFiles();
+  });
+  $('fqClear').addEventListener('click', function () {
+    state.fq = '';
+    $('fq').value = '';
+    state.fshown = 40;
+    renderFiles();
+    $('fq').focus();
+  });
+  $('fMore').addEventListener('click', function () {
+    state.fshown += 40;
+    renderFiles();
+  });
+
+  /* ---------------- 起動 ---------------- */
+
+  try { token = sessionStorage.getItem(TOKEN_KEY) || ''; } catch (e) { token = ''; }
+  if (token) {
+    show('boot');
+    load();
+  } else {
+    showPin('');
+  }
+})();
+</script>
+</body>
+</html>
