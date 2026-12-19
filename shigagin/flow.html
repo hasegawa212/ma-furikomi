@@ -200,6 +200,31 @@ dl.meta dd em{font-style:normal; font-weight:800; color:var(--red)}
 .copybtn:active{background:var(--blue-l)}
 .copybtn.done{background:var(--ok); border-color:var(--ok); color:#fff}
 
+/* ⑤ パターン別ナビ */
+.pat-wrap{background:#eef5fc; border:1px solid var(--line); border-radius:8px; padding:10px; margin:0 0 12px}
+.pat-title{font-size:12.5px; font-weight:800; color:var(--blue-d); margin:0 0 8px}
+.pat-btns{display:flex; flex-wrap:wrap; gap:6px}
+.pat-btn{
+  appearance:none; border:1px solid #b9cde2; background:#fff; color:var(--blue-d);
+  font-size:12px; font-weight:700; padding:6px 10px; border-radius:999px; cursor:pointer;
+  line-height:1.3;
+}
+.pat-btn:active{background:var(--blue-l)}
+.pat-btn.active{background:var(--blue); border-color:var(--blue); color:#fff}
+.pat-guide{
+  margin-top:9px; padding:9px 10px; background:#fff; border:1px solid #cfe0f0; border-radius:6px;
+  font-size:12.5px; line-height:1.6; color:var(--ink);
+}
+.pat-guide b{color:var(--blue-d)}
+.pat-steps{display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-top:6px}
+.pat-step{
+  display:inline-block; background:var(--blue-xl); border:1px solid #c5daee; color:var(--blue-d);
+  font-size:11.5px; font-weight:700; padding:3px 8px; border-radius:5px; text-decoration:none;
+}
+.pat-arrow{color:var(--gray); font-size:11px; font-weight:700}
+.msgbox.is-hidden{display:none}
+.msgbox.is-focus{border-color:var(--blue); box-shadow:0 0 0 2px rgba(26,95,168,.12)}
+
 /* ④ 資料 */
 .dlgrid{display:grid; grid-template-columns:1fr; gap:8px}
 .dlgrid .grp{border:1px solid var(--line); border-radius:6px; padding:9px 10px; background:var(--blue-xl)}
@@ -506,7 +531,22 @@ a{color:var(--blue); font-weight:700}
 <section id="messages">
   <h2>⑤ 滋賀銀行からの実際の流れと回答全文（マイページ・メール実例）</h2>
   <div class="inner">
-    <p class="lead">実際の滋賀銀行マイページ・案内メールの文面をベースに、<b>個人情報（氏名・電話番号・口座番号・住所等）を除いて</b>そのまま確認・コピーできるようにまとめました。お客様へ事前説明する際や返信文の確認に使ってください。</p>
+    <p class="lead">実際の滋賀銀行マイページ・案内メールの文面をベースに、<b>個人情報（氏名・電話番号・口座番号・住所等）を除いて</b>まとめました。<b>下のパターンを選ぶと「このケースならこの順番・この文面」だけに絞り込めます。</b></p>
+
+    <div class="pat-wrap" id="patNav">
+      <p class="pat-title">🔎 パターン別に選ぶ（タップで該当の文面だけ表示）</p>
+      <div class="pat-btns">
+        <button type="button" class="pat-btn active" data-pat="all">すべて表示（12件）</button>
+        <button type="button" class="pat-btn" data-pat="reform">🏠 リフォーム（無担保）</button>
+        <button type="button" class="pat-btn" data-pat="free">💳 フリーローン</button>
+        <button type="button" class="pat-btn" data-pat="combo">🏢 担保＋無担保併用</button>
+        <button type="button" class="pat-btn" data-pat="sani">⚠️ 三為・価格差確認</button>
+        <button type="button" class="pat-btn" data-pat="acct">🏦 口座開設・通知だけ</button>
+      </div>
+      <div class="pat-guide" id="patGuide">
+        <b>すべての実例を表示中</b>：お客様からの案件タイプに合わせて上のボタンをタップすると、送られてくる順番とコピーすべき文面だけをすぐ見られます。
+      </div>
+    </div>
 
     <div class="msgbox" data-msg="reform-approval">
       <div class="mhead">
@@ -831,6 +871,124 @@ Webで口座開設の手続きを頂く前に、必ずホームページ上の&l
 </footer>
 </div>
 <script>
+<script>
+(function(){
+  var patterns = {
+    all: {
+      title: 'すべての実例を表示中',
+      desc: 'お客様からの案件タイプに合わせて上のボタンをタップすると、送られてくる順番とコピーすべき文面だけをすぐ見られます。',
+      items: null,
+      steps: []
+    },
+    reform: {
+      title: '🏠 リフォーム（無担保・目的型）のケース',
+      desc: '仮承認が出たら①〜③を返してもらい、書類（①免許証・②給与明細はPDF不可）を撮影アップ。口座開設は銀行からの案内が来てから進めます。',
+      items: ['reform-approval','reply-prompts','docs-list','loan-flow','account-open-guide','acct-complete-callback','auto-mail'],
+      steps: [
+        {id:'reform-approval', label:'① 仮承認'},
+        {id:'reply-prompts', label:'② 定番3点返信'},
+        {id:'docs-list', label:'③ 提出書類'},
+        {id:'account-open-guide', label:'④ 口座開設案内'},
+        {id:'acct-complete-callback', label:'⑤ 折り返し案内'},
+        {id:'loan-flow', label:'⑥ 流れ1〜9'}
+      ]
+    },
+    free: {
+      title: '💳 フリーローン（無担保）のケース',
+      desc: '店頭表示金利（実例10.075%）の仮承認が来てから、返信→書類提出→口座開設→契約の順に進みます。',
+      items: ['free-approval','reply-prompts','loan-flow','docs-list','account-open-guide','auto-mail'],
+      steps: [
+        {id:'free-approval', label:'① 仮承認'},
+        {id:'reply-prompts', label:'② 定番3点返信'},
+        {id:'docs-list', label:'③ 提出書類'},
+        {id:'account-open-guide', label:'④ 口座開設案内'},
+        {id:'loan-flow', label:'⑤ 流れ1〜9'}
+      ]
+    },
+    combo: {
+      title: '🏢 不動産担保＋無担保併用（購入）のケース',
+      desc: '無担保の仮承認後に価格差・三為の確認が入り、本審査前に手数料132,000円の最終了承確認→担保本承認（無担保も自動実行可）へ進みます。',
+      items: ['secured-unsecured-combo','intermediary-check','secured-pre-final','secured-final-approval','account-open-guide','acct-complete-callback'],
+      steps: [
+        {id:'secured-unsecured-combo', label:'① 無担保結果'},
+        {id:'intermediary-check', label:'② 価格差・三為'},
+        {id:'secured-pre-final', label:'③ 本審査前了承'},
+        {id:'secured-final-approval', label:'④ 担保本承認'},
+        {id:'account-open-guide', label:'⑤ 口座開設案内'},
+        {id:'acct-complete-callback', label:'⑥ 折り返し'}
+      ]
+    },
+    sani: {
+      title: '⚠️ 中間省略（三為）・売買価格に差があるケース',
+      desc: '「三者間まで・Bが法人」が必須条件です。融資上限は売買契約価格までのため、差額がある場合は無担保の減額確認が来ます。',
+      items: ['intermediary-check','secured-pre-final','secured-final-approval'],
+      steps: [
+        {id:'intermediary-check', label:'① 価格差・三為確認'},
+        {id:'secured-pre-final', label:'② 本審査前了承'},
+        {id:'secured-final-approval', label:'③ 担保本承認'}
+      ]
+    },
+    acct: {
+      title: '🏦 口座開設・アップロード通知だけ確認したい時',
+      desc: '紹介コード『0113211』・取引目的『融資取引』・お取引店『草津支店』。口座番号メール到着の2営業日以降にVISAデビット申込が必要です。',
+      items: ['account-open-guide','acct-complete-callback','auto-mail','loan-flow'],
+      steps: [
+        {id:'account-open-guide', label:'① 口座開設案内'},
+        {id:'acct-complete-callback', label:'② 受付完了・電話'},
+        {id:'auto-mail', label:'③ 自動送信・メール'},
+        {id:'loan-flow', label:'④ 流れ1〜9'}
+      ]
+    }
+  };
+
+  var btns = document.querySelectorAll('.pat-btn');
+  var guide = document.getElementById('patGuide');
+  var boxes = document.querySelectorAll('#messages .msgbox');
+
+  function applyPattern(key){
+    var p = patterns[key] || patterns.all;
+    btns.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-pat') === key); });
+    var html = '<b>' + p.title + '</b>：' + p.desc;
+    if(p.steps && p.steps.length){
+      html += '<div class="pat-steps">';
+      p.steps.forEach(function(s, i){
+        if(i > 0) html += '<span class="pat-arrow">→</span>';
+        html += '<a class="pat-step" href="#' + s.id + '" data-jump="' + s.id + '">' + s.label + '</a>';
+      });
+      html += '</div>';
+    }
+    guide.innerHTML = html;
+
+    boxes.forEach(function(box){
+      var m = box.getAttribute('data-msg');
+      box.id = m;
+      if(!p.items || p.items.indexOf(m) !== -1){
+        box.classList.remove('is-hidden');
+        box.classList.toggle('is-focus', !!p.items);
+      } else {
+        box.classList.add('is-hidden');
+        box.classList.remove('is-focus');
+      }
+    });
+
+    guide.querySelectorAll('[data-jump]').forEach(function(a){
+      a.addEventListener('click', function(ev){
+        ev.preventDefault();
+        var target = document.querySelector('#messages .msgbox[data-msg="' + a.getAttribute('data-jump') + '"]');
+        if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+      });
+    });
+  }
+
+  btns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      applyPattern(btn.getAttribute('data-pat'));
+    });
+  });
+
+  applyPattern('all');
+})();
+
 document.querySelectorAll('.copybtn').forEach(function(btn){
   btn.addEventListener('click', function(){
     var el = document.getElementById(btn.getAttribute('data-copy'));
