@@ -179,6 +179,27 @@ dl.meta dd em{font-style:normal; font-weight:800; color:var(--red)}
 .ngbox p b{color:#a1281c}
 .ngbox .ok{display:block; margin-top:5px; font-size:12.5px; color:var(--ok); font-weight:700}
 
+/* ⑤ 実例メッセージ・回答テンプレート */
+.msgbox{border:1px solid var(--line); border-radius:6px; background:#f8fbfe; padding:10px 11px; margin:0 0 10px}
+.msgbox:last-child{margin-bottom:0}
+.msgbox .mhead{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin:0 0 6px}
+.msgbox .mhead h3{margin:0; font-size:13.5px; color:var(--blue-d); line-height:1.35}
+.msgbox .mtag{display:inline-block; font-size:10.5px; font-weight:700; color:#fff; background:var(--blue); border-radius:3px; padding:1px 6px; margin-right:5px}
+.msgbox .mtag.free{background:#5b3f9c}
+.msgbox .mtag.mail{background:var(--ok)}
+.msgbox .mtag.q{background:var(--req)}
+.msgbox .mbody{
+  margin:0; padding:9px 10px; background:#fff; border:1px solid #dbe5ee; border-radius:5px;
+  font-size:12.5px; line-height:1.65; white-space:pre-wrap; word-break:break-word;
+  font-family:inherit; color:var(--ink);
+}
+.copybtn{
+  appearance:none; border:1px solid var(--blue); background:#fff; color:var(--blue-d);
+  font-size:11.5px; font-weight:700; padding:4px 10px; border-radius:999px; cursor:pointer;
+}
+.copybtn:active{background:var(--blue-l)}
+.copybtn.done{background:var(--ok); border-color:var(--ok); color:#fff}
+
 /* ④ 資料 */
 .dlgrid{display:grid; grid-template-columns:1fr; gap:8px}
 .dlgrid .grp{border:1px solid var(--line); border-radius:6px; padding:9px 10px; background:var(--blue-xl)}
@@ -482,10 +503,234 @@ a{color:var(--blue); font-weight:700}
   </div>
 </section>
 
+<section id="messages">
+  <h2>⑤ 滋賀銀行からの実際の流れと回答全文（マイページ・メール実例）</h2>
+  <div class="inner">
+    <p class="lead">実際の滋賀銀行マイページ・案内メールの文面をベースに、<b>個人情報（氏名・電話番号・口座番号・住所等）を除いて</b>そのまま確認・コピーできるようにまとめました。お客様へ事前説明する際や返信文の確認に使ってください。</p>
+
+    <div class="msgbox" data-msg="reform-approval">
+      <div class="mhead">
+        <h3><span class="mtag">リフォーム</span>目的型（無担保）仮承認メッセージ実例</h3>
+        <button type="button" class="copybtn" data-copy="m-reform">文面をコピー</button>
+      </div>
+      <pre class="mbody" id="m-reform">ジャストサポート(無担保型)を申込いただき、ありがとうございます。
+仮審査結果の案内をいたします。
+
+ご利用の可否（ならびにご質問等）につきまして、本メッセージへのご返信をお願いします。
+お申込み時にご申告の携帯番号は、ご本人様のスマートフォンでお間違いございませんでしょうか。
+返信内容に応じ、今後の手続きについてご案内いたします。
+混雑状況によっては、返信までに時間がかかることを予めご了承ください。
+
+＜仮承認内容＞
+承認金額：258万円（※実例値）
+※実際のご融資金額は、承認金額と資金使途を確認できる金額のうち、いずれか低い金額が上限となります。
+承認金利：3.825%（金利引下げ条件適用後※）（参考：引下げ条件適用前 4.575%）
+※変動型
+※金利情勢の変化により、新規実行金利を見直すことがあります。
+※期間10年以内で当行が指定するお取引条件を全て充足いただいた場合の金利となります。
+返済期間：180か月（※実例値）
+※期間10年超でお借入の場合は、団信加入（金利0.3%上乗せ（注））が必須となります。
+（注）お使いみちがカーボンニュートラル設備導入資金の場合は、金利0.2%上乗せとなります。
+※契約時に収入証明書等の書類アップロードをお願いする場合がございます。
+
+＜金利引下げの条件＞
+①Visaデビット会員（新規申込可）の方は、年▲0.250%
+②スマホによる契約を選択の方は、年▲0.200%
+③デジタル通帳アプリのダウンロードをされる方は、年▲0.300%
+④借入金額400万円以上699万円以下の方は、年▲0.250%
+　借入金額700万円以上1,000万円以下の方は、年▲0.500%
+　借入金額1,001万円以上1,500万円以下の方は、年▲0.850%
+⑤太陽光または蓄電池設備導入の方は、年▲0.850%
+
+＜注意事項＞
+②の引き下げ条件は①の条件を満たす場合に限ります。
+③⑤の引き下げ条件は①②の条件を満たす場合に限ります。
+④の引き下げ条件は①②の条件を満たしたうえで、お使いみちがカーボンニュートラル設備導入資金以外の方の場合に限ります。
+
+当行は、契約の締結の媒介を次の銀行代理業者に委託しています。
+株式会社NTTネクシア
+0120-550-152（しがぎんハローサポート内）平日9時〜17時
+※お電話でのお問い合わせ希望の場合は上記番号までご連絡ください。</pre>
+    </div>
+
+    <div class="msgbox" data-msg="loan-flow">
+      <div class="mhead">
+        <h3><span class="mtag">流れ</span>【ご融資までの流れ】1〜9（マイページ通知全文）</h3>
+        <button type="button" class="copybtn" data-copy="m-flow">文面をコピー</button>
+      </div>
+      <pre class="mbody" id="m-flow">【ご融資までの流れ】
+1. お客様から本審査に必要な提出書類のアップロード
+2. 当行での提出書類確認
+3. 提出書類に問題なければ本審査承認
+4. 当行より口座開設のご依頼
+　※取引店は当行指定となります。
+　※当行から案内するまでWEB口座の開設はお待ちください。
+　口座開設後の融資キャンセルはできませんのでご注意ください。
+　※WEB口座開設からご融資まで3週間程度を要しますのでご注意ください。
+5. お客様にEメールにて口座番号通知
+6. 金利引き下げ手続き可能（VISAデビットカード・デジタル通帳セット）
+7. キャッシュカードお客様が受取後、ご契約日調整
+　※キャッシュカード到着をメッセージで連絡ください
+8. ローンご契約（電話、スマホで契約手続き）、振込依頼受付
+9. ローン実行、振込送信
+
+※ローン関係書類、およびキャッシュカード等を「転送不要」にて郵送いたしますので、郵便局に転送届を提出されている場合、郵便不着となります。正しいご住所でお申込みください。</pre>
+    </div>
+
+    <div class="msgbox" data-msg="docs-list">
+      <div class="mhead">
+        <h3><span class="mtag">提出書類</span>本審査〜実行の提出書類と日数（マイページ通知全文）</h3>
+        <button type="button" class="copybtn" data-copy="m-docs">文面をコピー</button>
+      </div>
+      <pre class="mbody" id="m-docs">今後のお借入審査手続きの流れをご案内いたします。
+
+1. 次の必要書類を提出いただき、内容確認の結果、問題なければ本審査承認となります。
+※本システムの画像アップロードをご利用ください
+
+【提出書類（すべて提出必要）】※①および②-1はPDF不可。撮影データで提出ください。
+①運転免許証（表面・裏面）またはマイナンバーカード（写真付公的資料）※個人番号不要
+②在籍確認資料
+　○直近1ヶ月の給与明細（勤務先名の確認ができるものであれば、下記でも可能）
+　1. 資格確認書（マイナ保険証をお持ちでない方）
+　2. マイナ保険証（マイナポータル内の資格情報PDF）
+③資金使途確認資料
+　○見積書（全ページ）
+④物件名義確認資料（下記、いずれか一つ）
+　○固定資産評価証明書（令和8年度分）
+　○建物謄本（発行から1年以内）
+　※法人名義物件は対象外となります。
+　※収益物件は自己所有（本人名義）に限ります。
+　※名義がご本人以外の場合は、その方のお名前とご自身の関係性についてお伺い願います。
+⑤振込先情報（支払先である施工業者の銀行名、口座番号、科目 口座名義の分かる資料）
+
+【本承認後の提出書類】
+○工事請負契約書
+※署名・押印・収入印紙貼付のうえ割印されているもの全ページ
+※ご契約者はご本人様であり、かつ④の箇所工事であること
+※電子契約の場合は電子契約締結証明書（タイムスタンプ）
+
+2. ご融資実行までの日数
+上記必要書類の提出により本審査承認となりましたら、次の手続きを行います。
+銀行との契約完了後、最短で3営業日以降にご融資可能となります。
+(1) 銀行との借入に関するご契約（スマホによるご契約）
+・オペレータと契約事項をご相談
+・SMSにてお客様のスマホに内容を通知、お客様にて確認、手続き完了
+・金利優遇に関するお手続きについてもご案内します
+(2) 資金の振込受付（電話での受付）
+返済用口座に融資金を入金後、即時支払い先に振込ます。
+【振込情報のご提出】
+支払先の銀行名、支店名、科目、口座番号、口座名義の分かる資料が必要
+
+3. 滋賀銀行にお口座をお持ちでない方
+上記2の手続きまでにお口座の開設が必要です。
+WEB口座開設をご案内いたします。
+※口座開設は、当行より案内するまでお待ちください。
+※口座開設から融資実行までは約3週間ほどかかります。ご融資希望日（お支払日）に間に合わない場合は、お支払日を変更いただく必要がございますのでご注意ください。</pre>
+    </div>
+
+    <div class="msgbox" data-msg="free-approval">
+      <div class="mhead">
+        <h3><span class="mtag free">フリーローン</span>仮承認メッセージ実例（無担保型）</h3>
+        <button type="button" class="copybtn" data-copy="m-free">文面をコピー</button>
+      </div>
+      <pre class="mbody" id="m-free">ジャストサポート(無担保型)を申込いただき、ありがとうございます。
+仮審査結果の案内をいたします。
+
+ご利用の可否（ならびにご質問等）につきまして、本メッセージへのご返信をお願いします。
+返信内容に応じ、今後の手続きについてご案内いたします。
+混雑状況によっては、返信までに時間がかかることを予めご了承ください。
+
+＜仮承認内容＞
+承認金額：300万円（※実例値）
+承認金利：10.075%（店頭表示金利※）（※実例値）
+※変動型
+※金利情勢の変化により、新規実行金利を見直すことがあります。
+※お取引条件により、金利を引き下げさせていただきます。
+返済期間：120か月（※実例値）
+※契約時に収入証明書等の書類アップロードをお願いする場合がございます。</pre>
+    </div>
+
+    <div class="msgbox" data-msg="auto-mail">
+      <div class="mhead">
+        <h3><span class="mtag mail">自動送信・メール</span>書類アップ完了・口座開設受付の実例</h3>
+        <button type="button" class="copybtn" data-copy="m-mail">文面をコピー</button>
+      </div>
+      <pre class="mbody" id="m-mail">【マイページ：書類アップロード完了時の自動送信】
+アップロードが完了いたしました。
+（本メッセージはシステムより自動送信しております。）
+
+【メール：滋賀銀行の口座開設 受付完了】
+○○ 様
+この度は、当行の口座開設をお申込みいただきありがとうございます。
+お客様情報の登録を受付いたしました。
+本人確認手続き完了後、お申込み内容に基づき口座開設のお手続きを開始いたします。
+
+本メールは口座開設をお約束するものではありません。
+既に当行口座をお持ちの場合や当行でお申込内容を確認させていただいた結果、お断りする場合がございますので、あらかじめご了承ください。
+
+このメールは送信専用となっており、返信は受付しておりません。
+＜お問い合わせ先＞
+『しがぎん』ハローサポート
+フリーダイヤル：0120-213-560
+受付時間：銀行営業日 9:00〜17:00</pre>
+    </div>
+
+    <div class="msgbox" data-msg="reply-prompts">
+      <div class="mhead">
+        <h3><span class="mtag q">お客様返信</span>仮承認後にお客様へ返してもらう定番3点</h3>
+        <button type="button" class="copybtn" data-copy="m-reply">文面をコピー</button>
+      </div>
+      <pre class="mbody" id="m-reply">① ご利用の可否と携帯番号の確認
+「承知しました。利用を希望します。申告の携帯番号は本人名義のスマートフォンで間違いありません。」
+
+② 費用のお支払日（予定でも可）
+「また、ご予定でも構いませんので、今回の費用お支払日をお聞かせいただけますでしょうか。」
+→「現時点では○月○日頃を予定しております。」
+
+③ キャッシュカード到着時の連絡（口座新規開設時）
+「キャッシュカードが到着しました。契約日の調整をお願いいたします。」</pre>
+    </div>
+
+    <ul class="notes">
+      <li><b>口座開設の順番に注意！</b>「当行から案内するまでWEB口座の開設はお待ちください」と明記されています。先走って開設すると、口座開設後のキャンセル不可・手順ズレのリスクがあります。</li>
+      <li><b>「PDF不可・撮影データ」に注意！</b>運転免許証・マイナカード（①）と直近1か月の給与明細（②-1）はPDF不可です。お客様に最初からスマホ撮影で送ってもらうと差し戻しを防げます。</li>
+      <li><b>実例の金利・期間は参考値。</b>258万円／180か月／3.825%、300万円／120か月／10.075%はいずれも過去実例の値で、お客様ごとに変わります。</li>
+    </ul>
+  </div>
+</section>
+
 <footer class="foot">
   <a class="backlink" id="backBottom" href="./index.html">← 申込フォームに戻る</a>
   <p class="note">※このページは株式会社Martial Arts 社内の実務目安です。日数・条件は滋賀銀行の公式見解ではなく、窓口・審査担当への確認で変わる場合があります。最新の金利・条件は必ず公式サイト（mcl.sbk.jp）または担当者に確認してください。記入例はすべて架空の人物・物件です。</p>
 </footer>
 </div>
+<script>
+document.querySelectorAll('.copybtn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var el = document.getElementById(btn.getAttribute('data-copy'));
+    if(!el) return;
+    var text = el.textContent;
+    var done = function(){
+      var orig = btn.textContent;
+      btn.textContent = 'コピー済み';
+      btn.classList.add('done');
+      setTimeout(function(){ btn.textContent = orig; btn.classList.remove('done'); }, 1600);
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch(e){}
+      document.body.removeChild(ta);
+    }
+  });
+});
+</script>
 </body>
 </html>
