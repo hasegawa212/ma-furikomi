@@ -225,6 +225,41 @@ dl.meta dd em{font-style:normal; font-weight:800; color:var(--red)}
 .msgbox.is-hidden{display:none}
 .msgbox.is-focus{border-color:var(--blue); box-shadow:0 0 0 2px rgba(26,95,168,.12)}
 
+/* ⑤ 1つずつ流れモード */
+.mode-bar{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; padding-top:8px; border-top:1px dashed #cfe0f0}
+.mode-btn{
+  appearance:none; border:1px solid #b9cde2; background:#f8fbfe; color:var(--blue-d);
+  font-size:12px; font-weight:700; padding:5px 11px; border-radius:999px; cursor:pointer; line-height:1.3;
+}
+.mode-btn.active{background:var(--ok); border-color:var(--ok); color:#fff}
+.step-prog{margin:10px 0 0; display:none}
+.step-prog.show{display:block}
+.step-prog-top{display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; font-weight:800; color:var(--blue-d); margin-bottom:5px}
+.step-bar{height:7px; background:#dce8f5; border-radius:999px; overflow:hidden}
+.step-bar > span{display:block; height:100%; background:var(--ok); width:0; transition:width .2s ease}
+.pat-step.is-current{background:var(--blue); border-color:var(--blue); color:#fff}
+.pat-step.is-done{background:#eaf7f0; border-color:#8ed0aa; color:var(--ok)}
+.pat-step.is-current.is-done{background:var(--ok); border-color:var(--ok); color:#fff}
+.flow-nav{
+  display:none; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
+  background:#eef5fc; border:1px solid var(--line); border-radius:8px;
+  padding:9px 10px; margin:0 0 12px;
+}
+.flow-nav.show{display:flex}
+.flow-nav-btn{
+  appearance:none; border:1px solid var(--blue); background:#fff; color:var(--blue-d);
+  font-size:12.5px; font-weight:800; padding:8px 13px; border-radius:6px; cursor:pointer;
+}
+.flow-nav-btn:disabled{opacity:.4; cursor:default}
+.flow-nav-btn.primary{background:var(--blue); color:#fff}
+.flow-nav-btn.check{border-color:#9bd2b3; background:#fff; color:var(--ok)}
+.flow-nav-btn.check.done{background:var(--ok); border-color:var(--ok); color:#fff}
+.flow-finish{
+  display:none; background:#eaf7f0; border:1px solid #8ed0aa; color:#135c36;
+  border-radius:8px; padding:10px 12px; margin:0 0 12px; font-size:13px; font-weight:700;
+}
+.flow-finish.show{display:block}
+
 /* ④ 資料 */
 .dlgrid{display:grid; grid-template-columns:1fr; gap:8px}
 .dlgrid .grp{border:1px solid var(--line); border-radius:6px; padding:9px 10px; background:var(--blue-xl)}
@@ -943,25 +978,81 @@ Webで口座開設の手続きを頂く前に、必ずホームページ上の&l
   var btns = document.querySelectorAll('.pat-btn');
   var guide = document.getElementById('patGuide');
   var boxes = document.querySelectorAll('#messages .msgbox');
+  var currentPat = 'all';
+  var viewMode = 'step'; // 'step' | 'list'
+  var currentStepIdx = 0;
+  var doneMap = {}; // { patKey: { stepId: true } }
 
-  function applyPattern(key){
-    var p = patterns[key] || patterns.all;
-    btns.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-pat') === key); });
+  // ステップナビ用DOMを挿入
+  var flowFinish = document.createElement('div');
+  flowFinish.className = 'flow-finish';
+  flowFinish.id = 'flowFinish';
+
+  var flowNav = document.createElement('div');
+  flowNav.className = 'flow-nav';
+  flowNav.id = 'flowNav';
+  flowNav.innerHTML =
+    '<button type="button" class="flow-nav-btn" id="flowPrev">← 前へ</button>' +
+    '<button type="button" class="flow-nav-btn check" id="flowCheck">☐ 完了にする</button>' +
+    '<button type="button" class="flow-nav-btn primary" id="flowNext">次へ →</button>';
+
+  var patNav = document.getElementById('patNav');
+  if(patNav && patNav.parentNode){
+    patNav.parentNode.insertBefore(flowFinish, patNav.nextSibling);
+    patNav.parentNode.insertBefore(flowNav, flowFinish.nextSibling);
+  }
+
+  function getDoneObj(pat){
+    if(!doneMap[pat]) doneMap[pat] = {};
+    return doneMap[pat];
+  }
+
+  function render(){
+    var p = patterns[currentPat] || patterns.all;
+    var hasSteps = !!(p.steps && p.steps.length);
+    var isStepMode = hasSteps && viewMode === 'step';
+    var doneObj = getDoneObj(currentPat);
+
+    btns.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-pat') === currentPat); });
+
     var html = '<b>' + p.title + '</b>：' + p.desc;
-    if(p.steps && p.steps.length){
+    if(hasSteps){
+      var doneCount = 0;
+      p.steps.forEach(function(s){ if(doneObj[s.id]) doneCount++; });
+      var pct = Math.round((doneCount / p.steps.length) * 100);
+
+      html += '<div class="mode-bar">';
+      html += '<button type="button" class="mode-btn' + (isStepMode ? ' active' : '') + '" data-mode="step">▶️ 1つずつ進める（流れモード）</button>';
+      html += '<button type="button" class="mode-btn' + (!isStepMode ? ' active' : '') + '" data-mode="list">📋 一覧で見る</button>';
+      html += '</div>';
+
+      html += '<div class="step-prog show">';
+      html += '<div class="step-prog-top"><span>' + (isStepMode ? ('STEP ' + (currentStepIdx + 1) + ' / ' + p.steps.length) : ('全 ' + p.steps.length + ' ステップ')) + '</span><span>完了 ' + doneCount + ' / ' + p.steps.length + '（' + pct + '%）</span></div>';
+      html += '<div class="step-bar"><span style="width:' + pct + '%"></span></div>';
+      html += '</div>';
+
       html += '<div class="pat-steps">';
       p.steps.forEach(function(s, i){
         if(i > 0) html += '<span class="pat-arrow">→</span>';
-        html += '<a class="pat-step" href="#' + s.id + '" data-jump="' + s.id + '">' + s.label + '</a>';
+        var cls = 'pat-step';
+        if(isStepMode && i === currentStepIdx) cls += ' is-current';
+        if(doneObj[s.id]) cls += ' is-done';
+        html += '<a class="' + cls + '" href="#' + s.id + '" data-step-idx="' + i + '">' + (doneObj[s.id] ? '✓ ' : '') + s.label + '</a>';
       });
       html += '</div>';
     }
     guide.innerHTML = html;
 
+    // カード表示制御
+    var activeStepId = isStepMode ? p.steps[currentStepIdx].id : null;
     boxes.forEach(function(box){
       var m = box.getAttribute('data-msg');
       box.id = m;
-      if(!p.items || p.items.indexOf(m) !== -1){
+      if(isStepMode){
+        var show = (m === activeStepId);
+        box.classList.toggle('is-hidden', !show);
+        box.classList.toggle('is-focus', show);
+      } else if(!p.items || p.items.indexOf(m) !== -1){
         box.classList.remove('is-hidden');
         box.classList.toggle('is-focus', !!p.items);
       } else {
@@ -970,13 +1061,87 @@ Webで口座開設の手続きを頂く前に、必ずホームページ上の&l
       }
     });
 
-    guide.querySelectorAll('[data-jump]').forEach(function(a){
-      a.addEventListener('click', function(ev){
-        ev.preventDefault();
-        var target = document.querySelector('#messages .msgbox[data-msg="' + a.getAttribute('data-jump') + '"]');
-        if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+    // ステップ操作バー
+    if(isStepMode){
+      var curStep = p.steps[currentStepIdx];
+      var isDone = !!doneObj[curStep.id];
+      var isLast = (currentStepIdx === p.steps.length - 1);
+      var allDone = p.steps.every(function(s){ return !!doneObj[s.id]; });
+
+      flowNav.classList.add('show');
+      var prevBtn = document.getElementById('flowPrev');
+      var checkBtn = document.getElementById('flowCheck');
+      var nextBtn = document.getElementById('flowNext');
+
+      prevBtn.disabled = (currentStepIdx === 0);
+      checkBtn.classList.toggle('done', isDone);
+      checkBtn.textContent = isDone ? '✅ 完了済' : '☐ 完了にする';
+      nextBtn.textContent = isLast ? '一覧で確認する' : '次へ →';
+
+      flowFinish.classList.toggle('show', allDone);
+      if(allDone){
+        flowFinish.textContent = '🎉 このパターンの全 ' + p.steps.length + ' ステップが完了しました！おつかれさまです。';
+      }
+    } else {
+      flowNav.classList.remove('show');
+      flowFinish.classList.remove('show');
+    }
+
+    // モード切替イベント
+    guide.querySelectorAll('[data-mode]').forEach(function(mb){
+      mb.addEventListener('click', function(){
+        viewMode = mb.getAttribute('data-mode');
+        render();
       });
     });
+
+    // ステップジャンプイベント
+    guide.querySelectorAll('[data-step-idx]').forEach(function(a){
+      a.addEventListener('click', function(ev){
+        ev.preventDefault();
+        var idx = parseInt(a.getAttribute('data-step-idx'), 10);
+        if(isStepMode){
+          currentStepIdx = idx;
+          render();
+        } else {
+          var sId = p.steps[idx].id;
+          var target = document.querySelector('#messages .msgbox[data-msg="' + sId + '"]');
+          if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+        }
+      });
+    });
+  }
+
+  document.getElementById('flowPrev').addEventListener('click', function(){
+    if(currentStepIdx > 0){
+      currentStepIdx--;
+      render();
+    }
+  });
+  document.getElementById('flowCheck').addEventListener('click', function(){
+    var p = patterns[currentPat];
+    if(!p || !p.steps || !p.steps.length) return;
+    var curId = p.steps[currentStepIdx].id;
+    var doneObj = getDoneObj(currentPat);
+    doneObj[curId] = !doneObj[curId];
+    render();
+  });
+  document.getElementById('flowNext').addEventListener('click', function(){
+    var p = patterns[currentPat];
+    if(!p || !p.steps || !p.steps.length) return;
+    if(currentStepIdx < p.steps.length - 1){
+      currentStepIdx++;
+    } else {
+      viewMode = 'list';
+    }
+    render();
+  });
+
+  function applyPattern(key){
+    currentPat = key;
+    currentStepIdx = 0;
+    viewMode = (key === 'all') ? 'list' : 'step';
+    render();
   }
 
   btns.forEach(function(btn){
