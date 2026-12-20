@@ -286,14 +286,17 @@
   const $ = id => document.getElementById(id);
   const yen = n => Math.round(n).toLocaleString('ja-JP') + '円';
   const num = id => Number($(id).value || 0);
+  const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbz7yUlJVJl4LaLPVIOfiASxopJ6d4sC4gSKBvsyzjXsN1wJT6tIRbC9UmfY7bnKyNZJ/exec';
   const LS_KEY = 'ma_kappu_gas_url_v1';
   let mode = 'installment'; // 'installment' | 'twopay'
   let lastCalc = null;
 
   try {
     const saved = localStorage.getItem(LS_KEY);
-    if (saved) $('gasUrl').value = saved;
-  } catch (_) {}
+    $('gasUrl').value = saved || DEFAULT_GAS_URL;
+  } catch (_) {
+    $('gasUrl').value = DEFAULT_GAS_URL;
+  }
 
   $('gasUrl').addEventListener('change', () => {
     try { localStorage.setItem(LS_KEY, $('gasUrl').value.trim()); } catch (_) {}
@@ -472,7 +475,7 @@
       showToast(`手数料率 ${c.ratePct}% が法定上限 ${cap}% を超えています。修正してください。`, 'ng');
       return;
     }
-    const gasUrl = $('gasUrl').value.trim();
+    const gasUrl = $('gasUrl').value.trim() || DEFAULT_GAS_URL;
     if (!gasUrl) {
       showToast('GASの /exec URL が未設定です。いまは「結果をコピー」をご利用ください。', 'warn');
       return;
