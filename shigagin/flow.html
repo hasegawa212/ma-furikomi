@@ -292,6 +292,32 @@ a{color:var(--blue); font-weight:700}
   section{border:none;break-inside:avoid}
   section>h2{background:#fff;color:#000;border-bottom:2px solid #000;padding:4px 0}
 }
+/* ⑥ 資金計画書一覧・審査通過ポイント */
+.plan-cards{display:grid; grid-template-columns:1fr; gap:10px; margin:10px 0 12px}
+.plan-card{border:1px solid var(--line); border-left:5px solid var(--ok); border-radius:var(--radius); background:#fbfdff; padding:11px 12px}
+.plan-card .pc-head{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px}
+.plan-card .pc-title{font-size:14px; font-weight:800; color:var(--blue-d)}
+.badge{display:inline-block; font-size:11px; font-weight:800; padding:2px 8px; border-radius:999px; color:#fff; background:var(--ok)}
+.badge.warn{background:#b45309}
+.badge.gray{background:var(--gray)}
+.pc-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 10px; font-size:12.5px; margin:6px 0}
+.pc-grid div{background:#fff; border:1px solid #dde6ee; border-radius:4px; padding:5px 7px}
+.pc-grid b{display:block; font-size:10.5px; color:var(--gray); font-weight:700}
+.pc-grid span{font-weight:800; color:var(--ink)}
+.pc-grid span.neg{color:var(--red)}
+.pc-sub{font-size:12px; color:var(--ink); line-height:1.55; margin:6px 0 0}
+.pass-list{margin:8px 0 0; padding:0; list-style:none}
+.pass-list li{border:1px solid #cbe4d6; background:#f4fbf7; border-radius:6px; padding:8px 10px; margin:6px 0; font-size:12.5px; line-height:1.5}
+.pass-list li b{color:var(--ok)}
+.err-check{margin:8px 0 0; padding:0; list-style:none}
+.err-check li{border:1px solid #f0c9c3; background:#fff7f5; border-radius:6px; padding:8px 10px; margin:6px 0; font-size:12.5px; line-height:1.5}
+.err-check li b{color:var(--red)}
+.subhead{font-size:13.5px; font-weight:800; color:var(--blue-d); margin:14px 0 6px; padding-left:8px; border-left:4px solid var(--blue)}
+.sync-box{margin-top:12px; border:1px dashed var(--blue); background:var(--blue-xl); border-radius:6px; padding:10px 12px; font-size:12.5px; color:var(--ink); line-height:1.55}
+.sync-box b{color:var(--blue-d)}
+@media (min-width:600px){
+  .pc-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
@@ -897,6 +923,58 @@ Webで口座開設の手続きを頂く前に、必ずホームページ上の&l
       <li><b>中間省略（三為）の条件。</b>「三者間まで・Bが法人」が必須（四者以上・Bが個人は不可）。本審査回答後にAB間売買契約書の提出を求められます。</li>
       <li><b>実例の金利・期間は参考値。</b>258万円／180か月／3.825%、300万円／120か月／10.075%、690万円／20年／2.725%、280万円／20年／3.325%はいずれも過去実例の値で、お客様ごとに変わります。</li>
     </ul>
+  </div>
+</section>
+
+<section id="plans">
+  <h2>⑥ 資金計画書・審査通過データ一覧（匿名化・審査の見方）</h2>
+  <div class="inner">
+    <p class="lead">社内で実際に動いた資金計画表と審査結果を、<b>個人情報（氏名・住所番地・電話・免許証番号等）をすべて除いて</b>蓄積する一覧です。「なぜ通ったのか」「本審査前にどこでミスが出やすいか」を案件ごとに比較できます。</p>
+
+    <div class="plan-cards">
+      <div class="plan-card">
+        <div class="pc-head">
+          <div class="pc-title">No.291｜リフォーム（無担保・目的型）</div>
+          <div><span class="badge">満額仮承認</span> <span class="badge warn">本審査確認中</span></div>
+        </div>
+        <div class="pc-grid">
+          <div><b>金額 / 期間</b><span>258万円 / 15年</span></div>
+          <div><b>金利（優遇後 / 団信込）</b><span>3.825% / 4.125%</span></div>
+          <div><b>毎月返済（試算）</b><span>10,294円＋賞与54,041円×2</span></div>
+          <div><b>賞与なしの場合（試算）</b><span>19,246円 / 月</span></div>
+          <div><b>既存借入（無担保）</b><span>0件・0万円</span></div>
+          <div><b>既存借入（住宅ローン）</b><span>4,484万円（月12万円）</span></div>
+          <div><b>税込年収（資金計画表）</b><span>4,082,556円</span></div>
+          <div><b>総DTI / 35%枠差額</b><span class="neg">40.95% / -242,715円</span></div>
+        </div>
+        <p class="pc-sub"><b>属性：</b>30代前半・独身（扶養1）・大企業健保組合・勤続7年7ヶ月（派遣/出向形態・社員数2万人超）・滋賀県内居住・自己居住用持家（居住5ヶ月）・回答日数 <b>2営業日</b></p>
+        <p class="pc-sub"><b>補足：</b>既存住宅ローンだけで年収の <b>35.27%</b> を占めるため、資金計画表の返済余力（35%上限基準）は新規借入前からマイナスです。それでも無担保の仮承認は満額で出ています。</p>
+      </div>
+    </div>
+
+    <div class="subhead">審査は何で通るのか（No.291から見えたポイント・推測含む）</div>
+    <ul class="pass-list">
+      <li><b>① 他社の無担保借入が「0件・0万円」</b><br>住宅ローン以外のカードローン・マイカー・フリーローンが無いことが強いプラス材料になりやすいです。</li>
+      <li><b>② 勤続年数が長く、勤務先・健康保険が安定している</b><br>勤続7年7ヶ月・大企業健康保険組合（社員数2万人超）の属性は、派遣形態であっても仮審査では安定評価された可能性があります。</li>
+      <li><b>③ 借入額が控えめで、自己居住用のリフォーム目的</b><br>258万円の自己居住用リフォーム（見積額と一致）は、投資・自由用途に比べてリスクが低く見られやすいです。</li>
+      <li><b>④ 営業地盤エリア（滋賀県内）</b><br>滋賀県在住の申込は、当行の営業地盤内として通りやすい傾向の可能性があります。</li>
+      <li><b>⑤ 仮承認＝本承認ではない（必ず注意）</b><br>DTIが35%超（40.95%）でも仮承認は出ますが、<b>本審査では源泉徴収票・給与明細・固定資産評価証明書などの書類整合性</b>まで見られます。</li>
+    </ul>
+
+    <div class="subhead">資金計画表・提出前ミスチェック（実案件で出た要修正ポイント）</div>
+    <ul class="err-check">
+      <li><b>① テンプレートの文字残り（最重要）</b><br>「<code>〇〇銀行</code>」「<code>完済 〇〇〇〇年〇月</code>」および上部注記「<code>（記入例）</code>」は必ず実際の銀行名・年月・本番表記に直してください。</li>
+      <li><b>② 既存借入の整合性</b><br>残高0円なのに月額（15,000円・9,000円等）が残っていないか、ボーナス加算（夏・冬）が空欄のままになっていないか確認してください（無しなら <code>0</code>）。</li>
+      <li><b>③ 完済時年齢の元年齢</b><br>「<code>42歳＋期間</code>」のような別案件の年齢が残っていないか、申込者の実年齢に直っているか確認してください。</li>
+      <li><b>④ ボーナス返済元金の裏付け</b><br>ボーナス返済（例：120万円）を入れる場合は、<b>源泉徴収票で賞与支給があること</b>を確認してください。無い場合は <code>0</code> にします（No.291の場合、月19,246円・年額230,952円）。</li>
+      <li><b>⑤ 欄外注記の誤記・不要文言</b><br>「<code>カーポジション</code>」→「<code>カードローン</code>」に修正。また「<code>ダブル組の申込順序はチェックリスト参照</code>」は、チェックリストを添付するか削除してください。</li>
+      <li><b>⑥ 勤務形態・表記の事実一致</b><br>仮申込データと資金計画表で「正社員／派遣」「出向先／派遣先」の表記が食い違っていないか確認してください。</li>
+    </ul>
+
+    <div class="sync-box">
+      <b>📡 Slack リフォームチャンネル連動について</b><br>
+      現行フォームの送信先は <code>#21_住宅ローン審査報告</code> です。<code>#01_自社リフォーム案件</code>（ID: <code>C0ARWPK5S0M</code>）との連動方法（送信先の追加・切替、資金計画書一覧への同期）は、運用方針の確定後に反映します。
+    </div>
   </div>
 </section>
 
