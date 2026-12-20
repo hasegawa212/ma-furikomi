@@ -17,9 +17,15 @@
  */
 
 var APP_ID_ = 'shigagin-form';
-var VERSION_ = '1.0.0';
+var VERSION_ = '1.1.0';
 var CHANNEL_ID_ = 'C0AT4FQ4SQP';
 var CHANNEL_NAME_ = '#21_住宅ローン審査報告';
+var REFORM_CHANNEL_ID_ = 'C0ARWPK5S0M';
+var REFORM_CHANNEL_NAME_ = '#01_自社リフォーム案件';
+var TARGET_CHANNELS_ = [
+  { id: CHANNEL_ID_, name: CHANNEL_NAME_, webhookProp: 'SLACK_WEBHOOK_URL' },
+  { id: REFORM_CHANNEL_ID_, name: REFORM_CHANNEL_NAME_, webhookProp: 'SLACK_WEBHOOK_URL_REFORM' }
+];
 var MAX_BLOCKS_ = 50;        // Slack の blocks 上限
 var SECTION_CHARS_ = 2900;   // section text の上限3000に対する安全値
 var TEXT_CHARS_ = 39000;     // text の上限40000に対する安全値
@@ -41,6 +47,8 @@ function doGet(e) {
     version: VERSION_,
     channel: CHANNEL_NAME_,
     channelId: CHANNEL_ID_,
+    channels: TARGET_CHANNELS_.map(function (c) { return c.name; }),
+    channelIds: TARGET_CHANNELS_.map(function (c) { return c.id; }),
     time: nowIso_()
   });
 }
@@ -88,16 +96,22 @@ function doPost(e) {
     Logger.log('受付ログ追記に失敗: ' + err4);
   }
 
+  var okNames = (sent.results || []).filter(function (r) { return r.ok; }).map(function (r) { return r.name; });
+  var ngNames = (sent.results || []).filter(function (r) { return !r.ok; }).map(function (r) { return r.name + '（' + r.error + '）'; });
+  var summaryMsg = okNames.join(' / ') + ' へ送信しました';
+  if (ngNames.length) summaryMsg += '（※失敗: ' + ngNames.join('、') + '）';
+
   return jsonOut_({
     ok: true,
     service: APP_ID_,
-    channel: CHANNEL_NAME_,
+    channel: okNames.join(', ') || CHANNEL_NAME_,
     channelId: sent.channel || CHANNEL_ID_,
+    channels: sent.results || [],
     ts: sent.ts || '',
     itemCount: msg.itemCount,
     via: sent.via,
     time: nowIso_(),
-    message: CHANNEL_NAME_ + ' へ送信しました'
+    message: summaryMsg
   });
 }
 
@@ -279,47 +293,78 @@ function splitLines_(lines, limit) {
 }
 
 /* ============================================================
- * Slack 送信（Bot Token 優先 → Incoming Webhook）
+ * Slack 送信（Bot Token 優先 → Incoming Webhook、#21＋#01 両方へ送信）
  * ============================================================ */
 
 function postToSlack_(msg) {
   var token = prop_('SLACK_BOT_TOKEN', '');
+  var results = [];
+  var firstOk = null;
+
   if (token) {
-    var res = UrlFetchApp.fetch('https://slack.com/api/chat.postMessage', {
-      method: 'post',
-      contentType: 'application/json; charset=utf-8',
-      headers: { Authorization: 'Bearer ' + token },
-      payload: JSON.stringify({
-        channel: CHANNEL_ID_,
-        text: msg.text,
-        blocks: msg.blocks,
-        unfurl_links: false,
-        unfurl_media: false
-      }),
-      muteHttpExceptions: true
-    });
-    var body = res.getContentText();
-    var obj = null;
-    try { obj = JSON.parse(body); } catch (e) { obj = null; }
-    if (!obj) throw new Error('Slack応答を解析できません（HTTP ' + res.getResponseCode() + '）: ' + String(body).slice(0, 200));
-    if (obj.ok !== true) throw new Error('Slack API エラー: ' + (obj.error || body));
-    return { ts: obj.ts || '', channel: obj.channel || CHANNEL_ID_, via: 'bot' };
+    for (var i = 0; i < TARGET_CHANNELS_.length; i++) {
+      var target = TARGET_CHANNELS_[i];
+      try {
+        var res = UrlFetchApp.fetch('https://slack.com/api/chat.postMessage', {
+          method: 'post',
+          contentType: 'application/json; charset=utf-8',
+          headers: { Authorization: 'Bearer ' + token },
+          payload: JSON.stringify({
+            channel: target.id,
+            text: msg.text,
+            blocks: msg.blocks,
+            unfurl_links: false,
+            unfurl_media: false
+          }),
+          muteHttpExceptions: true
+        });
+        var body = res.getContentText();
+        var obj = null;
+        try { obj = JSON.parse(body); } catch (e) { obj = null; }
+        if (!obj) throw new Error('HTTP ' + res.getResponseCode() + ': ' + String(body).slice(0, 120));
+        if (obj.ok !== true) throw new Error(obj.error || String(body).slice(0, 120));
+        var rec = { ok: true, id: target.id, name: target.name, ts: obj.ts || '', channel: obj.channel || target.id, via: 'bot' };
+        results.push(rec);
+        if (!firstOk) firstOk = rec;
+      } catch (err) {
+        results.push({ ok: false, id: target.id, name: target.name, error: err && err.message ? err.message : String(err), via: 'bot' });
+      }
+    }
+    if (!firstOk) {
+      throw new Error(results.map(function (r) { return r.name + ': ' + r.error; }).join(' / '));
+    }
+    return { ts: firstOk.ts, channel: firstOk.channel, via: 'bot', results: results };
   }
 
-  var hook = prop_('SLACK_WEBHOOK_URL', '');
-  if (hook) {
-    var r2 = UrlFetchApp.fetch(hook, {
-      method: 'post',
-      contentType: 'application/json; charset=utf-8',
-      payload: JSON.stringify({ text: msg.text, blocks: msg.blocks }),
-      muteHttpExceptions: true
-    });
-    var code = r2.getResponseCode();
-    if (code < 200 || code >= 300) throw new Error('Incoming Webhook が HTTP ' + code + ' を返しました');
-    return { ts: '', channel: '', via: 'webhook' };
+  var anyHook = false;
+  for (var j = 0; j < TARGET_CHANNELS_.length; j++) {
+    var tgt = TARGET_CHANNELS_[j];
+    var hook = prop_(tgt.webhookProp, '');
+    if (!hook) continue;
+    anyHook = true;
+    try {
+      var r2 = UrlFetchApp.fetch(hook, {
+        method: 'post',
+        contentType: 'application/json; charset=utf-8',
+        payload: JSON.stringify({ text: msg.text, blocks: msg.blocks }),
+        muteHttpExceptions: true
+      });
+      var code = r2.getResponseCode();
+      if (code < 200 || code >= 300) throw new Error('HTTP ' + code);
+      var rec2 = { ok: true, id: tgt.id, name: tgt.name, ts: '', channel: tgt.id, via: 'webhook' };
+      results.push(rec2);
+      if (!firstOk) firstOk = rec2;
+    } catch (err2) {
+      results.push({ ok: false, id: tgt.id, name: tgt.name, error: err2 && err2.message ? err2.message : String(err2), via: 'webhook' });
+    }
   }
-
-  throw new Error('SLACK_BOT_TOKEN も SLACK_WEBHOOK_URL も未設定です（スクリプトプロパティを確認してください）');
+  if (!anyHook) {
+    throw new Error('SLACK_BOT_TOKEN も SLACK_WEBHOOK_URL も未設定です（スクリプトプロパティを確認してください）');
+  }
+  if (!firstOk) {
+    throw new Error(results.map(function (r) { return r.name + ': ' + r.error; }).join(' / '));
+  }
+  return { ts: '', channel: firstOk.channel, via: 'webhook', results: results };
 }
 
 /* ============================================================
@@ -468,6 +513,8 @@ function runAllTests() {
   t.eq('doGet: ok', g.ok, true, '');
   t.eq('doGet: service', g.service, APP_ID_, '');
   t.eq('doGet: channel', g.channelId, CHANNEL_ID_, '');
+  t.eq('doGet: 2 channels configured', g.channelIds && g.channelIds.length === 2, true, '');
+  t.eq('doGet: reform channel included', g.channelIds && g.channelIds.indexOf(REFORM_CHANNEL_ID_) !== -1, true, '');
 
   var report = t.report();
   Logger.log(report);
