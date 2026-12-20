@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>自社割賦 入力・計算フォーム｜Martial Arts</title>
+<style>
+  :root{
+    --navy:#0f213b;
+    --navy2:#183358;
+    --gold:#c8a24b;
+    --gold-soft:#f6efd9;
+    --bg:#f4f6f9;
+    --card:#ffffff;
+    --line:#dde3ec;
+    --ink:#1a2433;
+    --muted:#5c6b80;
+    --ok-bg:#e5f5ea; --ok-ink:#145a28;
+    --ng-bg:#fde8e8; --ng-ink:#991b1b;
+    --warn-bg:#fff6dc; --warn-ink:#7c5a03;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.5;
+    padding-bottom:96px;
+  }
+  header{
+    background:linear-gradient(135deg,var(--navy),var(--navy2));
+    color:#fff;
+    padding:18px 16px 16px;
+    border-bottom:3px solid var(--gold);
+  }
+  header .brand{font-size:11px;letter-spacing:.12em;color:var(--gold);font-weight:700}
+  header h1{margin:3px 0 2px;font-size:19px}
+  header p{margin:0;font-size:12px;color:#cdd8e8}
+  main{max-width:720px;margin:0 auto;padding:12px}
+  .mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .mode-tabs button{
+    border:1.5px solid var(--line);background:#fff;color:var(--navy);
+    border-radius:10px;padding:10px 8px;font-weight:700;font-size:13px;cursor:pointer;
+  }
+  .mode-tabs button.active{
+    background:var(--navy);color:#fff;border-color:var(--navy);
+    box-shadow:0 2px 8px rgba(15,33,59,.18);
+  }
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(15,33,59,.05);
+  }
+  .card h2{
+    margin:0 0 10px;font-size:14px;color:var(--navy);
+    display:flex;align-items:center;gap:6px;
+    border-bottom:1px solid #edf0f5;padding-bottom:7px;
+  }
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:520px){.grid{grid-template-columns:1fr}}
+  .full{grid-column:1/-1}
+  label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+  input,select,textarea{
+    width:100%;font-size:15px;padding:10px 11px;
+    border:1px solid #c9d2e0;border-radius:9px;background:#fff;color:var(--ink);
+  }
+  input:focus,select:focus,textarea:focus{
+    outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,162,75,.2);
+  }
+  .hint{font-size:11px;color:var(--muted);margin-top:3px}
+  .summary{
+    background:linear-gradient(135deg,#0f213b,#1c3b66);
+    color:#fff;border-radius:14px;padding:15px;margin-bottom:12px;
+    border:1px solid #2b4c79;
+  }
+  .summary .top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+  .summary .big-label{font-size:11px;color:#cbd7ea}
+  .summary .big{font-size:28px;font-weight:800;color:var(--gold);letter-spacing:-.02em}
+  .summary .big small{font-size:13px;color:#fff;font-weight:600;margin-left:3px}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  @media(max-width:460px){.kpis{grid-template-columns:1fr 1fr}}
+  .kpi{background:rgba(255,255,255,.08);border-radius:9px;padding:8px 9px}
+  .kpi .k{font-size:10px;color:#c7d4e6}
+  .kpi .v{font-size:14px;font-weight:700;margin-top:1px}
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  @media(max-width:480px){.checks{grid-template-columns:1fr}}
+  .chk{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:8px 10px;border-radius:9px;font-size:12px;font-weight:700;
+  }
+  .chk.ok{background:var(--ok-bg);color:var(--ok-ink)}
+  .chk.ng{background:var(--ng-bg);color:var(--ng-ink)}
+  .chk.warn{background:var(--warn-bg);color:var(--warn-ink)}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{padding:6px 6px;border-bottom:1px solid #edf0f5;text-align:right;white-space:nowrap}
+  th{background:#f0f3f8;color:var(--navy);font-weight:700;position:sticky;top:0}
+  th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:center}
+  .tbl-wrap{max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:9px}
+  details summary{cursor:pointer;font-weight:700;color:var(--navy);font-size:13px;padding:2px 0}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .btn{
+    flex:1;min-width:140px;border:none;border-radius:10px;padding:12px 14px;
+    font-size:14px;font-weight:700;cursor:pointer;
+  }
+  .btn-primary{background:var(--gold);color:#0f213b}
+  .btn-secondary{background:#e9eef5;color:var(--navy)}
+  .btn-outline{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .bar{
+    position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);
+    border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    backdrop-filter:blur(8px);
+  }
+  .bar-in{max-width:720px;margin:0 auto;display:flex;gap:8px}
+  .toast{
+    display:none;margin-top:10px;padding:10px 12px;border-radius:10px;
+    font-size:13px;font-weight:600;
+  }
+  .toast.ok{display:block;background:var(--ok-bg);color:var(--ok-ink)}
+  .toast.ng{display:block;background:var(--ng-bg);color:var(--ng-ink)}
+  .toast.warn{display:block;background:var(--warn-bg);color:var(--warn-ink)}
+  .note{font-size:11px;color:var(--muted);line-height:1.55}
+  .pill{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--gold-soft);color:#6e520e;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">MARTIAL ARTS · 自社割賦</div>
+  <h1>自社割賦 入力・計算フォーム</h1>
+  <p>計算シートと1円単位で同じロジック（元利均等・手数料端数切捨て／2回払い無利息対応）</p>
+</header>
+
+<main>
+  <div class="mode-tabs">
+    <button id="tab-installment" class="active" type="button">📅 分割払い（元利均等）</button>
+    <button id="tab-twopay" type="button">⚡ 2回払い（頭金＋完工時）</button>
+  </div>
+
+  <section class="summary" aria-live="polite">
+    <div class="top">
+      <div>
+        <div class="big-label" id="sum-main-label">毎月の支払額（最終回を除く）</div>
+        <div class="big" id="sum-monthly">48,486<small>円</small></div>
+      </div>
+      <div style="text-align:right">
+        <div class="big-label">支払総額（割賦販売価格）</div>
+        <div style="font-size:19px;font-weight:800" id="sum-total">1,663,668円</div>
+      </div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="k">割賦元金</div><div class="v" id="k-principal">1,000,000円</div></div>
+      <div class="kpi"><div class="k">最終回の支払額</div><div class="v" id="k-last">48,490円</div></div>
+      <div class="kpi"><div class="k">分割払いの合計</div><div class="v" id="k-split">1,163,668円</div></div>
+      <div class="kpi"><div class="k">手数料の合計</div><div class="v" id="k-fee">163,668円</div></div>
+      <div class="kpi"><div class="k">頭金の割合</div><div class="v" id="k-down-pct">33.3%</div></div>
+      <div class="kpi"><div class="k">保証極度額目安(1.1倍)</div><div class="v" id="k-guar">1,280,035円</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>✅ 法定上限・社内基準チェック</h2>
+    <div class="checks" id="checks"></div>
+    <p class="note" style="margin:8px 0 0">※ 利息制限法上限：元金100万円以上＝<b>15.0%</b>／10万円以上100万円未満＝<b>18.0%</b>／10万円未満＝<b>20.0%</b>。社内基準：頭金<b>30.0%以上</b>・回数<b>1〜120回</b>。</p>
+  </section>
+
+  <section class="card">
+    <h2>💴 金額・お支払条件 <span class="pill" id="mode-pill">分割払い</span></h2>
+    <div class="grid">
+      <div>
+        <label for="price">現金販売価格（税込・円）</label>
+        <input id="price" type="number" inputmode="numeric" value="1500000" min="0" step="1000">
+      </div>
+      <div>
+        <label for="down">頭金（円）</label>
+        <input id="down" type="number" inputmode="numeric" value="500000" min="0" step="1000">
+        <div class="hint" id="down-hint">社内基準30%＝450,000円以上</div>
+      </div>
+      <div id="wrap-rate">
+        <label for="rate">手数料率（実質年率・%）</label>
+        <input id="rate" type="number" inputmode="decimal" value="15.0" min="0" max="20" step="0.1">
+      </div>
+      <div id="wrap-count">
+        <label for="count">支払回数（回）</label>
+        <input id="count" type="number" inputmode="numeric" value="24" min="1" max="120" step="1">
+      </div>
+      <div id="wrap-first">
+        <label for="firstDate">初回の支払日</label>
+        <input id="firstDate" type="date" value="2027-02-27">
+      </div>
+      <div id="wrap-completion" style="display:none">
+        <label for="completionAmt">完工時残金（円・無利息）</label>
+        <input id="completionAmt" type="number" inputmode="numeric" value="1000000" min="0" step="1000">
+        <div class="hint">入力すると「頭金＋完工時残金（2回払い）」になります</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>👤 お客様・契約情報</h2>
+    <div class="grid">
+      <div>
+        <label for="customer">お客様名 *</label>
+        <input id="customer" type="text" placeholder="例：山田 太郎">
+      </div>
+      <div>
+        <label for="contractNo">契約番号</label>
+        <input id="contractNo" type="text" placeholder="例：MA-2026-001">
+      </div>
+      <div class="full">
+        <label for="address">お客様の住所</label>
+        <input id="address" type="text" placeholder="例：茨城県水戸市○○町1-2-3">
+      </div>
+      <div class="full">
+        <label for="workName">工事名・工事内容</label>
+        <input id="workName" type="text" placeholder="例：浴室改修工事（ユニットバス交換一式）">
+      </div>
+      <div class="full">
+        <label for="workPlace">工事場所（空欄ならお客様の住所と同じ）</label>
+        <input id="workPlace" type="text" placeholder="空欄可">
+      </div>
+      <div>
+        <label for="contractDate">契約締結日</label>
+        <input id="contractDate" type="date" value="2026-12-20">
+      </div>
+      <div>
+        <label for="deliveryDate">引渡予定日</label>
+        <input id="deliveryDate" type="date" value="2027-01-25">
+      </div>
+      <div>
+        <label for="startDate">着工日</label>
+        <input id="startDate" type="date" value="2027-01-10">
+      </div>
+      <div>
+        <label for="endDate">完成日</label>
+        <input id="endDate" type="date" value="2027-01-20">
+      </div>
+      <div>
+        <label for="staff">契約締結担当者 *</label>
+        <input id="staff" type="text" placeholder="例：藪 龍之輔">
+      </div>
+      <div>
+        <label for="guarantor">連帯保証人の氏名（任意）</label>
+        <input id="guarantor" type="text" placeholder="いなければ空欄">
+      </div>
+      <div class="full">
+        <label for="guarantorAddr">連帯保証人の住所（任意）</label>
+        <input id="guarantorAddr" type="text" placeholder="いなければ空欄">
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <details id="sched-details">
+      <summary>📊 支払予定表を見る（<span id="sched-count">24</span>回）</summary>
+      <div class="tbl-wrap" style="margin-top:8px">
+        <table>
+          <thead><tr><th>回</th><th>支払日</th><th>支払額</th><th>うち元金</th><th>うち手数料</th><th>残元金</th></tr></thead>
+          <tbody id="sched-body"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>🔗 スプレッドシート連携</h2>
+    <p class="note" style="margin:0 0 8px">
+      GASの `/exec` URL を設定すると、「一覧に保存・送信」ボタンで計算シートの **`一覧` タブ** に自動追記されます（URL未設定でも下の「結果をコピー」ですぐSlack・シートへ貼れます）。
+    </p>
+    <input id="gasUrl" type="url" placeholder="https://script.google.com/macros/s/xxxxx/exec（設定済なら自動保存）">
+    <div id="toast" class="toast"></div>
+    <p class="note" style="margin:8px 0 0">
+      計算シート：<a href="https://docs.google.com/spreadsheets/d/1JTjYLUwA7oYuL1TCsyr9csK0jaVCCDO-Orn1gZTjCZs/edit" target="_blank" rel="noopener">自社割賦 支払額の計算シートを開く</a>
+    </p>
+  </section>
+</main>
+
+<div class="bar">
+  <div class="bar-in">
+    <button class="btn btn-secondary" id="btn-copy" type="button">📋 結果をコピー</button>
+    <button class="btn btn-primary" id="btn-submit" type="button">🚀 一覧に保存・送信</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const yen = n => Math.round(n).toLocaleString('ja-JP') + '円';
+  const num = id => Number($(id).value || 0);
+  const LS_KEY = 'ma_kappu_gas_url_v1';
+  let mode = 'installment'; // 'installment' | 'twopay'
+  let lastCalc = null;
+
+  try {
+    const saved = localStorage.getItem(LS_KEY);
+    if (saved) $('gasUrl').value = saved;
+  } catch (_) {}
+
+  $('gasUrl').addEventListener('change', () => {
+    try { localStorage.setItem(LS_KEY, $('gasUrl').value.trim()); } catch (_) {}
+  });
+
+  function rateCap(principal) {
+    if (principal >= 1000000) return 15.0;
+    if (principal >= 100000) return 18.0;
+    return 20.0;
+  }
+
+  function addMonths(isoDate, m) {
+    if (!isoDate) return '';
+    const [y, mo, d] = isoDate.split('-').map(Number);
+    const dt = new Date(y, (mo - 1) + m, 1);
+    const lastDay = new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate();
+    dt.setDate(Math.min(d, lastDay));
+    return `${dt.getFullYear()}/${String(dt.getMonth()+1).padStart(2,'0')}/${String(dt.getDate()).padStart(2,'0')}`;
+  }
+
+  function calcInstallment(price, down, ratePct, n, firstDate) {
+    const principal = Math.max(0, Math.round(price - down));
+    const rateBp = Math.round(ratePct * 100); // e.g. 15.0% -> 1500 bp
+    const r = rateBp / 10000 / 12;
+    let pmt = 0;
+    if (principal > 0 && n > 0) {
+      if (rateBp === 0) {
+        pmt = Math.floor(principal / n);
+      } else {
+        pmt = Math.floor((principal * r) / (1 - Math.pow(1 + r, -n)));
+      }
+    }
+    const rows = [];
+    let bal = principal;
+    let totFee = 0;
+    let totPay = 0;
+    for (let i = 1; i <= n; i++) {
+      // Exact integer math matching Decimal ROUND_DOWN
+      const fee = Math.floor((bal * rateBp) / (12 * 10000));
+      let pay, prin;
+      if (i < n) {
+        pay = pmt;
+        prin = pay - fee;
+      } else {
+        prin = bal;
+        pay = prin + fee;
+      }
+      bal -= prin;
+      totFee += fee;
+      totPay += pay;
+      rows.push({ idx: i, date: addMonths(firstDate, i - 1), pay, prin, fee, bal });
+    }
+    const lastPay = rows.length ? rows[rows.length - 1].pay : 0;
+    const downPct = price > 0 ? (down / price) * 100 : 0;
+    const total = Math.round(down + totPay);
+    return { mode: 'installment', price, down, principal, ratePct, n, pmt, lastPay, totPay, totFee, total, downPct, guar: Math.round(totPay * 1.1), rows, finalBal: bal };
+  }
+
+  function calcTwoPay(price, down, completionAmt, deliveryDate) {
+    const principal = Math.round(completionAmt || Math.max(0, price - down));
+    const totPay = principal;
+    const total = Math.round(down + principal);
+    const downPct = price > 0 ? (down / price) * 100 : 0;
+    const dStr = deliveryDate ? deliveryDate.replace(/-/g, '/') : '';
+    const rows = [{ idx: 1, date: dStr, pay: principal, prin: principal, fee: 0, bal: 0 }];
+    return { mode: 'twopay', price, down, principal, ratePct: 0, n: 1, pmt: principal, lastPay: principal, totPay, totFee: 0, total, downPct, guar: Math.round(totPay * 1.1), rows, finalBal: 0 };
+  }
+
+  function render() {
+    const price = num('price');
+    const down = num('down');
+    const firstDate = $('firstDate').value;
+    const deliveryDate = $('deliveryDate').value;
+
+    const c = (mode === 'twopay')
+      ? calcTwoPay(price, down, num('completionAmt'), deliveryDate)
+      : calcInstallment(price, down, num('rate'), Math.max(1, Math.min(120, Math.round(num('count') || 1))), firstDate);
+    lastCalc = c;
+
+    $('down-hint').textContent = `社内基準30%＝${yen(price * 0.3)}以上`;
+    $('sum-main-label').textContent = (mode === 'twopay') ? '完工時のお支払額（無利息）' : '毎月の支払額（最終回を除く）';
+    $('sum-monthly').innerHTML = `${Math.round(c.pmt).toLocaleString('ja-JP')}<small>円</small>`;
+    $('sum-total').textContent = yen(c.total);
+    $('k-principal').textContent = yen(c.principal);
+    $('k-last').textContent = yen(c.lastPay);
+    $('k-split').textContent = yen(c.totPay);
+    $('k-fee').textContent = yen(c.totFee);
+    $('k-down-pct').textContent = c.downPct.toFixed(1) + '%';
+    $('k-guar').textContent = yen(c.guar);
+
+    const cap = rateCap(c.principal);
+    const checks = [
+      { label: `手数料率上限（${cap.toFixed(1)}%）`, ok: c.ratePct <= cap, val: c.ratePct <= cap ? 'OK' : `超過(${c.ratePct}%)` },
+      { label: '支払回数（1〜120回）', ok: mode === 'twopay' || (c.n >= 1 && c.n <= 120), val: mode === 'twopay' ? '2回払' : (c.n >= 1 && c.n <= 120 ? 'OK' : '範囲外') },
+      { label: '頭金基準（30%以上）', ok: c.downPct >= 30, val: c.downPct >= 30 ? 'OK' : `不足(${c.downPct.toFixed(1)}%)`, warn: c.downPct < 30 },
+      { label: '最終回の残元金', ok: c.finalBal === 0, val: c.finalBal === 0 ? 'OK (0円)' : `ズレ ${c.finalBal}円` }
+    ];
+    if (mode === 'installment') {
+      const okFirst = Boolean(firstDate);
+      checks.push({ label: '初回の支払日', ok: okFirst, val: okFirst ? 'OK' : '未入力' });
+    }
+    $('checks').innerHTML = checks.map(ch =>
+      `<div class="chk ${ch.ok ? 'ok' : (ch.warn ? 'warn' : 'ng')}"><span>${ch.label}</span><span>${ch.val}</span></div>`
+    ).join('');
+
+    $('sched-count').textContent = c.rows.length;
+    $('sched-body').innerHTML = c.rows.map(r =>
+      `<tr><td>${r.idx}</td><td>${r.date || '-'}</td><td>${r.pay.toLocaleString('ja-JP')}</td><td>${r.prin.toLocaleString('ja-JP')}</td><td>${r.fee.toLocaleString('ja-JP')}</td><td>${r.bal.toLocaleString('ja-JP')}</td></tr>`
+    ).join('');
+  }
+
+  function setMode(m) {
+    mode = m;
+    $('tab-installment').classList.toggle('active', m === 'installment');
+    $('tab-twopay').classList.toggle('active', m === 'twopay');
+    $('mode-pill').textContent = (m === 'twopay') ? '2回払い（無利息）' : '分割払い';
+    $('wrap-rate').style.display = (m === 'twopay') ? 'none' : '';
+    $('wrap-count').style.display = (m === 'twopay') ? 'none' : '';
+    $('wrap-first').style.display = (m === 'twopay') ? 'none' : '';
+    $('wrap-completion').style.display = (m === 'twopay') ? '' : 'none';
+    if (m === 'twopay') $('completionAmt').value = Math.max(0, num('price') - num('down'));
+    render();
+  }
+
+  $('tab-installment').addEventListener('click', () => setMode('installment'));
+  $('tab-twopay').addEventListener('click', () => setMode('twopay'));
+  ['price','down','rate','count','firstDate','deliveryDate','completionAmt'].forEach(id => {
+    $(id).addEventListener('input', render);
+    $(id).addEventListener('change', render);
+  });
+
+  function buildText() {
+    const c = lastCalc;
+    const lines = [
+      '【自社割賦 試算・申込内容】',
+      `お客様名：${$('customer').value.trim() || '（未入力）'}`,
+      `契約番号：${$('contractNo').value.trim() || '（未設定）'}`,
+      `工事内容：${$('workName').value.trim() || '（未入力）'}`,
+      `現金販売価格（税込）：${yen(c.price)}`,
+      `頭金：${yen(c.down)}（${c.downPct.toFixed(1)}%）`,
+      `割賦元金：${yen(c.principal)}`,
+      mode === 'twopay'
+        ? `支払方式：2回払い（無利息）｜完工時残金：${yen(c.totPay)}`
+        : `手数料率（実質年率）：${c.ratePct.toFixed(1)}%｜支払回数：${c.n}回\n毎月支払額：${yen(c.pmt)}（最終回：${yen(c.lastPay)}）\n分割合計：${yen(c.totPay)}（手数料計：${yen(c.totFee)}）`,
+      `支払総額：${yen(c.total)}`,
+      `担当：${$('staff').value.trim() || '（未入力）'}`
+    ];
+    return lines.join('\n');
+  }
+
+  function showToast(msg, kind) {
+    const t = $('toast');
+    t.className = 'toast ' + kind;
+    t.textContent = msg;
+  }
+
+  $('btn-copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(buildText());
+      showToast('試算・申込内容をコピーしました！Slack等にそのまま貼れます。', 'ok');
+    } catch (_) {
+      showToast('コピーに失敗しました。手動で選択してください。', 'ng');
+    }
+  });
+
+  $('btn-submit').addEventListener('click', async () => {
+    const customer = $('customer').value.trim();
+    const staff = $('staff').value.trim();
+    if (!customer || !staff) {
+      showToast('「お客様名」と「契約締結担当者」を入力してください。', 'warn');
+      return;
+    }
+    const c = lastCalc;
+    const cap = rateCap(c.principal);
+    if (c.ratePct > cap) {
+      showToast(`手数料率 ${c.ratePct}% が法定上限 ${cap}% を超えています。修正してください。`, 'ng');
+      return;
+    }
+    const gasUrl = $('gasUrl').value.trim();
+    if (!gasUrl) {
+      showToast('GASの /exec URL が未設定です。いまは「結果をコピー」をご利用ください。', 'warn');
+      return;
+    }
+    try { localStorage.setItem(LS_KEY, gasUrl); } catch (_) {}
+    $('btn-submit').disabled = true;
+    $('btn-submit').textContent = '送信中...';
+    const payload = {
+      app: 'ma-kappu',
+      mode,
+      contractNo: $('contractNo').value.trim(),
+      customer,
+      address: $('address').value.trim(),
+      workName: $('workName').value.trim(),
+      workPlace: $('workPlace').value.trim() || $('address').value.trim(),
+      contractDate: $('contractDate').value,
+      deliveryDate: $('deliveryDate').value,
+      startDate: $('startDate').value,
+      endDate: $('endDate').value,
+      firstDate: $('firstDate').value,
+      staff,
+      guarantor: $('guarantor').value.trim(),
+      guarantorAddr: $('guarantorAddr').value.trim(),
+      price: c.price,
+      down: c.down,
+      principal: c.principal,
+      ratePct: c.ratePct,
+      count: mode === 'twopay' ? 2 : c.n,
+      monthlyPay: c.pmt,
+      lastPay: c.lastPay,
+      splitTotal: c.totPay,
+      feeTotal: c.totFee,
+      total: c.total
+    };
+    try {
+      const res = await fetch(gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      if (json && json.ok) {
+        showToast(json.message || '「一覧」タブへ保存しました！', 'ok');
+      } else {
+        showToast((json && json.message) || '送信に失敗しました。', 'ng');
+      }
+    } catch (e) {
+      showToast('通信エラー：' + e.message, 'ng');
+    } finally {
+      $('btn-submit').disabled = false;
+      $('btn-submit').textContent = '🚀 一覧に保存・送信';
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
