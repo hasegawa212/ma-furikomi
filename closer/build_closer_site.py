@@ -243,6 +243,16 @@ function setPeriod(p) {{
 
 function pct(n, t) {{ return t > 0 ? ((n / t) * 100).toFixed(1) + '%' : '0.0%'; }}
 
+// GAS から来た文字列（担当名・ラベル）を HTML に入れる前に無害化する
+function esc(v) {{
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c]));
+}}
+
+// 受け付けるのは Google Apps Script の Web アプリ URL だけ（?api= に他のサイトを入れられないように）
+function isGasUrl(u) {{
+  return /^https:\\/\\/script\\.google\\.com\\/macros\\/s\\/[A-Za-z0-9_-]+\\/exec(\\?.*)?$/.test(String(u || ''));
+}}
+
 function renderOutcome() {{
   const d = OUTCOME_DATA[currentPeriod];
   const t = d.total || 0;
@@ -253,7 +263,7 @@ function renderOutcome() {{
 
   document.getElementById('outcomeSummaryCard').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-      <strong style="font-size:15px;">📊 ${{d.label}}</strong>
+      <strong style="font-size:15px;">📊 ${{esc(d.label)}}</strong>
       <span class="small-muted">何本中・実行・再訪・打ち切り</span>
     </div>
     <div class="kpi-grid">
@@ -289,7 +299,7 @@ function renderOutcome() {{
 
   const rows = d.by_rep.map(r => `
     <tr>
-      <td>${{r.rep}}</td>
+      <td>${{esc(r.rep)}}</td>
       <td><strong>${{r.total}}本中</strong></td>
       <td><span class="pill" style="background:var(--exec-bg);color:var(--exec);">${{r.exec}}本</span></td>
       <td><span class="pill" style="background:var(--revisit-bg);color:var(--revisit);">${{r.revisit}}本</span></td>
@@ -358,10 +368,15 @@ function renderMembers() {{
 async function fetchFromGas(url) {{
   if (!url) return;
   const log = document.getElementById('gasSyncLog');
+  if (!isGasUrl(url)) {{
+    log.textContent = '⚠️ GAS の Web アプリ URL（https://script.google.com/macros/s/…/exec）だけ使えます';
+    return;
+  }}
   log.textContent = '同期中...';
   try {{
     const sep = url.includes('?') ? '&' : '?';
     const res = await fetch(url + sep + 'mode=json');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
     if (data && data.ok && data.outcome_summary) {{
       const s = data.outcome_summary;
@@ -370,11 +385,14 @@ async function fetchFromGas(url) {{
       OUTCOME_DATA.dec.revisit = s.revisit;
       OUTCOME_DATA.dec.stop = s.stop;
       OUTCOME_DATA.dec.other = s.other || 0;
-      OUTCOME_DATA.dec.label = '最新GAS取得（#03_商談報告 直近30日）';
+      OUTCOME_DATA.dec.label = '最新GAS取得（#03_商談報告 直近' + (Number(s.days) || 30) + '日）'
+        + (s.no_result ? '｜結果欄が空 ' + Number(s.no_result) + '本はその他に計上' : '')
+        + (s.warning ? '｜⚠️ 取得が途中で停止: ' + s.warning : '');
       OUTCOME_DATA.dec.by_rep = Object.entries(s.by_rep || {{}}).map(([rep, v]) => ({{ rep, ...v }}));
       renderOutcome();
       document.getElementById('syncStatus').textContent = 'GAS連携稼働中｜最終更新: ' + data.updated_at;
-      log.textContent = '✅ 同期完了: ' + data.updated_at;
+      log.textContent = '✅ 同期完了: ' + data.updated_at
+        + (data.calendar_ok === false ? '（⚠️ カレンダーを開けませんでした）' : '');
     }} else {{
       log.textContent = '⚠️ 応答形式が一致しませんでした';
     }}
@@ -385,7 +403,7 @@ async function fetchFromGas(url) {{
 
 function saveAndFetchGas() {{
   const u = document.getElementById('gasUrlInput').value.trim();
-  if (u) localStorage.setItem('closer_gas_url', u);
+  if (u && isGasUrl(u)) localStorage.setItem('closer_gas_url', u);
   fetchFromGas(u);
 }}
 
