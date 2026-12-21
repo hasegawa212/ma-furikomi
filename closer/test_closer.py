@@ -263,3 +263,68 @@ def test_front_accepts_only_gas_urls(url, ok):
         capture_output=True, text=True, timeout=30, check=True,
     )
     assert json.loads(out.stdout.strip()) is ok
+
+
+# ---------------------------------------------------------------- 個人情報（公開リポジトリ）
+
+
+import sys  # noqa: E402
+
+sys.path.insert(0, str(HERE))
+from anonymize import anonymize_appts, coarse_address  # noqa: E402
+
+
+@pytest.mark.parametrize(
+    "addr,expected",
+    [
+        ("茨城県水戸市見和2-1-1", "茨城県水戸市"),
+        ("栃木県塩谷郡高根沢町宝石台5-9-11", "栃木県塩谷郡高根沢町"),
+        ("東京都中央区日本橋人形町1-5-8", "東京都中央区"),
+        ("千葉県市川市八幡1-1", "千葉県市川市"),
+        ("神奈川県横浜市港北区新横浜2-1", "神奈川県横浜市港北区"),
+        ("福岡県（遠方/オンライン想定）", "福岡県（遠方/オンライン想定）"),
+        ("住所未記載（日本橋事務所基準）", "住所未記載（日本橋事務所基準）"),
+    ],
+)
+def test_coarse_address(addr, expected):
+    assert coarse_address(addr) == expected
+
+
+def test_anonymize_replaces_names_everywhere():
+    appts = [
+        {"id": 1, "cust": "山田 太郎", "addr": "茨城県水戸市見和2-1-1", "reason": "", "conflict": "", "move": ""},
+        {"id": 2, "cust": "佐藤(サトウ)", "addr": "栃木県宇都宮市東1-2-3（ガスト）",
+         "reason": "前の予定 山田 太郎様 から移動。茨城県水戸市見和2-1-1 経由",
+         "conflict": "上田: カレンダー重複(鈴木様Zoom面談) / 武田: 重複(山田様(18:00))",
+         "move": "山田 太郎様(13:00) → 約10km", "all5": [["武田", "サトウ様向け 60点"]]},
+    ]
+    out = anonymize_appts(appts)
+    blob = json.dumps(out, ensure_ascii=False)
+    for leaked in ["山田", "太郎", "佐藤", "サトウ", "鈴木", "見和", "2-1-1", "東1-2-3", "ガスト"]:
+        assert leaked not in blob, leaked
+    assert out[0]["cust"] == "顧客#1" and out[1]["cust"] == "顧客#2"
+    assert out[1]["addr"] == "栃木県宇都宮市"
+    assert "顧客#1様" in out[1]["move"]
+    assert "お客様Zoom面談" in out[1]["conflict"]
+    # 元のリストは書き換えない
+    assert appts[0]["cust"] == "山田 太郎"
+
+
+def test_published_page_has_no_customer_names_or_street_addresses():
+    """index.html は GitHub Pages で誰でも見られる。顧客名は顧客#n、住所は市区町村まで。"""
+    html = HTML.read_text(encoding="utf-8")
+    data = json.loads(re.search(r"const APPTS = (\[.*?\]);\n", html, re.S).group(1))
+    assert data, "アポ一覧が空"
+    for a in data:
+        assert re.fullmatch(r"顧客#\d+", a["cust"]), a["cust"]
+        assert not re.search(r"\d+-\d+", a["addr"]), a["addr"]
+    # 敬称つきの名前は「顧客#n様」「お客様」以外に残っていない
+    others = {m for m in re.findall(r"([^\s\"(（:：｜|、/]{1,8})様", html)
+              if not re.fullmatch(r"(.*顧客#\d+|お客)", m)}
+    assert not others, others
+
+
+def test_build_script_anonymizes_before_embedding():
+    build = BUILD.read_text(encoding="utf-8")
+    assert "anonymize_appts(" in build
+    assert 'appts_json = Path("work/closer-fair/appts_export.json")' not in build

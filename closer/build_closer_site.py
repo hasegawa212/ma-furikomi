@@ -1,7 +1,14 @@
 import json
 from pathlib import Path
 
-appts_json = Path("work/closer-fair/appts_export.json").read_text(encoding="utf-8").strip()
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from anonymize import anonymize_appts  # noqa: E402
+
+# 公開ページなので、顧客の実名と詳しい住所は必ず外してから埋め込む
+_raw_appts = json.loads(Path("work/closer-fair/appts_export.json").read_text(encoding="utf-8"))
+appts_json = json.dumps(anonymize_appts(_raw_appts), ensure_ascii=False, indent=2)
 
 # 12/1〜12/8 単独（担当のみ）と同行（同行のみ）＋代表直決 実測集計
 dec_summary = {
