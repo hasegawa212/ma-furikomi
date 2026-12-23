@@ -1913,6 +1913,7 @@ function renderBoard(){
     if(r.pdf) acts.push('<a class="btn small ghost" href="'+esc(r.pdf)+'" target="_blank" rel="noopener">📄 請求書</a>');
     if(r.kokubo!=='OK') acts.push('<button class="btn small ok" data-id="'+esc(r.id)+'" data-act="kokubo">✅ 確認OK</button>');
     acts.push('<button class="btn small ghost" data-id="'+esc(r.id)+'" data-act="kokubo_ng">↩︎ 差戻し</button>');
+    if(r.dup>0) acts.push('<button class="btn small ghost" data-id="'+esc(r.id)+'" data-act="cancel">🗑 重複を取消</button>');
     if((r.type==='手付金'||r.type==='残代金'||r.type==='キャッシュバック') && r.ceo!=='承認OK') acts.push('<button class="btn small gold" data-id="'+esc(r.id)+'" data-act="ceo">👑 代表承認OK</button>');
     if(r.judge==='振込OK') acts.push('<button class="btn small paid" data-id="'+esc(r.id)+'" data-act="paid">💸 振込完了（明細を貼る）</button>');
     return '<div class="board-item '+cls+'">' +
@@ -2071,15 +2072,15 @@ function runDepositAction(btn){
 function doAction(btn){
   var id=btn.dataset.id, act=btn.dataset.act;
   if(act==='paid'){ openPaid(id, btn); return; }
-  var label={kokubo:'小久保 確認OK',kokubo_ng:'差戻し',ceo:'代表 承認OK'}[act]||act;
-  var extra = act==='kokubo' ? '\n\n確認OKとして記録し、Slackの依頼投稿に :確認: スタンプを付けます。' : '';
+  var label={kokubo:'小久保 確認OK',kokubo_ng:'差戻し',ceo:'代表 承認OK',cancel:'重複を取消'}[act]||act;
+  var extra = act==='kokubo' ? '\n\n確認OKとして記録し、Slackの依頼投稿に :確認: スタンプを付けます。' : (act==='cancel' ? '\n\nこの依頼を「取消」にします（台帳には履歴が残ります）。同じ請求のもう片方が振込完了しているときだけ押してください。' : '');
   if(!confirm(id+' を「'+label+'」で処理します。よろしいですか?'+extra)) return;
   runBoardAction(btn, id, act);
 }
 
 function runBoardAction(btn, id, act){
   btn.disabled=true; var before=btn.textContent; btn.textContent='処理中…';
-  gasCall('boardAction', { id:id, act:act, note:'' }).then(function(res){
+  gasCall('boardAction', { id:id, act:act, note:(act==='cancel' ? '重複のため取消' : '') }).then(function(res){
     if(!res || !res.ok){
       alert('処理できませんでした：'+esc(res&&res.message?res.message:''));
       btn.disabled=false; btn.textContent=before; return;
