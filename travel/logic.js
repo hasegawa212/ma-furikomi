@@ -258,7 +258,7 @@
     return 'e' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
   }
 
-  /* 2つの旅行データを統合（同じIDの支払いは更新日時が新しい方を採用） */
+  /* 2つの旅行データを統合（同じIDの支払いは更新日時が新しい方を採用、削除済みIDは復活させない） */
   function mergeTrips(base, incoming) {
     var merged = JSON.parse(JSON.stringify(base));
     merged.trips = merged.trips || {};
@@ -266,14 +266,22 @@
     Object.keys(incoming.trips || {}).forEach(function (tid) {
       var src = incoming.trips[tid];
       if (!merged.trips[tid]) {
-        merged.trips[tid] = src;
-        added += (src.entries || []).length;
+        merged.trips[tid] = JSON.parse(JSON.stringify(src));
+        var del0 = {};
+        (merged.trips[tid].deletedIds || []).forEach(function (id) { del0[id] = true; });
+        merged.trips[tid].entries = (merged.trips[tid].entries || []).filter(function (e) { return e && !del0[e.id]; });
+        added += merged.trips[tid].entries.length;
         return;
       }
       var dst = merged.trips[tid];
+      var delMap = {};
+      (dst.deletedIds || []).concat(src.deletedIds || []).forEach(function (id) { if (id) delMap[id] = true; });
+      dst.deletedIds = Object.keys(delMap);
+
       var byId = {};
       (dst.entries || []).forEach(function (e, idx) { byId[e.id] = idx; });
       (src.entries || []).forEach(function (e) {
+        if (!e || !e.id || delMap[e.id]) return;
         if (byId[e.id] === undefined) {
           dst.entries.push(e);
           byId[e.id] = dst.entries.length - 1;
@@ -285,8 +293,56 @@
           if (srcTs > curTs) dst.entries[byId[e.id]] = e;
         }
       });
+      dst.entries = (dst.entries || []).filter(function (e) { return e && !delMap[e.id]; });
+      if ((src.updatedAt || 0) > (dst.updatedAt || 0)) {
+        if (src.name) dst.name = src.name;
+        if (src.members && src.members.length === 2) dst.members = JSON.parse(JSON.stringify(src.members));
+        dst.updatedAt = src.updatedAt;
+      }
     });
     return { data: merged, added: added };
+  }
+
+  /* 旅1件の期間・合計・立て替えサマリを返す */
+  function tripSummary(trip) {
+    var t = trip || {};
+    var entries = t.entries || [];
+    var members = t.members || [{ name: 'あやちん' }, { name: 'レイミン' }];
+    var s = summarize(entries, members);
+    var dates = entries.map(function (e) { return e && e.date ? String(e.date) : ''; }).filter(Boolean).sort();
+    var period = '';
+    if (dates.length) {
+      var d0 = dates[0], d1 = dates[dates.length - 1];
+      if (d0 === d1) {
+        period = d0.replace(/-/g, '/');
+      } else if (d0.slice(0, 4) === d1.slice(0, 4)) {
+        period = d0.replace(/-/g, '/') + ' 〜 ' + d1.slice(5).replace(/-/g, '/');
+      } else {
+        period = d0.replace(/-/g, '/') + ' 〜 ' + d1.replace(/-/g, '/');
+      }
+    } else if (t.createdAt) {
+      var dt = new Date(t.createdAt);
+      if (!isNaN(dt.getTime())) {
+        period = dt.getFullYear() + '/' + String(dt.getMonth() + 1).padStart(2, '0') + '/' + String(dt.getDate()).padStart(2, '0') + ' 作成';
+      }
+    }
+    if (!period) period = '日付未設定';
+
+    var settleText = 'まだ記録なし';
+    if (s.count > 0) {
+      settleText = s.settle.required
+        ? (s.settle.fromName + ' → ' + s.settle.toName + ' ' + yenLabel(s.settle.amount))
+        : '精算なし';
+    }
+    return {
+      period: period,
+      total: s.total,
+      count: s.count,
+      settleText: settleText,
+      settle: s.settle,
+      paid: s.paid,
+      burden: s.burden
+    };
   }
 
   var api = {
@@ -299,6 +355,7 @@
     yen: yen,
     entryYen: entryYen,
     summarize: summarize,
+    tripSummary: tripSummary,
     formatNumber: formatNumber,
     money: money,
     yenLabel: yenLabel,

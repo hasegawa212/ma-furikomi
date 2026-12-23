@@ -215,9 +215,15 @@
     width:100%;height:50px;border:0;border-radius:14px;background:var(--fill);color:var(--text);
     font-size:14.5px;font-weight:600;cursor:pointer;margin-top:9px;display:flex;align-items:center;justify-content:center;gap:7px;
   }
-  .trip-item{display:flex;align-items:center;gap:10px;padding:13px 0;background:none;border:0;width:100%;text-align:left;cursor:pointer;font-size:15px}
+  .trip-item{display:flex;align-items:flex-start;gap:10px;padding:13px 0;background:none;border:0;border-bottom:1px solid var(--line);width:100%;text-align:left;cursor:pointer;font-size:15px}
+  .trip-item:last-of-type{border-bottom:0}
   .trip-item.on{font-weight:700}
-  .trip-item .tick{color:var(--key);width:20px;display:flex;justify-content:center}
+  .trip-item .tick{color:var(--key);width:20px;display:flex;justify-content:center;margin-top:2px;flex:none}
+  .trip-meta{font-size:11.5px;color:var(--quiet);font-weight:500;margin-top:2px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .trip-sub{font-size:12px;color:var(--quiet);font-weight:400;margin-top:3px;line-height:1.45}
+  .trip-amt{text-align:right;flex:none;font-size:13.5px;font-weight:700;color:var(--text)}
+  .sheet-head .sheet-back{width:auto;padding:0 12px;gap:4px;font-size:13.5px;font-weight:700;color:var(--text)}
+  .grip{cursor:pointer}
   .toast{
     position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,10px);
     background:#2A1C24;color:#fff;font-size:13.5px;padding:11px 16px;border-radius:999px;opacity:0;pointer-events:none;
@@ -241,6 +247,7 @@
     <symbol id="g-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="g-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
     <symbol id="g-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="g-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
     <symbol id="g-check" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></symbol>
     <symbol id="g-link" viewBox="0 0 24 24"><path d="M10 13a4 4 0 0 0 5.7 0l2.3-2.3a4 4 0 0 0-5.7-5.7L11 6.3M14 11a4 4 0 0 0-5.7 0L6 13.3a4 4 0 0 0 5.7 5.7l1.3-1.3"/></symbol>
     <symbol id="g-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></symbol>
@@ -253,8 +260,11 @@
 <div class="wrap">
   <header>
     <button class="trip-name" id="tripBtn" aria-label="旅行を切り替える">
-      <span id="tripTitle">旅の割り勘</span>
-      <svg class="ico" style="width:18px;height:18px;color:var(--faint)" aria-hidden="true"><use href="#g-chev"/></svg>
+      <span style="min-width:0;text-align:left">
+        <span id="tripTitle" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">旅の割り勘</span>
+        <span class="trip-meta" id="tripMeta"></span>
+      </span>
+      <svg class="ico" style="width:18px;height:18px;color:var(--faint);flex:none" aria-hidden="true"><use href="#g-chev"/></svg>
     </button>
     <button class="icon-btn" id="shareBtn" aria-label="2人で共有" title="2人で共有" style="width:auto;padding:0 12px;gap:5px;font-size:13px;font-weight:700;color:var(--key)">
       <svg class="ico" style="width:17px;height:17px" aria-hidden="true"><use href="#g-share"/></svg><span>共有</span>
@@ -288,9 +298,10 @@
 
 <!-- 支払い入力シート -->
 <div class="sheet" id="entrySheet" role="dialog" aria-modal="true" aria-labelledby="entrySheetTitle">
-  <div class="grip"></div>
+  <div class="grip" data-close-sheet="1"></div>
   <div class="sheet-inner">
     <div class="sheet-head">
+      <button id="backEntry" class="sheet-back" aria-label="戻る"><svg class="ico" style="width:18px;height:18px" aria-hidden="true"><use href="#g-back"/></svg><span>戻る</span></button>
       <h3 id="entrySheetTitle">支払いを追加</h3>
       <button id="closeEntry" aria-label="閉じる"><svg class="ico" aria-hidden="true"><use href="#g-close"/></svg></button>
     </div>
@@ -345,9 +356,10 @@
 
 <!-- 設定シート -->
 <div class="sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-  <div class="grip"></div>
+  <div class="grip" data-close-sheet="1"></div>
   <div class="sheet-inner">
     <div class="sheet-head">
+      <button id="backSettings" class="sheet-back" aria-label="戻る"><svg class="ico" style="width:18px;height:18px" aria-hidden="true"><use href="#g-back"/></svg><span>戻る</span></button>
       <h3 id="settingsTitle">設定</h3>
       <button id="closeSettings" aria-label="閉じる"><svg class="ico" aria-hidden="true"><use href="#g-close"/></svg></button>
     </div>
@@ -383,9 +395,10 @@
 
 <!-- 使い方シート -->
 <div class="sheet" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-  <div class="grip"></div>
+  <div class="grip" data-close-sheet="1"></div>
   <div class="sheet-inner">
     <div class="sheet-head">
+      <button id="backHelp" class="sheet-back" aria-label="戻る"><svg class="ico" style="width:18px;height:18px" aria-hidden="true"><use href="#g-back"/></svg><span>戻る</span></button>
       <h3 id="helpTitle">使い方</h3>
       <button id="closeHelp" aria-label="閉じる"><svg class="ico" aria-hidden="true"><use href="#g-close"/></svg></button>
     </div>
@@ -424,20 +437,21 @@
 
 <!-- 旅行リストシート -->
 <div class="sheet" id="tripSheet" role="dialog" aria-modal="true" aria-labelledby="tripSheetTitle">
-  <div class="grip"></div>
+  <div class="grip" data-close-sheet="1"></div>
   <div class="sheet-inner">
     <div class="sheet-head">
+      <button id="backTrip" class="sheet-back" aria-label="戻る"><svg class="ico" style="width:18px;height:18px" aria-hidden="true"><use href="#g-back"/></svg><span>戻る</span></button>
       <h3 id="tripSheetTitle">旅行</h3>
       <button id="closeTrip" aria-label="閉じる"><svg class="ico" aria-hidden="true"><use href="#g-close"/></svg></button>
     </div>
     <div id="tripList"></div>
-    <button class="setting-btn" id="btnNewTrip"><svg class="ico" style="width:18px;height:18px" aria-hidden="true"><use href="#g-plus"/></svg>新しい旅行をはじめる</button>
+    <button class="setting-btn" id="btnNewTrip" style="display:none"><svg class="ico" style="width:18px;height:18px" aria-hidden="true"><use href="#g-plus"/></svg>新しい旅行をはじめる</button>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
-<script src="logic.js?v=20261223b"></script>
-<script src="app.js?v=20261223b"></script>
+<script src="logic.js?v=20261223c"></script>
+<script src="app.js?v=20261223c"></script>
 </body>
 </html>

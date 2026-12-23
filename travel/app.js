@@ -3,9 +3,11 @@
   'use strict';
   var TS = window.TravelSplit;
   var STORE_KEY = 'travelSplitState_v1';
+  var CLOUD_URL = 'https://script.google.com/macros/s/AKfycbyMsqXKFDlbmyQjai5ELaMKOeXwrQG1kf_yv21EjSwPIzVogYj5uUnT25J3LmIiI88J/exec';
 
   var DEFAULT_NAMES = ['あやちん', 'レイミン'];
   var $ = function (id) { return document.getElementById(id); };
+  var syncStatus = 'idle'; // idle | syncing | saved | offline
 
   function isoDate(d) {
     var dt = d || new Date();
@@ -49,12 +51,82 @@
     }
   }
 
-  function saveState() {
+  function saveState(skipCloud) {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(state));
     } catch (e) {
       toast('保存できませんでした');
     }
+    if (!skipCloud) pushToCloud();
+  }
+
+  function updateTripMeta() {
+    var trip = state2();
+    var info = TS.tripSummary(trip);
+    var parts = [];
+    if (info.period) parts.push(info.period);
+    parts.push(info.count + '件');
+    if (syncStatus === 'saved') parts.push('永久保存済み');
+    else if (syncStatus === 'syncing') parts.push('保存中…');
+    else if (syncStatus === 'offline') parts.push('端末保存');
+    var el = $('tripMeta');
+    if (el) el.textContent = parts.join(' ・ ');
+  }
+
+  function syncFromCloud() {
+    if (!CLOUD_URL || typeof fetch !== 'function') return;
+    syncStatus = 'syncing';
+    updateTripMeta();
+    fetch(CLOUD_URL + '?action=load').then(function (res) {
+      if (!res.ok) throw new Error('cloud');
+      return res.json();
+    }).then(function (json) {
+      if (json && json.ok && json.trips && Object.keys(json.trips).length) {
+        var res = TS.mergeTrips({ trips: state.trips }, { trips: json.trips });
+        state.trips = res.data.trips;
+        // いまの旅が空で、クラウドに別の旅があるときは最新の旅を開く
+        var cur = state2();
+        if (cur && !(cur.entries || []).length) {
+          var withEntries = Object.keys(state.trips).filter(function (id) { return (state.trips[id].entries || []).length > 0; });
+          if (withEntries.length) {
+            withEntries.sort(function (a, b) { return (state.trips[b].updatedAt || state.trips[b].createdAt || 0) - (state.trips[a].updatedAt || state.trips[a].createdAt || 0); });
+            state.activeTripId = withEntries[0];
+          }
+        }
+        saveState(true);
+        render();
+      }
+      syncStatus = 'saved';
+      updateTripMeta();
+    }).catch(function () {
+      syncStatus = 'offline';
+      updateTripMeta();
+    });
+  }
+
+  function pushToCloud() {
+    if (!CLOUD_URL || typeof fetch !== 'function') return;
+    syncStatus = 'syncing';
+    updateTripMeta();
+    fetch(CLOUD_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'sync', trips: state.trips })
+    }).then(function (res) {
+      if (!res.ok) throw new Error('cloud');
+      return res.json();
+    }).then(function (json) {
+      if (json && json.ok && json.trips) {
+        var res = TS.mergeTrips({ trips: state.trips }, { trips: json.trips });
+        state.trips = res.data.trips;
+        saveState(true);
+      }
+      syncStatus = 'saved';
+      updateTripMeta();
+    }).catch(function () {
+      syncStatus = 'offline';
+      updateTripMeta();
+    });
   }
 
   var state = loadState();
@@ -86,6 +158,7 @@
     var s = TS.summarize(trip.entries, trip.members);
 
     $('tripTitle').textContent = trip.name;
+    updateTripMeta();
 
     // ヒーロー
     if (s.count === 0) {
@@ -206,18 +279,25 @@
   function renderTripList() {
     var list = $('tripList');
     var ids = Object.keys(state.trips).sort(function (x, y) {
-      return (state.trips[y].createdAt || 0) - (state.trips[x].createdAt || 0);
+      return (state.trips[y].updatedAt || state.trips[y].createdAt || 0) - (state.trips[x].updatedAt || state.trips[x].createdAt || 0);
     });
     list.innerHTML = ids.map(function (id) {
       var t = state.trips[id];
       var on = id === state.activeTripId;
-      var n = (t.entries || []).length;
+      var info = TS.tripSummary(t);
+      var subParts = [];
+      subParts.push(info.period || '日付なし');
+      subParts.push(info.count + '件');
+      subParts.push(info.settleText);
       return '<button class="trip-item' + (on ? ' on' : '') + '" data-trip="' + id + '">' +
         '<span class="tick">' + (on ? '<svg class="ico" style="width:18px;height:18px" aria-hidden="true"><use href="#g-check"/></svg>' : '') + '</span>' +
-        '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(t.name) + '</span>' +
-        '<span style="font-size:12px;color:var(--quiet)">' + n + '件</span></button>';
+        '<span style="flex:1;min-width:0">' +
+          '<span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(t.name) + '</span>' +
+          '<span class="trip-sub">' + esc(subParts.join(' ・ ')) + '</span>' +
+        '</span>' +
+        '<span class="trip-amt">' + TS.yenLabel(info.total) + '</span></button>';
     }).join('') +
-      '<div class="field" style="margin-top:10px"><label style="display:block;font-size:12.5px;font-weight:700;color:var(--quiet);margin-bottom:7px">新しい旅行の名前</label>' +
+      '<div class="field" style="margin-top:14px"><label style="display:block;font-size:12.5px;font-weight:700;color:var(--quiet);margin-bottom:7px">新しい旅行の名前</label>' +
       '<input id="newTripName" type="text" placeholder="例）ソウルの旅" autocomplete="off"></div>' +
       '<button class="setting-btn" id="btnCreateTrip"><svg class="ico" style="width:18px;height:18px" aria-hidden="true"><use href="#g-plus"/></svg>この名前ではじめる</button>';
   }
@@ -230,19 +310,33 @@
     $(id).classList.add('open');
     $('scrim').classList.add('open');
     document.body.style.overflow = 'hidden';
+    if (history && history.pushState && (!history.state || history.state.sheet !== id)) {
+      try { history.pushState({ sheet: id }, '', location.href); } catch (e) {}
+    }
   }
-  function hideSheets() {
+  function hideSheets(fromPop) {
     if (openSheet) $(openSheet).classList.remove('open');
     openSheet = null;
     $('scrim').classList.remove('open');
     document.body.style.overflow = '';
+    if (!fromPop && history && history.state && history.state.sheet) {
+      try { history.replaceState(null, '', location.pathname + location.search + location.hash); } catch (e) {}
+    }
   }
-  $('scrim').addEventListener('click', hideSheets);
-  $('closeEntry').addEventListener('click', hideSheets);
-  $('closeSettings').addEventListener('click', hideSheets);
-  $('closeTrip').addEventListener('click', hideSheets);
-  $('closeHelp').addEventListener('click', hideSheets);
-  $('helpCloseBottom').addEventListener('click', hideSheets);
+  $('scrim').addEventListener('click', function () { hideSheets(false); });
+  ['closeEntry', 'backEntry', 'closeSettings', 'backSettings', 'closeTrip', 'backTrip', 'closeHelp', 'backHelp', 'helpCloseBottom'].forEach(function (id) {
+    var el = $(id);
+    if (el) el.addEventListener('click', function () { hideSheets(false); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-close-sheet]'), function (el) {
+    el.addEventListener('click', function () { hideSheets(false); });
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && openSheet) hideSheets(false);
+  });
+  window.addEventListener('popstate', function () {
+    if (openSheet) hideSheets(true);
+  });
   $('helpBtn').addEventListener('click', function () { showSheet('helpSheet'); });
 
   /* ---------- 支払いシート ---------- */
@@ -445,6 +539,7 @@
     } else {
       trip.entries.push(entry);
     }
+    trip.updatedAt = nowTs;
     saveState();
     hideSheets();
     render();
@@ -453,7 +548,11 @@
 
   function deleteEntry() {
     var trip = state2();
-    trip.entries = trip.entries.filter(function (e) { return e.id !== editing.entryId; });
+    var delId = editing.entryId;
+    trip.entries = trip.entries.filter(function (e) { return e.id !== delId; });
+    trip.deletedIds = trip.deletedIds || [];
+    if (delId && trip.deletedIds.indexOf(delId) < 0) trip.deletedIds.push(delId);
+    trip.updatedAt = Date.now();
     saveState();
     hideSheets();
     render();
@@ -685,4 +784,5 @@
   buildSelects();
   render();
   handleIncomingHash();
+  syncFromCloud();
 })();
