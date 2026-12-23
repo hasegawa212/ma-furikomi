@@ -1,0 +1,290 @@
+/* 旅の割り勘 - 計算ロジック（DOM非依存） */
+(function (root) {
+  'use strict';
+
+  var CURRENCIES = [
+    { code: 'JPY', symbol: '¥', name: '日本円', defaultRate: 1 },
+    { code: 'USD', symbol: '$', name: '米ドル', defaultRate: 150 },
+    { code: 'EUR', symbol: '€', name: 'ユーロ', defaultRate: 165 },
+    { code: 'GBP', symbol: '£', name: '英ポンド', defaultRate: 190 },
+    { code: 'KRW', symbol: '₩', name: '韓国ウォン', defaultRate: 0.105 },
+    { code: 'TWD', symbol: 'NT$', name: '台湾ドル', defaultRate: 4.7 },
+    { code: 'THB', symbol: '฿', name: 'タイバーツ', defaultRate: 4.3 },
+    { code: 'SGD', symbol: 'S$', name: 'シンガポールドル', defaultRate: 112 },
+    { code: 'AUD', symbol: 'A$', name: '豪ドル', defaultRate: 98 },
+    { code: 'VND', symbol: '₫', name: 'ベトナムドン', defaultRate: 0.006 },
+    { code: 'HKD', symbol: 'HK$', name: '香港ドル', defaultRate: 19 },
+    { code: 'CNY', symbol: '¥', name: '人民元', defaultRate: 21 }
+  ];
+
+  var CATEGORIES = [
+    { id: 'hotel', name: 'ホテル' },
+    { id: 'flight', name: '航空券' },
+    { id: 'food', name: '食事' },
+    { id: 'drink', name: 'お酒・ビール' },
+    { id: 'transport', name: '交通' },
+    { id: 'sight', name: '観光' },
+    { id: 'shopping', name: '買い物' },
+    { id: 'other', name: 'その他' }
+  ];
+
+  function currency(code) {
+    for (var i = 0; i < CURRENCIES.length; i++) {
+      if (CURRENCIES[i].code === code) return CURRENCIES[i];
+    }
+    return CURRENCIES[0];
+  }
+
+  function category(id) {
+    for (var i = 0; i < CATEGORIES.length; i++) {
+      if (CATEGORIES[i].id === id) return CATEGORIES[i];
+    }
+    return CATEGORIES[CATEGORIES.length - 1];
+  }
+
+  /* 円換算（小数はそのまま保持し、表示時に丸める） */
+  function toYen(amount, rate) {
+    var a = Number(amount);
+    var r = Number(rate);
+    if (!isFinite(a) || !isFinite(r)) return 0;
+    if (a < 0) a = 0;
+    if (r < 0) r = 0;
+    return Math.round(a * r * 100) / 100;
+  }
+
+  function yen(n) {
+    return Math.round(Number(n) || 0);
+  }
+
+  function shareRatio(entry) {
+    // share = メンバーA（1人目）の負担割合（%）
+    var s = Number(entry.share);
+    if (!isFinite(s)) s = 50;
+    if (s < 0) s = 0;
+    if (s > 100) s = 100;
+    return s;
+  }
+
+  function entryYen(entry) {
+    if (!entry) return 0;
+    var cur = currency(entry.cur || 'JPY');
+    var rate = entry.cur && entry.cur !== 'JPY' ? Number(entry.rate || 0) : 1;
+    if (entry.cur && entry.cur !== 'JPY' && !rate) rate = cur.defaultRate;
+    return toYen(entry.amount, rate);
+  }
+
+  function emptySummary(names) {
+    var a = (names && names[0]) || 'A';
+    var b = (names && names[1]) || 'B';
+    return {
+      total: 0,
+      paid: { a: 0, b: 0 },
+      burden: { a: 0, b: 0 },
+      diff: { a: 0, b: 0 },
+      count: 0,
+      byCategory: {},
+      settle: { required: false, from: null, to: null, amount: 0, fromName: '', toName: '' },
+      names: { a: a, b: b }
+    };
+  }
+
+  /* entries から合計・負担・精算額を求める */
+  function summarize(entries, members) {
+    var names = [members && members[0] ? members[0].name : 'A', members && members[1] ? members[1].name : 'B'];
+    var s = emptySummary(names);
+    entries = entries || [];
+    for (var i = 0; i < entries.length; i++) {
+      var e = entries[i];
+      var y = entryYen(e);
+      if (!y) continue;
+      var payer = e.payer === 'b' ? 'b' : 'a';
+      var ratio = shareRatio(e) / 100;
+      if (payer === 'a') s.paid.a += y; else s.paid.b += y;
+      s.burden.a += y * ratio;
+      s.burden.b += y * (1 - ratio);
+      s.total += y;
+      s.count += 1;
+      var cat = category(e.cat).id;
+      s.byCategory[cat] = (s.byCategory[cat] || 0) + y;
+    }
+    s.paid.a = yen(s.paid.a);
+    s.paid.b = yen(s.paid.b);
+    s.burden.a = yen(s.burden.a);
+    s.burden.b = yen(s.burden.b);
+    s.total = yen(s.total);
+    // 負担額の端数は合計に合わせて調整（1円ずれ防止）
+    if (s.burden.a + s.burden.b !== s.total) {
+      s.burden.b = s.total - s.burden.a;
+    }
+    s.diff.a = s.paid.a - s.burden.a;
+    s.diff.b = s.paid.b - s.burden.b;
+
+    if (s.total > 0) {
+      if (s.diff.a > 0) {
+        s.settle = { required: true, from: 'b', to: 'a', amount: s.diff.a, fromName: names[1], toName: names[0] };
+      } else if (s.diff.b > 0) {
+        s.settle = { required: true, from: 'a', to: 'b', amount: s.diff.b, fromName: names[0], toName: names[1] };
+      }
+    }
+    return s;
+  }
+
+  function formatNumber(v) {
+    var n = Number(v) || 0;
+    var neg = n < 0;
+    n = Math.abs(n);
+    var rounded = Math.round(n * 100) / 100;
+    var str = String(rounded);
+    var parts = str.split('.');
+    var intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    var out = parts[1] ? intPart + '.' + parts[1] : intPart;
+    return (neg ? '-' : '') + out;
+  }
+
+  function money(n, code) {
+    var cur = currency(code || 'JPY');
+    var v = Number(n) || 0;
+    var body = (code && code !== 'JPY') ? formatNumber(v) : formatNumber(yen(v));
+    return cur.symbol + body;
+  }
+
+  function yenLabel(n) {
+    return '¥' + formatNumber(yen(n));
+  }
+
+  function groupByDate(entries) {
+    var map = {};
+    var order = [];
+    (entries || []).forEach(function (e) {
+      var d = e.date || '';
+      if (!map[d]) { map[d] = { date: d, entries: [], total: 0 }; order.push(d); }
+      map[d].entries.push(e);
+      map[d].total += entryYen(e);
+    });
+    order.sort(function (x, y) { return x < y ? 1 : x > y ? -1 : 0; });
+    return order.map(function (d) {
+      var g = map[d];
+      g.total = yen(g.total);
+      g.entries.sort(function (x, y) { return (y.createdAt || 0) - (x.createdAt || 0); });
+      return g;
+    });
+  }
+
+  /* --- 共有用のエンコード（外部ライブラリ不要） --- */
+  var B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+
+  function utf8Bytes(str) {
+    var out = [];
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      if (c < 0x80) { out.push(c); }
+      else if (c < 0x800) { out.push(0xc0 | (c >> 6), 0x80 | (c & 63)); }
+      else if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {
+        var c2 = str.charCodeAt(i + 1);
+        if (c2 >= 0xdc00 && c2 <= 0xdfff) {
+          var cp = 0x10000 + ((c - 0xd800) << 10) + (c2 - 0xdc00);
+          out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 63), 0x80 | ((cp >> 6) & 63), 0x80 | (cp & 63));
+          i++;
+        } else { out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63)); }
+      } else { out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63)); }
+    }
+    return out;
+  }
+
+  function bytesUtf8(bytes) {
+    var out = '';
+    for (var i = 0; i < bytes.length; i++) {
+      var b = bytes[i];
+      if (b < 0x80) out += String.fromCharCode(b);
+      else if (b >= 0xc0 && b < 0xe0) { out += String.fromCharCode(((b & 31) << 6) | (bytes[++i] & 63)); }
+      else if (b >= 0xe0 && b < 0xf0) { out += String.fromCharCode(((b & 15) << 12) | ((bytes[++i] & 63) << 6) | (bytes[++i] & 63)); }
+      else if (b >= 0xf0) {
+        var cp = ((b & 7) << 18) | ((bytes[++i] & 63) << 12) | ((bytes[++i] & 63) << 6) | (bytes[++i] & 63);
+        cp -= 0x10000;
+        out += String.fromCharCode(0xd800 + (cp >> 10), 0xdc00 + (cp & 1023));
+      }
+    }
+    return out;
+  }
+
+  function encode(str) {
+    var bytes = utf8Bytes(str);
+    var out = '';
+    for (var i = 0; i < bytes.length; i += 3) {
+      var b0 = bytes[i], b1 = bytes[i + 1], b2 = bytes[i + 2];
+      out += B64.charAt(b0 >> 2);
+      out += B64.charAt(((b0 & 3) << 4) | ((b1 === undefined ? 0 : b1) >> 4));
+      if (b1 === undefined) break;
+      out += B64.charAt(((b1 & 15) << 2) | ((b2 === undefined ? 0 : b2) >> 6));
+      if (b2 === undefined) break;
+      out += B64.charAt(b2 & 63);
+    }
+    return out;
+  }
+
+  function decode(b64) {
+    var clean = String(b64 || '').replace(/[^A-Za-z0-9\-_]/g, '');
+    var bytes = [];
+    for (var i = 0; i < clean.length; i += 4) {
+      var n0 = B64.indexOf(clean.charAt(i));
+      var n1 = B64.indexOf(clean.charAt(i + 1));
+      var n2 = (i + 2 < clean.length) ? B64.indexOf(clean.charAt(i + 2)) : -1;
+      var n3 = (i + 3 < clean.length) ? B64.indexOf(clean.charAt(i + 3)) : -1;
+      if (n0 < 0) break;
+      bytes.push((n0 << 2) | (n1 >> 4));
+      if (n2 < 0) break;
+      bytes.push(((n1 & 15) << 4) | (n2 >> 2));
+      if (n3 < 0) break;
+      bytes.push(((n2 & 3) << 6) | n3);
+    }
+    return bytesUtf8(bytes);
+  }
+
+  function uid() {
+    return 'e' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+  }
+
+  /* 2つの旅行データを統合（同じIDの支払いは1件として扱う） */
+  function mergeTrips(base, incoming) {
+    var merged = JSON.parse(JSON.stringify(base));
+    merged.trips = merged.trips || {};
+    var added = 0;
+    Object.keys(incoming.trips || {}).forEach(function (tid) {
+      var src = incoming.trips[tid];
+      if (!merged.trips[tid]) {
+        merged.trips[tid] = src;
+        added += (src.entries || []).length;
+        return;
+      }
+      var dst = merged.trips[tid];
+      var ids = {};
+      (dst.entries || []).forEach(function (e) { ids[e.id] = true; });
+      (src.entries || []).forEach(function (e) {
+        if (!ids[e.id]) { dst.entries.push(e); ids[e.id] = true; added++; }
+      });
+    });
+    return { data: merged, added: added };
+  }
+
+  var api = {
+    CURRENCIES: CURRENCIES,
+    CATEGORIES: CATEGORIES,
+    currency: currency,
+    category: category,
+    toYen: toYen,
+    yen: yen,
+    entryYen: entryYen,
+    summarize: summarize,
+    formatNumber: formatNumber,
+    money: money,
+    yenLabel: yenLabel,
+    groupByDate: groupByDate,
+    encode: encode,
+    decode: decode,
+    uid: uid,
+    mergeTrips: mergeTrips
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.TravelSplit = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
