@@ -201,6 +201,12 @@
   .save:active{transform:scale(.99)}
   .danger{width:100%;height:48px;border:0;border-radius:14px;background:var(--fill);color:#B03A48;font-size:14.5px;font-weight:600;cursor:pointer;margin-top:10px}
   .hint{font-size:12px;color:var(--faint);margin-top:7px;line-height:1.6}
+  .help-step{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}
+  .help-step span{flex:none;width:26px;height:26px;border-radius:50%;background:var(--key);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  @media (prefers-color-scheme: dark){ .help-step span{color:#221E22} }
+  .help-step b{display:block;font-size:15px;line-height:1.5}
+  .help-step p{margin:2px 0 0;font-size:13px;line-height:1.65;color:var(--quiet)}
+  .help-h{font-size:13px;color:var(--quiet);margin:18px 0 6px;letter-spacing:.02em}
 
   .setting-row{display:flex;align-items:center;gap:10px;padding:11px 0}
   .setting-row .grow{flex:1;min-width:0;font-size:14.5px}
@@ -239,6 +245,7 @@
     <symbol id="g-link" viewBox="0 0 24 24"><path d="M10 13a4 4 0 0 0 5.7 0l2.3-2.3a4 4 0 0 0-5.7-5.7L11 6.3M14 11a4 4 0 0 0-5.7 0L6 13.3a4 4 0 0 0 5.7 5.7l1.3-1.3"/></symbol>
     <symbol id="g-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></symbol>
     <symbol id="g-upload" viewBox="0 0 24 24"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 19h14"/></symbol>
+    <symbol id="g-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.3 1-1.3 1.9M12 16.6h.01"/></symbol>
   </defs>
 </svg>
 
@@ -247,6 +254,9 @@
     <button class="trip-name" id="tripBtn" aria-label="旅行を切り替える">
       <span id="tripTitle">旅の割り勘</span>
       <svg class="ico" style="width:18px;height:18px;color:var(--faint)" aria-hidden="true"><use href="#g-chev"/></svg>
+    </button>
+    <button class="icon-btn" id="helpBtn" aria-label="使い方">
+      <svg class="ico" aria-hidden="true"><use href="#g-help"/></svg>
     </button>
     <button class="icon-btn" id="settingsBtn" aria-label="設定">
       <svg class="ico" aria-hidden="true"><use href="#g-gear"/></svg>
@@ -363,6 +373,47 @@
       <input id="importFile" type="file" accept="application/json,.json" style="display:none">
       <p class="hint">共有リンクを開くと、同じ旅行の記録をその端末に取り込めます。</p>
     </div>
+  </div>
+</div>
+
+<!-- 使い方シート -->
+<div class="sheet" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="grip"></div>
+  <div class="sheet-inner">
+    <div class="sheet-head">
+      <h3 id="helpTitle">使い方</h3>
+      <button id="closeHelp" aria-label="閉じる"><svg class="ico" aria-hidden="true"><use href="#g-close"/></svg></button>
+    </div>
+
+    <p style="margin:0 0 14px;font-size:15px;line-height:1.7;color:var(--text)">
+      旅行で立て替えたお金を記録して、最後に「どちらがいくら払うか」を出すアプリです。
+    </p>
+
+    <div class="help-step"><span>1</span><div><b>「＋ 支払いを追加」を押す</b><p>画面下の大きなボタンです。</p></div></div>
+    <div class="help-step"><span>2</span><div><b>金額を入れる</b><p>海外のお金なら、下の通貨を選んでレート（1ユーロ＝何円）を入れます。円にした金額がその場で出ます。</p></div></div>
+    <div class="help-step"><span>3</span><div><b>内容とカテゴリを選ぶ</b><p>例）「ホテル 2泊」。ホテル・航空券・食事・お酒・交通・観光・買い物・その他。</p></div></div>
+    <div class="help-step"><span>4</span><div><b>「支払った人」をタップ</b><p>お金を出したほうの名前を選びます。</p></div></div>
+    <div class="help-step"><span>5</span><div><b>負担の割合と日付を確かめる</b><p>ふつうは「半分ずつ」のままで大丈夫。割り勘でないときだけ「割合を変える」にします。</p></div></div>
+    <div class="help-step"><span>6</span><div><b>「保存する」を押す</b><p>上の大きな表示が、いまの精算額に変わります。</p></div></div>
+
+    <h4 class="help-h">見かた</h4>
+    <p class="hint" style="font-size:14px;line-height:1.7">
+      上の大きな表示：たとえば「レイミンさんが 彩香さんに ¥5,000 払う」なら、レイミンさんが彩香さんに5,000円わたせばおしまい。<br>
+      「払ったお金」「負担分」「差し引き」：誰がいくら出して、いくら負担するはずか。<br>
+      記録をタップすると、直したり削除したりできます。
+    </p>
+
+    <h4 class="help-h">ふたりで共有する</h4>
+    <p class="hint" style="font-size:14px;line-height:1.7">
+      右上の歯車 →「共有リンクをコピー」→ LINEなどで相手に送る。相手が開くと、同じ記録がその端末に入ります。
+    </p>
+
+    <h4 class="help-h">名前やレートを変える</h4>
+    <p class="hint" style="font-size:14px;line-height:1.7">
+      右上の歯車から。記録はこの端末に自動で保存されます。消えると困るときは「バックアップを保存」を。
+    </p>
+
+    <button class="save" id="helpCloseBottom">わかった</button>
   </div>
 </div>
 

@@ -235,6 +235,9 @@
   $('closeEntry').addEventListener('click', hideSheets);
   $('closeSettings').addEventListener('click', hideSheets);
   $('closeTrip').addEventListener('click', hideSheets);
+  $('closeHelp').addEventListener('click', hideSheets);
+  $('helpCloseBottom').addEventListener('click', hideSheets);
+  $('helpBtn').addEventListener('click', function () { showSheet('helpSheet'); });
 
   /* ---------- 支払いシート ---------- */
   function buildSelects() {
