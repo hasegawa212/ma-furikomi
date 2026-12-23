@@ -4,7 +4,7 @@
   var TS = window.TravelSplit;
   var STORE_KEY = 'travelSplitState_v1';
 
-  var DEFAULT_NAMES = ['彩香', 'レイミン'];
+  var DEFAULT_NAMES = ['あやちん', 'レイミン'];
   var $ = function (id) { return document.getElementById(id); };
 
   function isoDate(d) {
@@ -38,6 +38,11 @@
       if (!raw) return defaultState();
       var s = JSON.parse(raw);
       if (!s || !s.trips || !s.activeTripId || !s.trips[s.activeTripId]) return defaultState();
+      Object.keys(s.trips).forEach(function (k) {
+        var t = s.trips[k];
+        if (t && t.members && t.members[0] && t.members[0].name === '彩香') t.members[0].name = 'あやちん';
+        if (t && t.name === '彩香＆レイミンの旅行') t.name = 'あやちん＆レイミンの旅行';
+      });
       return s;
     } catch (e) {
       return defaultState();
