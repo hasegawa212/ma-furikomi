@@ -4,8 +4,8 @@
 
   var CURRENCIES = [
     { code: 'JPY', symbol: '¥', name: '日本円', defaultRate: 1 },
-    { code: 'USD', symbol: '$', name: '米ドル', defaultRate: 150 },
-    { code: 'EUR', symbol: '€', name: 'ユーロ', defaultRate: 165 },
+    { code: 'USD', symbol: '$', name: '米ドル', defaultRate: 162 },
+    { code: 'EUR', symbol: '€', name: 'ユーロ', defaultRate: 173 },
     { code: 'GBP', symbol: '£', name: '英ポンド', defaultRate: 190 },
     { code: 'KRW', symbol: '₩', name: '韓国ウォン', defaultRate: 0.105 },
     { code: 'TWD', symbol: 'NT$', name: '台湾ドル', defaultRate: 4.7 },
@@ -42,23 +42,37 @@
     return CATEGORIES[CATEGORIES.length - 1];
   }
 
-  /* 円換算（小数はそのまま保持し、表示時に丸める） */
+  /* 全角数字・カンマを半角数値に変換 */
+  function toNumber(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : 0;
+    var s = String(v == null ? '' : v)
+      .replace(/[０-９]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); })
+      .replace(/[．。]/g, '.')
+      .replace(/[，、,]/g, '')
+      .trim();
+    if (!s) return 0;
+    var n = Number(s);
+    return isFinite(n) ? n : 0;
+  }
+
+  /* 円換算（1円単位で確定し、明細・日別・カテゴリ・合計が1円もズレないようにする） */
   function toYen(amount, rate) {
-    var a = Number(amount);
-    var r = Number(rate);
+    var a = toNumber(amount);
+    var r = toNumber(rate);
     if (!isFinite(a) || !isFinite(r)) return 0;
     if (a < 0) a = 0;
     if (r < 0) r = 0;
-    return Math.round(a * r * 100) / 100;
+    return Math.round(a * r);
   }
 
   function yen(n) {
-    return Math.round(Number(n) || 0);
+    return Math.round(toNumber(n));
   }
 
   function shareRatio(entry) {
     // share = メンバーA（1人目）の負担割合（%）
-    var s = Number(entry.share);
+    if (!entry || entry.share == null || entry.share === '') return 50;
+    var s = toNumber(entry.share);
     if (!isFinite(s)) s = 50;
     if (s < 0) s = 0;
     if (s > 100) s = 100;
@@ -68,7 +82,7 @@
   function entryYen(entry) {
     if (!entry) return 0;
     var cur = currency(entry.cur || 'JPY');
-    var rate = entry.cur && entry.cur !== 'JPY' ? Number(entry.rate || 0) : 1;
+    var rate = entry.cur && entry.cur !== 'JPY' ? toNumber(entry.rate || 0) : 1;
     if (entry.cur && entry.cur !== 'JPY' && !rate) rate = cur.defaultRate;
     return toYen(entry.amount, rate);
   }
@@ -244,7 +258,7 @@
     return 'e' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
   }
 
-  /* 2つの旅行データを統合（同じIDの支払いは1件として扱う） */
+  /* 2つの旅行データを統合（同じIDの支払いは更新日時が新しい方を採用） */
   function mergeTrips(base, incoming) {
     var merged = JSON.parse(JSON.stringify(base));
     merged.trips = merged.trips || {};
@@ -257,10 +271,19 @@
         return;
       }
       var dst = merged.trips[tid];
-      var ids = {};
-      (dst.entries || []).forEach(function (e) { ids[e.id] = true; });
+      var byId = {};
+      (dst.entries || []).forEach(function (e, idx) { byId[e.id] = idx; });
       (src.entries || []).forEach(function (e) {
-        if (!ids[e.id]) { dst.entries.push(e); ids[e.id] = true; added++; }
+        if (byId[e.id] === undefined) {
+          dst.entries.push(e);
+          byId[e.id] = dst.entries.length - 1;
+          added++;
+        } else {
+          var cur = dst.entries[byId[e.id]];
+          var srcTs = e.updatedAt || e.createdAt || 0;
+          var curTs = cur.updatedAt || cur.createdAt || 0;
+          if (srcTs > curTs) dst.entries[byId[e.id]] = e;
+        }
       });
     });
     return { data: merged, added: added };
@@ -271,6 +294,7 @@
     CATEGORIES: CATEGORIES,
     currency: currency,
     category: category,
+    toNumber: toNumber,
     toYen: toYen,
     yen: yen,
     entryYen: entryYen,

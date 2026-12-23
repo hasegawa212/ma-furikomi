@@ -246,6 +246,7 @@
     <symbol id="g-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></symbol>
     <symbol id="g-upload" viewBox="0 0 24 24"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 19h14"/></symbol>
     <symbol id="g-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.3 1-1.3 1.9M12 16.6h.01"/></symbol>
+    <symbol id="g-share" viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></symbol>
   </defs>
 </svg>
 
@@ -254,6 +255,9 @@
     <button class="trip-name" id="tripBtn" aria-label="旅行を切り替える">
       <span id="tripTitle">旅の割り勘</span>
       <svg class="ico" style="width:18px;height:18px;color:var(--faint)" aria-hidden="true"><use href="#g-chev"/></svg>
+    </button>
+    <button class="icon-btn" id="shareBtn" aria-label="2人で共有" title="2人で共有" style="width:auto;padding:0 12px;gap:5px;font-size:13px;font-weight:700;color:var(--key)">
+      <svg class="ico" style="width:17px;height:17px" aria-hidden="true"><use href="#g-share"/></svg><span>共有</span>
     </button>
     <button class="icon-btn" id="helpBtn" aria-label="使い方">
       <svg class="ico" aria-hidden="true"><use href="#g-help"/></svg>
@@ -293,13 +297,14 @@
 
     <div class="field">
       <label for="fAmount">金額</label>
+      <div class="seg" id="fCurQuick" style="margin-bottom:10px"></div>
       <div class="amount-wrap">
         <span class="cur" id="fCurSymbol">¥</span>
         <input id="fAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="金額">
       </div>
-      <div class="row2" style="margin-top:10px">
+      <div class="row2" id="fCurDetailRow" style="margin-top:10px">
         <select id="fCur" aria-label="通貨"></select>
-        <input id="fRate" type="text" inputmode="decimal" placeholder="レート" aria-label="円へのレート" style="display:none">
+        <input id="fRate" type="text" inputmode="decimal" placeholder="レート（円）" aria-label="円へのレート" style="display:none">
       </div>
       <p class="hint" id="fYenHint"></p>
     </div>

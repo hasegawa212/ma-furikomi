@@ -149,7 +149,8 @@
           var name = cat.name;
           var title = e.title ? e.title : cat.name;
           var payerName = trip.members[e.payer === 'b' ? 1 : 0] ? trip.members[e.payer === 'b' ? 1 : 0].name : '';
-          var shareTxt = (Number(e.share || 50) === 50) ? '折半' : (esc(trip.members[0].name) + ' ' + e.share + '%');
+          var shareNum = e.share == null ? 50 : Number(e.share);
+          var shareTxt = (shareNum === 50) ? '折半' : (esc(trip.members[0].name) + ' ' + shareNum + '%');
           var yen = TS.entryYen(e);
           var amt = (e.cur && e.cur !== 'JPY') ? TS.yenLabel(yen) : TS.yenLabel(yen);
           var sub = payerName + 'さんが支払い・' + shareTxt;
@@ -255,14 +256,24 @@
     var trip = state2();
     var aName = trip.members[0].name, bName = trip.members[1].name;
 
+    // 通貨クイック切替（日本円・ユーロ・米ドル）
+    var curCode = editing.cur || 'JPY';
+    $('fCurQuick').innerHTML = [
+      { code: 'JPY', label: '¥ 日本円' },
+      { code: 'EUR', label: '€ ユーロ' },
+      { code: 'USD', label: '$ 米ドル' }
+    ].map(function (q) {
+      return '<button type="button" data-qcur="' + q.code + '" class="' + (curCode === q.code ? 'on' : '') + '">' + q.label + '</button>';
+    }).join('');
+
     // 通貨
-    $('fCur').value = editing.cur || 'JPY';
-    var curDef = TS.currency(editing.cur || 'JPY');
+    $('fCur').value = curCode;
+    var curDef = TS.currency(curCode);
     $('fCurSymbol').textContent = curDef.symbol;
-    var isForeign = (editing.cur || 'JPY') !== 'JPY';
+    var isForeign = curCode !== 'JPY';
     $('fRate').style.display = isForeign ? '' : 'none';
     if (isForeign) {
-      var r = (trip.rates && trip.rates[editing.cur]) || curDef.defaultRate;
+      var r = (trip.rates && trip.rates[curCode]) || curDef.defaultRate;
       if (!$('fRate').value) $('fRate').value = r;
     }
     updateYenHint();
@@ -292,20 +303,56 @@
     $('fShareB').value = 100 - Number(editing.shareA || 0);
 
     if (!$('fDate').value) $('fDate').value = isoDate();
+    if (isForeign && !editing.entryId && !editing.manualRate) {
+      fetchRateForDate(curCode, $('fDate').value);
+    }
+  }
+
+  var rateCache = {};
+  function fetchRateForDate(cur, date) {
+    if (!cur || cur === 'JPY' || typeof fetch !== 'function') return;
+    var d = date || isoDate();
+    var key = cur + '_' + d;
+    if (rateCache[key]) {
+      if ($('fCur').value === cur && !editing.manualRate) {
+        $('fRate').value = rateCache[key].rate;
+        editing.rateDate = rateCache[key].date;
+        updateYenHint();
+      }
+      return;
+    }
+    var url = 'https://api.frankfurter.dev/v1/' + encodeURIComponent(d) + '?base=' + encodeURIComponent(cur) + '&symbols=JPY';
+    fetch(url).then(function (res) {
+      if (!res.ok) throw new Error('fx');
+      return res.json();
+    }).then(function (json) {
+      var r = json && json.rates && json.rates.JPY;
+      if (!r || !isFinite(r)) return;
+      var rounded = Math.round(r * 100) / 100;
+      rateCache[key] = { rate: rounded, date: json.date || d };
+      if ($('fCur').value === cur && !editing.manualRate) {
+        $('fRate').value = rounded;
+        editing.rateDate = rateCache[key].date;
+        updateYenHint();
+      }
+    }).catch(function () {
+      // オフラインや未対応通貨時は目安レートをそのまま使う
+    });
   }
 
   function updateYenHint() {
-    var amt = Number($('fAmount').value.replace(/,/g, ''));
+    var amt = TS.toNumber($('fAmount').value);
     var cur = $('fCur').value || 'JPY';
     var hint = $('fYenHint');
     if (cur === 'JPY') {
       hint.textContent = '';
       return;
     }
-    var rate = Number($('fRate').value) || 0;
-    if (!rate) { hint.textContent = 'レートを入れると円換算が出ます'; return; }
+    var rate = TS.toNumber($('fRate').value);
+    if (!rate) { hint.textContent = '1' + TS.currency(cur).name + '＝何円か入れると円換算が出ます'; return; }
     var y = TS.toYen(amt || 0, rate);
-    hint.textContent = '円にすると 約 ' + TS.yenLabel(y);
+    var dateNote = editing.rateDate ? '（' + editing.rateDate + 'レート）' : '';
+    hint.textContent = '1 ' + cur + ' ＝ ' + rate + '円' + dateNote + ' → 約 ' + TS.yenLabel(y);
   }
 
   function openEntry(id) {
@@ -318,6 +365,7 @@
     $('fRate').value = '';
     $('fDate').value = isoDate();
     editing.cur = 'JPY'; editing.cat = 'food'; editing.payer = 'a'; editing.shareMode = 'half'; editing.shareA = 50;
+    editing.manualRate = false; editing.rateDate = '';
 
     if (id) {
       var e = trip.entries.filter(function (x) { return x.id === id; })[0];
@@ -327,8 +375,9 @@
         editing.cur = e.cur || 'JPY';
         editing.cat = e.cat || 'other';
         editing.payer = e.payer === 'b' ? 'b' : 'a';
-        editing.shareMode = Number(e.share || 50) === 50 ? 'half' : 'custom';
-        editing.shareA = Number(e.share || 50);
+        var sh = e.share == null ? 50 : Number(e.share);
+        editing.shareMode = sh === 50 ? 'half' : 'custom';
+        editing.shareA = sh;
         $('fRate').value = e.rate || '';
         $('fDate').value = e.date || isoDate();
       }
@@ -340,15 +389,15 @@
 
   function saveEntry() {
     var trip = state2();
-    var rawAmt = $('fAmount').value.replace(/,/g, '').trim();
-    var amt = Number(rawAmt);
+    var rawAmt = ($('fAmount').value || '').trim();
+    var amt = TS.toNumber(rawAmt);
     if (!rawAmt || !isFinite(amt) || amt <= 0) {
       toast('金額を入れてください');
       $('fAmount').focus();
       return;
     }
     var cur = $('fCur').value || 'JPY';
-    var rate = cur === 'JPY' ? 1 : Number($('fRate').value.replace(/,/g, ''));
+    var rate = cur === 'JPY' ? 1 : TS.toNumber($('fRate').value);
     if (cur !== 'JPY' && (!rate || rate <= 0)) {
       toast('レートを入れてください');
       $('fRate').focus();
@@ -360,11 +409,12 @@
 
     var share = 50;
     if (editing.shareMode === 'custom') {
-      share = Number($('fShareA').value);
+      share = TS.toNumber($('fShareA').value);
       if (!isFinite(share) || share < 0 || share > 100) { toast('割合は0〜100で入れてください'); return; }
     }
     var date = $('fDate').value || isoDate();
 
+    var nowTs = Date.now();
     var entry = {
       id: editing.entryId || newId('e'),
       amount: amt,
@@ -375,7 +425,8 @@
       share: share,
       title: title,
       date: date,
-      createdAt: Date.now()
+      createdAt: nowTs,
+      updatedAt: nowTs
     };
     if (cur !== 'JPY') {
       trip.rates = trip.rates || {};
@@ -439,12 +490,33 @@
     $('fShareB').value = 100 - v;
     editing.shareA = v;
   });
-  $('fCur').addEventListener('change', function () {
-    editing.cur = $('fCur').value;
+  $('fCurQuick').addEventListener('click', function (ev) {
+    var el = ev.target.closest('[data-qcur]');
+    if (!el) return;
+    editing.cur = el.getAttribute('data-qcur');
+    editing.manualRate = false;
+    editing.rateDate = '';
     $('fRate').value = '';
     renderEntryForm();
   });
-  $('fRate').addEventListener('input', updateYenHint);
+  $('fCur').addEventListener('change', function () {
+    editing.cur = $('fCur').value;
+    editing.manualRate = false;
+    editing.rateDate = '';
+    $('fRate').value = '';
+    renderEntryForm();
+  });
+  $('fDate').addEventListener('change', function () {
+    if ($('fCur').value !== 'JPY' && !editing.manualRate) {
+      editing.rateDate = '';
+      fetchRateForDate($('fCur').value, $('fDate').value);
+    }
+  });
+  $('fRate').addEventListener('input', function () {
+    editing.manualRate = true;
+    editing.rateDate = '';
+    updateYenHint();
+  });
   $('fAmount').addEventListener('input', updateYenHint);
   $('saveEntry').addEventListener('click', saveEntry);
   $('deleteEntry').addEventListener('click', deleteEntry);
@@ -476,7 +548,7 @@
     var el = ev.target.closest('[data-rate]');
     if (!el) return;
     var code = el.getAttribute('data-rate');
-    var v = Number(el.value);
+    var v = TS.toNumber(el.value);
     if (!isFinite(v) || v <= 0) { renderSettings(); return; }
     var trip = state2();
     trip.rates = trip.rates || {};
@@ -515,10 +587,26 @@
   });
 
   /* ---------- 共有・バックアップ ---------- */
-  function shareLink() {
+  function buildShareUrl() {
     var payload = JSON.stringify({ v: 1, trips: state.trips });
     var enc = TS.encode(payload);
-    var url = location.href.split('#')[0] + '#d=' + enc;
+    return location.href.split('#')[0] + '#d=' + enc;
+  }
+  function shareNow() {
+    var url = buildShareUrl();
+    var trip = state2();
+    if (navigator.share) {
+      navigator.share({
+        title: trip.name || '旅の割り勘',
+        text: trip.members[0].name + '＆' + trip.members[1].name + 'の割り勘記録（' + (trip.entries || []).length + '件）',
+        url: url
+      }).catch(function () {});
+      return;
+    }
+    shareLink();
+  }
+  function shareLink() {
+    var url = buildShareUrl();
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(function () { toast('共有リンクをコピーしました'); }, function () { fallbackCopy(url); });
     } else {
@@ -532,6 +620,7 @@
     try { document.execCommand('copy'); toast('共有リンクをコピーしました'); } catch (e) { toast('コピーできませんでした'); }
     document.body.removeChild(ta);
   }
+  $('shareBtn').addEventListener('click', shareNow);
   $('btnShareLink').addEventListener('click', shareLink);
 
   $('btnExport').addEventListener('click', function () {
