@@ -52,8 +52,6 @@
   .calc-val.neg{background:#FFF5F5;color:var(--red)}
   .calc-val.neutral{background:#F4F6F9;color:#1F242B}
   .calc-val.warn{background:#FFFBF0;color:#8A5A12}
-  /* 自動連動で手入力できない欄（BC間販売価格＝物件価格） */
-  input.auto-lock{background:#F1EEE7;color:#39414C;cursor:not-allowed;font-weight:700}
   .mini-btn{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 8px;font-size:11px;font-weight:700;cursor:pointer}
   .row.row-wide{flex-wrap:wrap}
   .row.row-wide>label{flex:1 1 100%;margin:0 0 3px}
@@ -102,7 +100,6 @@
   .slack-preview .sp-foot{color:#5A6370;font-size:11.5px;margin-top:7px;line-height:1.5}
   .slack-preview .sp-link{font-size:12px;color:#1264A3;margin-top:7px}
   /* v11.10 #17カードのプレビュー（左の縦帯＝決済前オレンジ／決済完了の緑） */
-  /* v11.11 04 BC間販売価格を「物件価格と同額の読み取り専用」に・04に不動産取得税を追加 */
   .slack-card{background:#fff;border:1px solid #DCE1E8;border-left:5px solid #F59E0B;border-radius:10px;padding:12px 14px;font-size:12.5px;line-height:1.6;color:#1F242B;word-break:break-word}
   .slack-card .sp-date{font-size:11.5px;font-weight:700;color:#33414F;background:#F2F5F9;border:1px solid #E1E7EF;border-radius:6px;padding:5px 8px;margin:0 0 9px}
   .slack-card .sp-head{font-size:17px;font-weight:800;line-height:1.3;margin:0 0 3px}
@@ -252,7 +249,7 @@
         <div class="row"><label>お客様名<span class="req-badge">必須</span></label><input id="customer" type="text" placeholder="例）山田 太郎"></div>
         <div class="row"><label>物件名・所在地</label><input id="propertyName" type="text" placeholder="例）熊谷市中央 中古戸建"></div>
         <div class="row"><label>物件種別</label><select id="propertyType"></select></div>
-        <div class="row"><label>購入方法（お客様）</label><select id="purchaseMethod"><option value="ローン併用">ローン併用</option><option value="現金物件（キャッシュ購入）">現金物件（キャッシュ購入）</option><option value="パック（他社提携銀行）">パック（他社提携銀行）</option></select></div>
+        <div class="row"><label>購入方法（お客様）</label><select id="purchaseMethod"><option value="ローン併用">ローン併用</option><option value="現金物件（キャッシュ購入）">現金物件（キャッシュ購入）</option></select></div>
         <div class="row"><label>担当営業</label><input id="staff" type="text" placeholder="例）武田"></div>
         <div class="row"><label>投稿者</label><input id="poster" type="text" list="posterList" placeholder="入力した人（例）坂本塁"><button type="button" class="mini-btn" id="posterSameStaff">担当と同じ</button></div>
         <datalist id="posterList"></datalist>
@@ -269,7 +266,7 @@
         <div class="row"><label>年収</label><input id="income" type="text" inputmode="numeric"><span class="unit">万円</span></div>
         <div class="row"><label>購入価格（建物）<span class="req-badge">必須</span></label><input id="building" type="text" inputmode="numeric"><span class="unit">万円</span></div>
         <div class="row"><label>土地</label><input id="land" type="text" inputmode="numeric"><span class="unit">万円</span></div>
-        <div class="row"><label>物件価格 小計（自動・BC間販売価格と同額）</label><div id="priceView" class="calc-val neutral">—</div></div>
+        <div class="row"><label>物件価格 小計（自動）</label><div id="priceView" class="calc-val neutral">—</div></div>
         <div class="row"><label>ローンが組める最長期間（自動）</label><div id="maxYearsView" class="calc-val neutral">—</div></div>
       </section>
 
@@ -358,45 +355,6 @@
         <div class="row"><label>取引形態</label>
           <select id="dealType"><option value="連携（仲介・提携ルート）">連携（仲介・提携ルート）</option><option value="自社買取（仕入れ）">自社買取（仕入れ）</option></select></div>
 
-        <div id="packBlock">
-          <div class="sub-head">《パック（他社提携銀行）の条件・紹介料（該当時）》</div>
-          <div class="row"><label>提携先・請求先会社名</label><input id="packPartner" type="text" placeholder="例）株式会社FGH"></div>
-          <div class="row"><label>提携銀行名（他社枠）</label><input id="packBank" type="text" placeholder="例）〇〇銀行（他社提携）"></div>
-          <div class="row"><label>業務委託手数料／紹介料（税込）</label><input id="packFee" type="text" inputmode="numeric" placeholder="例）300"><span class="unit">万円</span></div>
-          <div class="row"><label>税抜・消費税10%参考（自動）</label><div id="packFeeTaxView" class="calc-val neutral" style="font-size:12px">—</div></div>
-          <div class="row"><label>支払・入金予定日</label><input id="packPayDate" type="date"></div>
-          <div class="row"><label>覚書・請求書メモ</label><input id="packMemo" type="text" placeholder="例）顧客情報提供覚書締結／請求書No.MA-001"></div>
-          <div class="rule-note" id="packNote" style="display:none">パック（他社提携銀行）：当社から銀行へ出さず、他社様の提携銀行を使って進める案件です。AB間仕入れが空欄でも、上記の業務委託手数料（紹介料）から想定粗利を計算します。</div>
-        </div>
-
-        <div id="cashBlock">
-          <div class="sub-head">《現金・売却の精算・決済内訳／公課証明書 日割り計算》</div>
-          <div class="row"><label>土地 固定資産税（年額）</label><input id="taxLandKotei" type="text" inputmode="numeric" placeholder="例）549"><span class="unit">円</span></div>
-          <div class="row"><label>土地 都市計画税（年額）</label><input id="taxLandToshi" type="text" inputmode="numeric" placeholder="例）235"><span class="unit">円</span></div>
-          <div class="row"><label>建物 固定資産税（年額）</label><input id="taxBldgKotei" type="text" inputmode="numeric" placeholder="例）19025"><span class="unit">円</span></div>
-          <div class="row"><label>建物 都市計画税（年額）</label><input id="taxBldgToshi" type="text" inputmode="numeric" placeholder="例）4076"><span class="unit">円</span></div>
-          <div class="row"><label>固都税 起算日・決済日</label>
-            <select id="taxStartMode" style="max-width:130px">
-              <option value="0101">1月1日起算</option>
-              <option value="0401">4月1日起算</option>
-            </select>
-            <input id="taxSettleDate" type="date" style="margin-left:6px">
-          </div>
-          <div class="rule-note" id="taxProrateView" style="display:block;margin:6px 0">公課証明書の年税額と決済日を入れると、日割り計算（買主負担／売主負担）を自動算出します。</div>
-          <div class="row"><label>固都税精算金</label><input id="cashTaxProrated" type="text" inputmode="numeric" placeholder="例）2.4"><span class="unit">万円</span></div>
-          <div class="row"><label>管理費・修繕積立金精算</label><input id="cashMgmtProrated" type="text" inputmode="numeric" placeholder="例）1.4"><span class="unit">万円</span></div>
-          <div class="row"><label>私募債振替／直接振込額</label><input id="cashShibosaiOffset" type="text" inputmode="numeric" placeholder="例）100"><span class="unit">万円</span></div>
-          <div class="row"><label>家賃切替・帰属メモ</label><input id="cashRentMemo" type="text" placeholder="例）1/10送金分まで売主様・2/1から買主様"></div>
-          <div class="row"><label>現金精算メモ（振込分割など）</label><input id="cashSettleMemo" type="text" placeholder="例）残代金150.7万＋固都税2.4万＋管積1.4万＝154.5万"></div>
-          <div class="sub-head" style="margin-top:8px">《現金・売却の必要書類チェック》</div>
-          <div class="row" style="flex-wrap:wrap;gap:10px;padding:6px 0">
-            <label style="width:auto;display:inline-flex;align-items:center;gap:4px;font-weight:500"><input type="checkbox" id="docKouka">公課証明書（固都税）</label>
-            <label style="width:auto;display:inline-flex;align-items:center;gap:4px;font-weight:500"><input type="checkbox" id="docJucho">重要事項調査報告書</label>
-            <label style="width:auto;display:inline-flex;align-items:center;gap:4px;font-weight:500"><input type="checkbox" id="docKenrisho">権利証・実印・印鑑証明</label>
-            <label style="width:auto;display:inline-flex;align-items:center;gap:4px;font-weight:500"><input type="checkbox" id="docZandaka">残債証明・返済予定表</label>
-          </div>
-        </div>
-
         <div class="sub-head">《AB間：仕入れ（売主A → 当社B）》</div>
         <div class="row"><label>AB間 仕入れ価格<span class="req-badge">必須</span></label><input id="commBuy" type="text" inputmode="numeric"><span class="unit">万円</span></div>
         <div class="row"><label>AB間 買付日<span class="req-badge">必須</span></label><input id="buyDate" type="date"></div>
@@ -420,8 +378,7 @@
         <div class="row"><label>調達先・メモ</label><textarea id="fundMemo" placeholder="例）楽天銀行 事前審査OK（12/2）／手付は自己資金"></textarea></div>
 
         <div class="sub-head">《BC間：販売（当社B → お客様C）・リフォームローン》</div>
-        <div class="row"><label>BC間 販売価格（＝物件価格・自動）</label><input id="sellPrice" type="text" inputmode="numeric" class="auto-lock" readonly aria-readonly="true" tabindex="-1"><span class="unit">万円</span></div>
-        <div class="rule-note">BC間 販売価格は、01「物件価格 小計（建物＋土地）」と同じ金額が自動で入ります（手入力はできません）。01を直すと、こちらも同じ金額に変わります。</div>
+        <div class="row"><label>BC間 販売価格（空欄＝物件価格）</label><input id="sellPrice" type="text" inputmode="numeric"><span class="unit">万円</span></div>
         <div class="row"><label>リフォームローン金額</label><input id="reformLoanAmount" type="text" inputmode="numeric"><span class="unit">万円</span></div>
         <div class="row"><label>区分（銀行／信販）</label>
           <select id="reformLoanCategory">
@@ -461,11 +418,9 @@
         <div class="row"><label>仕入れ価格（AB間・自動）</label><div id="buyPriceView" class="calc-val neutral">—</div></div>
         <div class="row"><label>リフォーム・諸経費（諸々込み）</label><input id="commExpense" type="text" inputmode="numeric"><span class="unit">万円</span></div>
         <div class="row"><label>販売価格（BC間・自動）</label><div id="bcSellView" class="calc-val neutral">—</div></div>
-        <div class="row"><label>当社負担 登記費用（司法書士）</label><input id="companyRegFee" type="text" inputmode="numeric" placeholder="例）14.1"><span class="unit">万円</span></div>
-        <div class="row"><label>不動産取得税</label><input id="acquisitionTax" type="text" inputmode="numeric"><span class="unit">万円</span></div>
         <div class="row"><label>想定粗利（自動）</label><div id="grossView" class="calc-val">—</div></div>
         <div class="row"><label>利益目標 650万円（自動）</label><div id="profitView" class="calc-val neutral" style="font-size:12px">—</div></div>
-        <div class="rule-note">想定粗利＝販売価格 − 仕入れ価格 − リフォーム・諸経費（諸々込み） − 不動産取得税 − お客様CB。（当社負担登記費用がある場合はそれも差し引きます）1件あたり650万円以上が目標です（リフォーム諸々込み・不動産取得税込み）。</div>
+        <div class="rule-note">想定粗利＝販売価格 − 仕入れ価格 − リフォーム・諸経費（諸々込み） − お客様CB。1件あたり650万円以上が目標です（リフォーム諸々込み）。</div>
 
         <div class="sub-head">《会社立替（お客様のエビデンス・手付金）》</div>
         <div class="row"><label>エビデンス立替</label><select id="evidenceAdvance"><option value="なし">なし</option><option value="あり">あり</option></select></div>
@@ -488,19 +443,30 @@
           <select id="commKind">
             <option value="solo">単独（22%）</option>
             <option value="with">担当同行（22%）</option>
-            <option value="split">ブツ上げ（10%＋販売12%＝計22%）</option>
+            <option value="split">ブツ上げ（旧：10%＋販売12% ＝ 新：22%＋相場基準別）</option>
             <option value="buy_only">ブツ上げのみ（10%）</option>
             <option value="sell_only">販売のみ（不動産 22%）</option>
-            <option value="reform">リフォーム（18%）</option>
+            <option value="reform">リフォーム（1年以内22%／1年超18%）</option>
             <option value="shibosai">私募債（5%）</option>
           </select></div>
-        <div class="row"><label>歩合原資（自動・上限110万円）</label><div id="poolView" class="calc-val">—</div></div>
+        <div class="row"><label>適用中の歩合ルール</label><div id="ruleView" class="calc-val neutral">—</div></div>
+        <div class="row"><label>歩合原資（自動｜新ルールは上限なし）</label><div id="poolView" class="calc-val">—</div></div>
+        <div class="rule-note">決済日が 2027-01-01 以降＝新ルール（上限撤廃・8枠配分・長谷川枠0円・私募債差引・リフォーム1年ライン22%/18%・ブツ上げ相場基準）。2026-12-31 以前・未入力＝旧ルール（上限110万円・4枠）。</div>
         <div class="row"><label>CB・歩合の確定期限</label><input id="commFixDeadline" type="date"></div>
         <div class="row"><label>ブツ上げ担当</label><input id="buyOwner" type="text" placeholder="ブツ上げのとき"></div>
+        <div class="row"><label>ブツ上げ相場基準額（新ルール）</label><input id="marketBase" type="text" inputmode="numeric"><span class="unit">万円</span></div>
         <div class="row"><label>担当（25%）</label><input id="commOwner" type="text"></div>
         <div class="row"><label>同行①（18%）</label><input id="commWith1" type="text"></div>
         <div class="row"><label>同行②（30%）</label><input id="commWith2" type="text"></div>
-        <div class="row"><label>業務（21%）</label><input id="commOps" type="text"></div>
+        <div class="row"><label>業務担当（21%）</label><input id="commOps" type="text"></div>
+        <div class="row"><label>業務部席（2.5%・新ルール）</label><input id="commOpsSeat" type="text"></div>
+        <div class="row"><label>営業部席（1.5%・新ルール）</label><input id="commSalesSeat" type="text"></div>
+        <div class="row"><label>営業課席（1.5%・新ルール）</label><input id="commSalesSection" type="text"></div>
+        <div class="row"><label>マスター（0.5%・新ルール）</label><input id="commMaster" type="text"></div>
+        <div class="row"><label>既払私募債歩合（万円・新ルール差引）</label><input id="shibosaiPaid" type="text" inputmode="numeric"></div>
+        <div class="row"><label>私募債受取者</label><input id="shibosaiPayee" type="text" placeholder="既払分を受け取った人"></div>
+        <div class="row"><label>リフォーム契約日（1年ライン判定）</label><input id="reformContractDate" type="date"></div>
+        <div class="row"><label>リフォーム契約時期</label><select id="reformWithinYear"><option value="">自動（契約日と物件決済日で判定）</option><option value="within">1年以内（22%）</option><option value="over">1年超（18%）</option></select></div>
         <div class="rule-note">想定粗利と650万円目標は 04《収支》で計算します。月末締め・当月末払い／赤字時は歩合0円／650万円未満でも歩合はルール通り／販売契約前に未確定なら無効／#17送信時点で社長 事前承認待ち</div>
       </section>
     </div>
@@ -764,15 +730,11 @@ var CalcCore = (function () {
   
 
   var PROFIT_TARGET_MAN = 650;
-  var PURCHASE_METHODS = ['ローン併用', '現金物件（キャッシュ購入）', 'パック（他社提携銀行）'];
+  var PURCHASE_METHODS = ['ローン併用', '現金物件（キャッシュ購入）'];
 
   function isCashPurchase(method) {
     var s = String(method === null || method === undefined ? '' : method);
     return s.indexOf('現金') >= 0 || /^cash$/i.test(s);
-  }
-  function isPackPurchase(method) {
-    var s = String(method === null || method === undefined ? '' : method);
-    return s.indexOf('パック') >= 0 || /^pack$/i.test(s);
   }
 
    
@@ -817,59 +779,253 @@ var CalcCore = (function () {
     sell_only: '販売のみ（不動産）', reform: 'リフォーム', shibosai: '私募債'
   };
   var CAP = 110;
+  /* 2027年1月決済分から歩合の新ルール（上限撤廃・8枠配分・長谷川枠0円・私募債差引・リフォーム1年ライン・ブツ上げ相場基準） */
+  var NEW_RULE_START = '2027-01-01';
+  var ROLE_DEFS_OLD = [['担当', 'owner', 25], ['同行①', 'with1', 18], ['同行②', 'with2', 30], ['業務', 'ops', 21]];
+  var ROLE_DEFS_NEW = [['担当', 'owner', 25], ['同行①', 'with1', 18], ['同行②', 'with2', 30], ['業務担当', 'ops', 21],
+    ['業務部席', 'opsSeat', 2.5], ['営業部席', 'salesSeat', 1.5], ['営業課席', 'salesSection', 1.5], ['マスター', 'master', 0.5]];
+  var RULE_LABELS = {
+    old: '旧ルール（〜2026年12月決済分・上限110万円・4枠）',
+    new: '新ルール（2027年1月決済分〜・上限撤廃・8枠配分）'
+  };
+  var COMMISSION_NOTE = '※個別案件の参考試算（月次利益目標・按分判定前）';
 
-   
-  /* BC間 販売価格は 01 物件価格（建物＋土地）と必ず同額。
-   * 仕入れ金額（建物＋土地）と販売金額がズレると、粗利・歩合がそのまま狂うため、
-   * 物件価格があるときはそれだけを正とする（旧データで別値が入っていても物件価格に合わせる）。
-   * 物件価格が未入力のときだけ、渡された販売価格をそのまま使う（社内用だけの下書きなど）。 */
-  function bcSellPrice(priceTotalMan, sellMan) {
-    var price = round1(num(priceTotalMan));
-    if (price > 0) return price;
-    return round1(num(sellMan));
+  function dateOnly(v) {
+    var m = String(v === null || v === undefined ? '' : v).match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (!m) return '';
+    var mo = Number(m[2]), da = Number(m[3]);
+    if (mo < 1 || mo > 12 || da < 1 || da > 31) return '';
+    return m[1] + '-' + ('0' + mo).slice(-2) + '-' + ('0' + da).slice(-2);
+  }
+  function addOneYear(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+    if (!m) return '';
+    var y = Number(m[1]) + 1, mo = Number(m[2]), da = Number(m[3]);
+    var d = new Date(Date.UTC(y, mo - 1, da));
+    if (d.getUTCMonth() !== mo - 1) d = new Date(Date.UTC(y, mo, 0));   /* 2/29 → 2/28 */
+    return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
+  }
+  function cleanName(v) {
+    var s = String(v === null || v === undefined ? '' : v).replace(/\s+/g, ' ').trim();
+    if (s === 'ー' || s === '-' || s === '—' || s === '–' || s === 'なし' || s === '未定') return '';
+    return s;
+  }
+  function nameEq(a, b) {
+    a = String(a || '').replace(/[\s\u3000]/g, '').replace(/(さん|様)$/, '');
+    b = String(b || '').replace(/[\s\u3000]/g, '').replace(/(さん|様)$/, '');
+    if (!a || !b) return false;
+    return a === b || a.indexOf(b) >= 0 || b.indexOf(a) >= 0;
+  }
+  function isHasegawa(v) {
+    return String(v || '').replace(/[\s\u3000]/g, '').indexOf('長谷川') >= 0;
+  }
+  function ruleOf(o) {
+    if (o && (o.rule === 'new' || o.rule === 'old')) return o.rule;
+    var d = dateOnly(o && o.settleDate);
+    return (d && d >= NEW_RULE_START) ? 'new' : 'old';
+  }
+  function reformTermOf(o, rule) {
+    var sel = String((o && o.reformWithinYear) || '');
+    if (sel === 'within' || sel === '1年以内') return 'within';
+    if (sel === 'over' || sel === '1年超') return 'over';
+    if (rule !== 'new') return 'over';
+    var cd = dateOnly(o.reformContractDate), sd = dateOnly(o.settleDate);
+    if (cd && sd) return cd <= addOneYear(sd) ? 'within' : 'over';
+    return 'unknown';
+  }
+  /* ブツ上げ歩合（相場基準額×10%・新ルールのみ）
+   *   買取 >= 相場基準額 → 0円 ／ 販売 < 相場基準額 → (販売 − 買取)×10% ／ 通常 → (相場基準額 − 買取)×10% */
+  function butsuageOf(o, sell, buy) {
+    var raw = o && o.marketBase;
+    var s = String(raw === null || raw === undefined ? '' : raw).trim();
+    if (s === '' || s === '未定' || s === '—' || s === '-' || s === 'ー') return null;
+    var market = num(raw);
+    if (!(market > 0)) return null;
+    var owner = cleanName(o.buyOwner);
+    var base = { base: market, owner: owner, blank: !owner, hasegawa: isHasegawa(owner),
+                 deduct: 0, payout: 0, companyReturn: 0 };
+    if (buy >= market) {
+      base.basis = market; base.amount = 0; base.reason = '相場基準額以上で買ったため0円';
+      return base;
+    }
+    var low = sell > 0 && sell < market;
+    base.basis = low ? sell : market;
+    base.amount = round1(Math.max(0, base.basis - buy) * 0.10);
+    base.reason = low ? '販売額が相場基準額未満のため販売額で計算' : '';
+    return base;
   }
 
+  /* 歩合・案件収支（旧ルール＝上限110万円・4枠／新ルール＝2027年1月決済分〜・上限なし・8枠） */
   function commission(o) {
     o = o || {};
     var kind = o.kind || 'solo';
+    var rule = ruleOf(o);
+    var isNew = rule === 'new';
     var rate = RATES[kind] === undefined ? 22 : RATES[kind];
-    /* 販売価格は「01 物件価格（建物＋土地）」を正とする（BC間販売価格は常に同額） */
-    var sell = bcSellPrice(o.priceTotal, o.sell);
-    var buy = num(o.buy), exp = num(o.expense), reg = num(o.regFee), tax = num(o.tax);
-    var packFee = num(o.packFee);
-    var isPack = !!o.isPack;
+    var reformTerm = '';
+    if (kind === 'reform') {
+      reformTerm = reformTermOf(o, rule);
+      if (isNew) rate = reformTerm === 'within' ? 22 : 18;
+    }
+    var sell = num(o.sell) || num(o.priceTotal);
+    var buy = num(o.buy), exp = num(o.expense);
     var cbFixed = !(o.cb === null || o.cb === undefined || String(o.cb).trim() === '' || String(o.cb).trim() === '未定');
     var cb = cbFixed ? num(o.cb) : 0;
-    var gross = (isPack && buy <= 0 && packFee > 0)
-      ? round1(packFee - exp - reg - tax - cb)
-      : round1(sell - buy - exp - reg - tax - cb);
+    var gross = round1(sell - buy - exp - cb);
     var rawPool = round1(gross * rate / 100);
     var deficit = gross <= 0;
     var excluded = o.target === '対象外';
-    var pool = (deficit || excluded) ? 0 : round1(Math.min(CAP, Math.max(0, rawPool)));
-    var capped = !deficit && !excluded && rawPool > CAP;
+    var pool = (deficit || excluded) ? 0 : (isNew ? round1(Math.max(0, rawPool)) : round1(Math.min(CAP, Math.max(0, rawPool))));
+    var capped = !isNew && !deficit && !excluded && rawPool > CAP;
 
     var splitBuy = null, splitSell = null;
-    if (kind === 'split' && pool > 0) {
+    if (!isNew && kind === 'split' && pool > 0) {
       splitBuy = round1(pool * 10 / 22);
       splitSell = round1(pool - splitBuy);
     }
     var base = kind === 'split' ? (splitSell || 0) : pool;
     var roles = [];
-    if (pool > 0) {
-      if (kind === 'split' && splitBuy && o.buyOwner) roles.push(['ブツ上げ', o.buyOwner, splitBuy]);
-      var named = [['担当', o.owner, 25], ['同行①', o.with1, 18], ['同行②', o.with2, 30], ['業務', o.ops, 21]];
-      for (var i = 0; i < named.length; i++) {
-        if (!named[i][1]) continue;
-        if (kind === 'split' && named[i][0] === '担当' && named[i][1] === o.buyOwner) continue;
-        roles.push([named[i][0], named[i][1], round1(base * named[i][2] / 100)]);
+    var allocations = null;
+    var companyReturn = 0, hasegawaRef = 0, hasegawaCount = 0;
+    var shibosaiPaid = round1(Math.max(0, num(o.shibosaiPaid)));
+    var shibosaiPayee = cleanName(o.shibosaiPayee);
+    var shibosaiDeducted = 0, shibosaiUncovered = 0, shibosaiPayeeFound = false;
+    var butsuage = null, poolPayout = 0, butsuagePayout = 0, totalPayout = 0;
+
+    if (!isNew) {
+      if (pool > 0) {
+        if (kind === 'split' && splitBuy && o.buyOwner) roles.push(['ブツ上げ', o.buyOwner, splitBuy]);
+        for (var i = 0; i < ROLE_DEFS_OLD.length; i++) {
+          var d0 = ROLE_DEFS_OLD[i];
+          var nm0 = o[d0[1]];
+          if (!nm0) continue;
+          if (kind === 'split' && d0[0] === '担当' && nm0 === o.buyOwner) continue;
+          roles.push([d0[0], nm0, round1(base * d0[2] / 100)]);
+        }
       }
+    } else {
+      allocations = [];
+      for (var j = 0; j < ROLE_DEFS_NEW.length; j++) {
+        var dn = ROLE_DEFS_NEW[j];
+        var nm = cleanName(o[dn[1]]);
+        var share = pool > 0 ? round6(pool * dn[2] / 100) : 0;
+        allocations.push({ role: dn[0], key: dn[1], pct: dn[2], name: nm, amount: share,
+                           payout: 0, hasegawa: isHasegawa(nm), blank: !nm, deduct: 0, net: share });
+      }
+      if (pool > 0) butsuage = butsuageOf(o, sell, buy);
+
+      /* 私募債の差引：既払分を「受け取った人」の取り分から先に引く（足りない分は他の人から引かない・マイナスは0円） */
+      if (shibosaiPaid > 0) {
+        if (shibosaiPayee) {
+          var remain = shibosaiPaid;
+          for (var k = 0; k < allocations.length && remain > 0; k++) {
+            var a = allocations[k];
+            if (a.blank || !nameEq(a.name, shibosaiPayee)) continue;
+            shibosaiPayeeFound = true;
+            var dd = round6(Math.min(a.amount, remain));
+            a.deduct = dd; remain = round6(remain - dd);
+          }
+          if (butsuage && butsuage.amount > 0 && remain > 0 && butsuage.owner && nameEq(butsuage.owner, shibosaiPayee)) {
+            shibosaiPayeeFound = true;
+            var db = round1(Math.min(butsuage.amount, remain));
+            butsuage.deduct = db; remain = round1(remain - db);
+          }
+          shibosaiDeducted = round1(shibosaiPaid - remain);
+          shibosaiUncovered = round1(remain);
+        } else {
+          shibosaiUncovered = shibosaiPaid;
+        }
+      }
+
+      /* 支給額の確定（未配置は会社戻し／長谷川枠は参考額のみ・支給0円＝会社戻し・再配分なし） */
+      for (var m2 = 0; m2 < allocations.length; m2++) {
+        var al = allocations[m2];
+        al.net = round6(Math.max(0, al.amount - al.deduct));
+        if (al.blank) {
+          al.payout = 0; companyReturn = round6(companyReturn + al.amount);
+          continue;
+        }
+        if (al.hasegawa) {
+          al.payout = 0; hasegawaRef = round6(hasegawaRef + al.amount); hasegawaCount++;
+          companyReturn = round6(companyReturn + al.net);
+        } else {
+          al.payout = al.net; poolPayout = round6(poolPayout + al.payout);
+        }
+        roles.push([al.role, al.name, round1(al.payout)]);
+      }
+      if (butsuage) {
+        var bnet = round1(Math.max(0, butsuage.amount - (butsuage.deduct || 0)));
+        if (butsuage.amount > 0) {
+          if (butsuage.blank) butsuage.companyReturn = butsuage.amount;
+          else if (butsuage.hasegawa) butsuage.companyReturn = bnet;
+          else { butsuage.payout = bnet; butsuagePayout = bnet; }
+        }
+      }
+      totalPayout = round1(round6(poolPayout + butsuagePayout));
+      companyReturn = round6(companyReturn);
+      hasegawaRef = round6(hasegawaRef);
     }
+
+    /* 新ルールの表示用要旨（front のプレビューと GAS の投稿文で同じ文字列を使う） */
+    var summaryLines = [];
+    if (isNew) {
+      summaryLines.push('歩合ルール 新ルール（2027年1月決済分〜・上限撤廃）');
+      if (kind === 'reform') {
+        if (rate === 22) summaryLines.push('リフォーム歩合 22%（物件決済日から1年以内の契約）');
+        else summaryLines.push('リフォーム歩合 18%（' + (reformTerm === 'unknown' ? '契約日・物件決済日が未確定のため18%' : '1年超の契約') + '）');
+      }
+      if (deficit || excluded) {
+        summaryLines.push('歩合原資 0円（' + (deficit ? '赤字' : '対象外') + '）');
+        summaryLines.push('CB ' + (cbFixed ? fmtMan(cb) + '万円' : '未定'));
+      } else {
+        summaryLines.push('歩合原資 ' + fmtMan(pool) + '万円（上限なし）｜CB ' + (cbFixed ? fmtMan(cb) + '万円' : '未定'));
+        var parts = [];
+        for (var x = 0; x < allocations.length; x++) {
+          var q = allocations[x];
+          if (q.blank) parts.push(q.role + ' 未配置');
+          else if (q.hasegawa) parts.push(q.role + ' ' + q.name + ' 参考' + fmtMan(q.amount) + '→支給0');
+          else if (q.deduct > 0) parts.push(q.role + ' ' + q.name + ' ' + fmtMan(q.payout) + '（差引' + fmtMan(q.deduct) + '）');
+          else parts.push(q.role + ' ' + q.name + ' ' + fmtMan(q.payout));
+        }
+        summaryLines.push('8枠配分 ' + parts.join('／'));
+        summaryLines.push('会社戻し ' + fmtMan(companyReturn) + '万円' + (hasegawaCount ? '（未配置枠・長谷川枠）' : '（未配置枠）'));
+        if (hasegawaCount) {
+          summaryLines.push('長谷川枠 参考' + fmtMan(hasegawaRef) + '万円→支給0円（会社戻し・再配分なし）');
+        }
+        if (shibosaiPaid > 0) {
+          if (shibosaiDeducted > 0) {
+            summaryLines.push('私募債差引 既払' + fmtMan(shibosaiPaid) + '万円を' + shibosaiPayee + 'の取り分から' + fmtMan(shibosaiDeducted) + '万円差引' +
+              (shibosaiUncovered > 0 ? '（引けない' + fmtMan(shibosaiUncovered) + '万円は他メンバーから引かない）' : ''));
+          } else {
+            summaryLines.push('私募債差引 既払' + fmtMan(shibosaiPaid) + '万円（受取者' + (shibosaiPayee || '未入力') + 'が配分にいないため差引0円・他メンバーから引かない）');
+          }
+        }
+        if (butsuage) {
+          var bt = 'ブツ上げ 相場基準額' + fmtMan(butsuage.base) + '万円基準＝' + fmtMan(butsuage.amount) + '万円';
+          if (butsuage.reason) bt += '（' + butsuage.reason + '）';
+          if (butsuage.amount > 0) {
+            if (butsuage.blank) bt += '｜ブツ上げ担当未入力→会社戻し';
+            else if (butsuage.hasegawa) bt += '｜' + butsuage.owner + ' 参考' + fmtMan(butsuage.amount) + '→支給0';
+            else bt += '｜' + butsuage.owner + ' ' + fmtMan(butsuage.payout) + (butsuage.deduct > 0 ? '（差引' + fmtMan(butsuage.deduct) + '）' : '');
+          }
+          summaryLines.push(bt);
+        }
+      }
+      summaryLines.push(COMMISSION_NOTE);
+    }
+
     return {
-      label: LABELS[kind], rate: rate, sell: sell, buy: buy, expense: exp, regFee: reg, tax: tax,
+      label: LABELS[kind], rate: rate, sell: sell, buy: buy, expense: exp,
       cb: cb, cbFixed: cbFixed, gross: gross, rawPool: rawPool, pool: pool,
       capped: capped, deficit: deficit, excluded: excluded,
       splitBuy: splitBuy, splitSell: splitSell, roles: roles,
+      rule: rule, newRule: isNew, ruleLabel: RULE_LABELS[rule], cap: isNew ? null : CAP,
+      allocations: allocations, companyReturn: round1(companyReturn),
+      hasegawaRef: round1(hasegawaRef), hasegawaCount: hasegawaCount,
+      shibosaiPaid: shibosaiPaid, shibosaiPayee: shibosaiPayee,
+      shibosaiDeducted: shibosaiDeducted, shibosaiUncovered: shibosaiUncovered, shibosaiPayeeFound: shibosaiPayeeFound,
+      butsuage: butsuage, poolPayout: round1(poolPayout), butsuagePayout: round1(butsuagePayout), totalPayout: totalPayout,
+      reformTerm: reformTerm, summaryLines: summaryLines, note: isNew ? COMMISSION_NOTE : '',
       profit: profitTarget(gross),
       payMonth: o.settleDate ? (String(o.settleDate).slice(0, 4) + '年' + Number(String(o.settleDate).slice(5, 7)) + '月末') : ''
     };
@@ -903,10 +1059,11 @@ var CalcCore = (function () {
     brokerageFee: brokerageFee, pmt: pmt, cumprinc: cumprinc,
     secondYearMonthly: secondYearMonthly, costsTotal: costsTotal,
     patternTotals: patternTotals, maxLoanYears: maxLoanYears, ageAt: ageAt, eraOf: eraOf,
-    commission: commission, totals: totals, outlay: outlay, bcSellPrice: bcSellPrice,
-    isCashPurchase: isCashPurchase, isPackPurchase: isPackPurchase, cashPattern: cashPattern, profitTarget: profitTarget,
+    commission: commission, totals: totals, outlay: outlay,
+    isCashPurchase: isCashPurchase, cashPattern: cashPattern, profitTarget: profitTarget,
     fmtMan: fmtMan,
     RATES: RATES, LABELS: LABELS, CAP: CAP,
+    NEW_RULE_START: NEW_RULE_START, RULE_LABELS: RULE_LABELS, COMMISSION_NOTE: COMMISSION_NOTE, ruleOf: ruleOf,
     PROFIT_TARGET_MAN: PROFIT_TARGET_MAN, PURCHASE_METHODS: PURCHASE_METHODS
   };
 })();
@@ -915,7 +1072,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
 <script>
 (function () {
   var P = CalcCore;
-  var TYPES = ['中古戸建', '新築戸建', 'マンション', '土地', '投資用不動産'];
+  var TYPES = ['中古戸建', '新築戸建', 'マンション', '土地'];
   var RATE_TYPES = ['変動金利', '全期間固定', '段階金利', '固定期間選択'];
   var ERAS = ['昭和', '平成', '令和'];
   var COST_KEYS = ['stamp','hyoji','touki','tax_prorated','tax_spare1','tax_spare2',
@@ -935,17 +1092,14 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
   };
   var TEXT_KEYS = ['caseNo','customer','propertyName','staff','poster','birthYear','birthMonth','birthDay',
     'income','building','land','optionWork','omatome','commBuy','commCustomerCb','depositAmount',
-    'settleAmount','sellPrice','commExpense','companyRegFee','acquisitionTax',
+    'settleAmount','sellPrice','commExpense',
      
     'evidenceAdvanceAmount','evidenceAdvanceMethod','evidenceAdvanceMemo',
     'depositAdvanceAmount','depositAdvanceTiming','depositAdvanceMemo',
     'reformLoanAmount','reformLoanCategory','reformLoanLender','reformLoanLenderDetail','reformScope','reformLoanTiming',
-    'packPartner','packBank','packFee','packMemo',
-    'taxLandKotei','taxLandToshi','taxBldgKotei','taxBldgToshi','taxStartMode','taxSettleDate',
-    'cashTaxProrated','cashMgmtProrated','cashShibosaiOffset','cashRentMemo','cashSettleMemo',
-    'docKouka','docJucho','docKenrisho','docZandaka'];
+    'marketBase','commOpsSeat','commSalesSeat','commSalesSection','commMaster','shibosaiPaid','shibosaiPayee','reformWithinYear'];
   var DATE_KEYS = ['createdDate','buyDate','depositDate','settleDate','fundDeadline','commFixDeadline',
-    'abDeadline','evidenceAdvanceFrom','evidenceAdvanceTo','packPayDate'];
+    'abDeadline','evidenceAdvanceFrom','evidenceAdvanceTo','reformContractDate'];
   var ALL_IDS = TEXT_KEYS.concat(COST_KEYS, DATE_KEYS,
     ['propertyType','purchaseMethod','birthEra','dealType','fundMethod','commTarget','commKind','commOwner','commWith1','commWith2','commOps','buyOwner','fundMemo',
      'settleStatus','evidenceAdvance','depositAdvance']);
@@ -982,26 +1136,6 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
   function fmtYen(v) { return group(Math.round(P.num(v))); }
    
   function isCash() { return P.isCashPurchase(val('purchaseMethod')); }
-  function isPack() { return P.isPackPurchase(val('purchaseMethod')); }
-
-  /* 04（仕入れ・収支）を使っている案件か。
-   * #17 に想定粗利・歩合を出すかの判定と、payload に BC間販売価格を載せるかの判定に使う。
-   * （BC間販売価格は物件価格が自動で入るため、「売価が入っているか」では判定できない） */
-  function pnlInUse() {
-    return P.num(val('commBuy')) > 0 || P.num(val('commExpense')) > 0 || P.num(val('acquisitionTax')) > 0;
-  }
-
-  /* 04 BC間 販売価格は「01 物件価格（建物＋土地）」と常に同額。
-   * 入力欄は読み取り専用にして、ここで毎回そろえる（旧データ・編集URLの別値もここで直る）。 */
-  function syncBcSell() {
-    var el = $('sellPrice'); if (!el) return '';
-    var price = P.round1(P.num(val('building')) + P.num(val('land')));
-    var v = P.bcSellPrice(price, el.value);
-    var out = v > 0 ? fmt(v) : '';
-    if (el.value !== out) el.value = out;
-    if (!el.readOnly) el.readOnly = true;
-    return out;
-  }
 
   
 
@@ -1168,12 +1302,14 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
         });
     var age = P.ageAt(birthDate(), today());
     var comm = P.commission({
-      sell: P.bcSellPrice(t.price, val('sellPrice')), priceTotal: t.price, buy: val('commBuy'),
-      packFee: val('packFee'), isPack: !!(P.isPackPurchase && P.isPackPurchase(val('purchaseMethod'))),
-      expense: val('commExpense'), regFee: val('companyRegFee'), tax: val('acquisitionTax'),
+      sell: val('sellPrice'), priceTotal: t.price, buy: val('commBuy'), expense: val('commExpense'),
       cb: val('commCustomerCb'), kind: $('commKind').value, target: $('commTarget').value,
       buyOwner: val('buyOwner'), owner: val('commOwner'), with1: val('commWith1'),
-      with2: val('commWith2'), ops: val('commOps'), settleDate: val('settleDate')
+      with2: val('commWith2'), ops: val('commOps'), settleDate: val('settleDate'),
+      opsSeat: val('commOpsSeat'), salesSeat: val('commSalesSeat'), salesSection: val('commSalesSection'), master: val('commMaster'),
+      shibosaiPaid: val('shibosaiPaid'), shibosaiPayee: val('shibosaiPayee'),
+      marketBase: val('marketBase'),
+      reformContractDate: val('reformContractDate'), reformWithinYear: val('reformWithinYear')
     });
     var out = P.outlay({
       buy: val('commBuy'),
@@ -1221,7 +1357,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
     }
      
     if (mode !== 'bank') {
-      if (val('dealType') === '自社買取（仕入れ）' && !(isPack() && !P.num(val('commBuy')))) {
+      if (val('dealType') === '自社買取（仕入れ）') {
         if (!val('buyDate')) errs.push('仕入れ案件：買い付け時期が未入力です');
         if (!P.num(val('commBuy'))) errs.push('仕入れ案件：仕入れ値が未入力です');
         if (!val('depositDate')) errs.push('仕入れ案件：手付金の予定日が未入力です');
@@ -1230,10 +1366,6 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
         if (!val('fundMethod')) errs.push('仕入れ案件：資金調達方法が未入力です');
         if (val('depositDate') && val('settleDate') && val('depositDate') > val('settleDate')) errs.push('手付金の予定日が決済日より後です');
         if (!val('abDeadline')) warns.push('AB間 物件のケツ（決済期限）が未入力です');
-      }
-      if (isPack()) {
-        if (!val('packPartner')) warns.push('パック案件：提携先・請求先会社名が未入力です');
-        if (!P.num(val('packFee'))) warns.push('パック案件：業務委託手数料／紹介料が未入力です');
       }
       if (val('evidenceAdvance') === 'あり') {
         if (!P.num(val('evidenceAdvanceAmount'))) errs.push('エビデンス立替：立替金額が未入力です');
@@ -1246,16 +1378,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
         if (!P.num(val('depositAdvanceAmount'))) errs.push('手付金立替：立替金額が未入力です');
         if (!val('depositAdvanceTiming')) warns.push('手付金立替：回収タイミングが未入力です');
       }
-      var _sell = m.comm.sell;
-      /* BC間販売価格は物件価格と同額（読み取り専用）。旧データ・編集URLで別値が残っていたら止める */
-      var _price = P.round1(P.num(val('building')) + P.num(val('land')));
-      var _sellIn = P.round1(P.num(val('sellPrice')));
-      if (_price > 0 && _sellIn > 0 && _sellIn !== _price) {
-        errs.push('BC間販売価格（' + fmt(_sellIn) + '万円）が物件価格（' + fmt(_price) +
-          '万円）と一致していません。01の物件価格を直すか、日付・保存内容を確認してください');
-      }
-      if (_price <= 0) warns.push('BC間販売価格は物件価格（建物＋土地）と同額のため、01の購入価格を入れてください');
-      if (P.num(val('acquisitionTax')) < 0) warns.push('不動産取得税がマイナスです（費用はプラスで入れてください）');
+      var _sell = P.num(val('sellPrice')) || P.num(val('building')) + P.num(val('land'));
       if (P.num(val('reformLoanAmount')) > _sell) warns.push('リフォームローンがBC間販売価格を超えています');
       if (P.num(val('reformLoanAmount')) > 0) {
         if (!val('reformLoanCategory') && !val('reformLoanLender') && !val('reformLoanLenderDetail')) {
@@ -1266,6 +1389,17 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
       }
       if (!m.comm.cbFixed) warns.push('お客様キャッシュバックが未定（0円で仮計算）');
       if (m.comm.deficit) warns.push('赤字案件：歩合は0円です');
+      if (m.comm.rule === 'new') {
+        if ((val('commKind') === 'split' || val('commKind') === 'buy_only') && !String(val('marketBase') || '').trim()) {
+          warns.push('新ルール：ブツ上げの相場基準額が未入力です（ブツ上げ歩合は0円で計算）');
+        }
+        if (P.num(val('shibosaiPaid')) > 0 && !String(val('shibosaiPayee') || '').trim()) {
+          warns.push('新ルール：既払私募債歩合の受取者が未入力です（差引できません・他の人からも引きません）');
+        }
+        if (val('commKind') === 'reform' && m.comm.reformTerm === 'unknown') {
+          warns.push('新ルール：リフォームの1年ラインは契約日・物件決済日が未入力のため18%で計算しています');
+        }
+      }
     }
     var _bd = [val('birthEra'), val('birthYear'), val('birthMonth'), val('birthDay')];
     var _bdFilled = _bd.filter(function (x) { return x !== ''; }).length;
@@ -1651,9 +1785,7 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
     if (P.num(m.totals.grand) > 0) card.fields.push({ label: '💰 総必要資金', value: fmt(m.totals.grand) + '万円' });
     var fin = financingOf(m);
     card.fields.push({ label: '🏦 融資', value: fin.short });
-    /* BC間販売価格は物件価格が自動で入る（読み取り専用）ため、売価の有無では判定しない。
-     * 04 の仕入れ・リフォーム・不動産取得税のいずれかが入っているかを見る。 */
-    var hasPnl = pnlInUse();
+    var hasPnl = P.num(val('commBuy')) > 0 || P.num(val('sellPrice')) > 0 || P.num(val('commExpense')) > 0;
     if (mode !== 'bank' && hasPnl) {
       card.fields.push({ label: '💼 想定粗利', value: fmt(c.gross) + '万円' + (c.gross < 0 ? '（赤字）' : '') });
     }
@@ -1661,33 +1793,8 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
     /* 詳細（1項目1行） */
     if (P.num(m.totals.price) > 0) {
       var priceT = '🏠 物件 ' + fmt(m.totals.price) + '万';
-      if (val('propertyType')) priceT += '（' + slClean(val('propertyType')) + '／' + slClean(val('purchaseMethod') || 'ローン併用') + '）';
       if (P.num(m.totals.costs) > 0) priceT += '＋諸費用 ' + fmt(m.totals.costs) + '万';
       card.lines.push(priceT);
-    }
-    if ((P.isPackPurchase && P.isPackPurchase(val('purchaseMethod'))) || val('packPartner') || P.num(val('packFee')) > 0) {
-      var pk = [];
-      if (val('packPartner')) pk.push(slClean(val('packPartner')));
-      if (val('packBank')) pk.push('提携:' + slClean(val('packBank')));
-      if (P.num(val('packFee')) > 0) pk.push('紹介料 ' + fmt(val('packFee')) + '万円(税込)');
-      if (val('packPayDate')) pk.push('入金 ' + fmtMD(val('packPayDate')));
-      if (val('packMemo')) pk.push(slClean(val('packMemo')));
-      if (pk.length) card.lines.push('🤝 パック ' + pk.join('｜'));
-    }
-    if ((P.isCashPurchase && P.isCashPurchase(val('purchaseMethod'))) || P.num(val('cashTaxProrated')) > 0 || P.num(val('cashMgmtProrated')) > 0 || P.num(val('cashShibosaiOffset')) > 0 || val('cashRentMemo') || val('cashSettleMemo')) {
-      var cs = [];
-      if (P.num(val('cashTaxProrated')) > 0) cs.push('固都税 ' + fmt(val('cashTaxProrated')) + '万');
-      if (P.num(val('cashMgmtProrated')) > 0) cs.push('管積 ' + fmt(val('cashMgmtProrated')) + '万');
-      if (P.num(val('cashShibosaiOffset')) > 0) cs.push('私募債振替 ' + fmt(val('cashShibosaiOffset')) + '万');
-      if (val('cashRentMemo')) cs.push('家賃:' + slClean(val('cashRentMemo')));
-      if (val('cashSettleMemo')) cs.push(slClean(val('cashSettleMemo')));
-      var docs = [];
-      if ($('docKouka') && $('docKouka').checked) docs.push('公課証明');
-      if ($('docJucho') && $('docJucho').checked) docs.push('重調');
-      if ($('docKenrisho') && $('docKenrisho').checked) docs.push('権利証実印');
-      if ($('docZandaka') && $('docZandaka').checked) docs.push('残債証明');
-      if (docs.length) cs.push('書類済:' + docs.join('・'));
-      if (cs.length) card.lines.push('💴 現金精算 ' + cs.join('｜'));
     }
     if (fin.line) card.lines.push('🏦 ' + fin.line);
     var rf = reformOf();
@@ -1707,15 +1814,19 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
           (val('fundMemo') ? '（' + slClean(val('fundMemo')) + '）' : ''));
       }
       if (hasPnl) {
-        var pl = [];
-        pl.push((c.deficit || c.excluded) ? '歩合原資 0円（対象外）' : '歩合原資 ' + fmt(c.pool) + '万円');
-        if (P.num(c.regFee) > 0) pl.push('当社登記費用 ' + fmt(c.regFee) + '万円');
-        if (P.num(c.tax) > 0) pl.push('不動産取得税 ' + fmt(c.tax) + '万円');
-        pl.push('CB ' + (c.cbFixed ? fmt(c.cb) + '万円' : '未定'));
-        if (!(c.deficit || c.excluded) && c.roles && c.roles.length && P.num(c.pool) > 0) {
-          pl.push('配分 ' + c.roles.map(function (r) { return r[0] + ' ' + fmt(r[2]); }).join('／') + '万');
+        if (c.rule === 'new') {
+          (c.summaryLines || []).forEach(function (ln) {
+            card.lines.push(ln.indexOf('※') === 0 ? '　' + ln : '💼 ' + ln);
+          });
+        } else {
+          var pl = [];
+          pl.push((c.deficit || c.excluded) ? '歩合原資 0円（対象外）' : '歩合原資 ' + fmt(c.pool) + '万円');
+          pl.push('CB ' + (c.cbFixed ? fmt(c.cb) + '万円' : '未定'));
+          if (!(c.deficit || c.excluded) && c.roles && c.roles.length && P.num(c.pool) > 0) {
+            pl.push('配分 ' + c.roles.map(function (r) { return r[0] + ' ' + fmt(r[2]); }).join('／') + '万');
+          }
+          card.lines.push('💼 ' + pl.join('｜'));
         }
-        card.lines.push('💼 ' + pl.join('｜'));
       }
     }
 
@@ -1797,7 +1908,6 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
   }
 
   function render() {
-    syncBcSell();
     var m = model();
     $('priceView').textContent = fmt(m.totals.price) + '万円';
     $('costsView').textContent = fmt(m.totals.costs) + '万円';
@@ -1816,51 +1926,6 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
       $('profitView').classList.toggle('neutral', _pr.status !== 'deficit' && _pr.status !== 'short');
     }
     if ($('cashNote')) $('cashNote').style.display = isCash() ? '' : 'none';
-    if ($('packNote')) $('packNote').style.display = isPack() ? '' : 'none';
-    if ($('packBlock')) $('packBlock').style.display = isPack() ? '' : 'none';
-    if ($('cashBlock')) $('cashBlock').style.display = isCash() ? '' : 'none';
-    document.querySelectorAll('#sec-03 .pat-block').forEach(function (el) {
-      el.style.display = (isCash() || isPack()) ? 'none' : '';
-    });
-    if ($('packFeeTaxView')) {
-      var _pf = P.num(val('packFee'));
-      if (_pf > 0) {
-        var _yen = Math.round(_pf * 10000);
-        var _ex = Math.round(_yen / 1.1);
-        var _tax = _yen - _ex;
-        $('packFeeTaxView').textContent = '税抜 ' + group(_ex) + '円 ＋ 消費税 ' + group(_tax) + '円';
-      } else {
-        $('packFeeTaxView').textContent = '—';
-      }
-    }
-    if ($('taxProrateView')) {
-      var _lk = P.num(val('taxLandKotei')), _lt = P.num(val('taxLandToshi'));
-      var _bk = P.num(val('taxBldgKotei')), _bt = P.num(val('taxBldgToshi'));
-      var _ann = _lk + _lt + _bk + _bt;
-      var _sd = val('taxSettleDate');
-      if (_ann > 0 && _sd) {
-        var _pt = _sd.split('-');
-        var _y = Number(_pt[0]), _m = Number(_pt[1]), _d = Number(_pt[2]);
-        var _settle = new Date(_y, _m - 1, _d);
-        var _mode = val('taxStartMode') || '0101';
-        var _start = _mode === '0401' ? new Date(_m < 4 ? _y - 1 : _y, 3, 1) : new Date(_y, 0, 1);
-        var _end = _mode === '0401' ? new Date(_start.getFullYear() + 1, 2, 31) : new Date(_y, 11, 31);
-        var _totD = 365;
-        var _sellD = Math.max(0, Math.min(_totD, Math.round((_settle - _start) / 86400000)));
-        var _buyD = _totD - _sellD;
-        var _sumD = function(days) {
-          return Math.floor(_lk * days / _totD) + Math.floor(_lt * days / _totD)
-               + Math.floor(_bk * days / _totD) + Math.floor(_bt * days / _totD);
-        };
-        $('taxProrateView').innerHTML = '年税額合計 <b>' + group(Math.round(_ann)) + '円</b>（365日割）｜'
-          + '標準方式（買主 ' + _buyD + '日）＝<b>' + group(_sumD(_buyD)) + '円</b>｜'
-          + '確定額方式（売主 ' + _sellD + '日）＝<b>' + group(_sumD(_sellD)) + '円</b>';
-      } else if (_ann > 0) {
-        $('taxProrateView').textContent = '年税額合計：' + group(Math.round(_ann)) + '円（決済日を入れると日割り額を自動算出します）';
-      } else {
-        $('taxProrateView').textContent = '公課証明書の年税額と決済日を入れると、日割り計算（買主負担／売主負担）を自動算出します。';
-      }
-    }
     if ($('cashLoanRow')) {
       $('cashLoanRow').style.display = isCash() ? '' : 'none';
       if (isCash() && $('cashLoanView')) {
@@ -1868,9 +1933,19 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
           ? fmt(val('reformLoanAmount')) + '万円（任意・別枠）' : 'なし（キャッシュ購入）';
       }
     }
-    $('poolView').textContent = m.comm.pool + '万円' + (m.comm.capped ? '（上限）' : '') + (m.comm.deficit ? '（赤字0円）' : '');
+    if ($('ruleView')) {
+      var _ruleTxt = m.comm.ruleLabel + (m.comm.rule === 'old' && !val('settleDate') ? '（決済日未入力）' : '');
+      $('ruleView').textContent = _ruleTxt;
+      $('ruleView').classList.toggle('warn', m.comm.rule === 'old' && !val('settleDate'));
+      $('ruleView').classList.toggle('neutral', m.comm.rule === 'new');
+    }
+    if (m.comm.rule === 'new') {
+      $('poolView').textContent = m.comm.pool + '万円（新ルール・上限なし）' + (m.comm.deficit ? '（赤字0円）' : '') + (m.comm.excluded ? '（対象外0円）' : '');
+    } else {
+      $('poolView').textContent = m.comm.pool + '万円' + (m.comm.capped ? '（上限）' : '') + (m.comm.deficit ? '（赤字0円）' : '');
+    }
     $('poolView').classList.toggle('neg', m.comm.deficit || m.comm.excluded);
-    var _bcSell = m.comm.sell;
+    var _bcSell = P.num(val('sellPrice')) || m.totals.price;
     if ($('bcRemainView')) $('bcRemainView').textContent = fmt(P.round1(_bcSell - P.num(val('reformLoanAmount')))) + '万円';
     if ($('outlayView')) {
       $('outlayView').textContent = fmt(m.outlay.total) + '万円（仕入 ' + fmt(m.outlay.buy) +
@@ -1953,7 +2028,6 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
       }
     });
     if (p.outputMode) setOutputMode(p.outputMode, { silent: true });
-    syncBcSell();
     normalizeReformLegacy();
     setEditState(edit || null);
     render();
@@ -2031,13 +2105,6 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
   function payload(postAt) {
     var p = {};
     ALL_IDS.forEach(function (id) { if ($(id)) p[id] = val(id); });
-    /* BC間販売価格は 01 物件価格（建物＋土地）と同額で送る（旧下書き・編集URLの別値もここでそろえる）。
-     * 数値だけを送る（カンマ付きの表示文字列をそのまま送らない）。
-     * 04を使っていない案件（銀行用だけ）では空で送る（従来どおり。#17 の判定を変えない）。 */
-    var _price = P.round1(P.num(p.building) + P.num(p.land));
-    var _usePnl = P.num(p.commBuy) > 0 || P.num(p.commExpense) > 0 || P.num(p.acquisitionTax) > 0;
-    p.sellPrice = _usePnl ? (_price > 0 ? String(_price) : (p.sellPrice || '')) : '';
-    p.acquisitionTax = p.acquisitionTax || '';
     p.birthday = '';
     p.company = '株式会社Martial Arts';
     p.outputMode = currentMode();
@@ -2192,9 +2259,6 @@ if (typeof module !== 'undefined' && module.exports) { module.exports = CalcCore
     });
     rows.push(['金額', '諸費用 小計（万円）', m.totals.costs]);
     rows.push(['金額', '総必要資金（万円）', m.totals.grand]);
-    rows.push(['社内', 'BC間販売価格（万円）', m.comm.sell]);
-    rows.push(['社内', '不動産取得税（万円）', m.comm.tax]);
-    rows.push(['社内', '想定粗利（万円）', m.comm.gross]);
     m.patterns.forEach(function (pt) {
       if (!pt.rows.length) return;
       rows.push(['資金計画', 'パターン' + pt.no + ' 借入総額（万円）', pt.borrowTotal]);
