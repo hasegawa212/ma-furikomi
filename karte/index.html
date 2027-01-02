@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>顧客エビデンス 1分入力</title>
+<style>
+  :root{
+    --bg:#f1f3f6; --card:#ffffff; --ink:#14181f; --muted:#5c6775; --line:#d7dce3;
+    --gold:#b8912f; --gold-soft:#f6efd9; --blue:#1257c4; --blue-soft:#e7effc;
+    --ok:#137a4b; --ok-soft:#e3f3ea; --err:#b3261e; --err-soft:#fbe9e7;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;
+    font-size:16px; line-height:1.55;
+    -webkit-text-size-adjust:100%;
+    overflow-x:hidden;
+  }
+  header.top{
+    position:sticky; top:0; z-index:20;
+    background:#12161d; color:#fff;
+    padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;
+    display:flex; align-items:center; gap:8px;
+  }
+  header.top .ttl{font-weight:700; font-size:16px; letter-spacing:.02em}
+  header.top .ttl small{font-weight:500; color:#d9c27a; font-size:12px; margin-left:4px}
+  .badge{margin-left:auto; font-size:11.5px; font-weight:700; padding:3px 8px; border-radius:999px; background:#f0c419; color:#3a2c00; white-space:nowrap}
+  .badge.live{background:#1f9d61; color:#fff}
+  main{max-width:560px; margin:0 auto; padding:12px 12px 120px}
+  .card{background:var(--card); border-radius:14px; padding:14px; box-shadow:0 1px 2px rgba(16,24,40,.06); margin-bottom:12px}
+  h1{font-size:19px; margin:2px 0 2px}
+  h2{font-size:15px; margin:0 0 8px}
+  .sub{color:var(--muted); font-size:13px; margin:0 0 10px}
+  .hint{color:var(--muted); font-size:12.5px}
+  .err{background:var(--err-soft); color:var(--err); border-radius:10px; padding:10px 12px; font-size:14px; margin:8px 0; font-weight:600}
+  .divider{height:1px; background:var(--line); margin:14px 0}
+
+  /* 検索 */
+  .search-wrap{position:relative}
+  input[type=search],input[type=text],input[type=tel],input[type=url],input[type=date],input[type=number],select,textarea{
+    width:100%; font-size:16px; font-family:inherit; color:var(--ink); background:#fff;
+    border:1.5px solid var(--line); border-radius:10px; padding:11px 12px; min-height:46px;
+    -webkit-appearance:none; appearance:none;
+  }
+  input[type=search]{padding-left:38px; font-size:17px; font-weight:600}
+  .search-ico{position:absolute; left:12px; top:50%; transform:translateY(-50%); font-size:17px; color:var(--muted)}
+  .results{list-style:none; margin:8px 0 0; padding:0}
+  .results li{border-top:1px solid var(--line)}
+  .results button{width:100%; text-align:left; background:none; border:0; padding:11px 4px; font-size:16px; font-family:inherit; color:var(--ink); display:block; cursor:pointer}
+  .results button:active{background:var(--blue-soft)}
+  .results .nm{font-weight:700}
+  .results .meta{font-size:12.5px; color:var(--muted)}
+  .results .no{display:inline-block; min-width:3.6em; color:var(--muted); font-size:12.5px; font-weight:600}
+
+  .btn{display:block; width:100%; border:0; border-radius:12px; min-height:52px; font-size:17px; font-weight:700; font-family:inherit; cursor:pointer; padding:12px}
+  .btn.primary{background:var(--blue); color:#fff}
+  .btn.primary:disabled{background:#9db4d6}
+  .btn.ghost{background:var(--blue-soft); color:var(--blue); margin-top:10px}
+  .btn.link{background:none; color:var(--blue); min-height:40px; width:auto; padding:6px 2px; font-size:14.5px; font-weight:600}
+
+  /* フォーム */
+  .frow{margin-bottom:14px}
+  .flabel{display:flex; align-items:center; gap:6px; font-size:14px; font-weight:700; margin-bottom:6px}
+  .req{font-size:11px; font-weight:700; color:#fff; background:var(--err); border-radius:4px; padding:1px 5px; line-height:1.5}
+  .opt{font-size:11px; font-weight:600; color:var(--muted); border:1px solid var(--line); border-radius:4px; padding:0 5px; line-height:1.6}
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chips button{
+    border:1.5px solid var(--line); background:#fff; color:var(--ink);
+    border-radius:999px; padding:9px 14px; min-height:44px; font-size:15px; font-weight:600; font-family:inherit; cursor:pointer;
+  }
+  .chips button[aria-pressed=true]{background:var(--blue); border-color:var(--blue); color:#fff}
+  .chips.types{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px}
+  .chips.types button{padding:8px 2px; font-size:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.25; min-height:52px; border-radius:10px}
+  .chips.types button b{font-size:16px}
+  .chips.types button span{font-size:10.5px; font-weight:600; opacity:.85}
+  .unit-wrap{position:relative}
+  .unit-wrap input{padding-right:44px; font-size:19px; font-weight:700}
+  .unit-wrap .unit{position:absolute; right:12px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:14px; font-weight:700}
+  .yen-hint{font-size:12px; color:var(--muted); margin-top:3px; min-height:18px}
+  .other-wrap{margin-top:8px}
+  details.sec{background:#fff; border-radius:14px; padding:0; margin-bottom:12px; box-shadow:0 1px 2px rgba(16,24,40,.06)}
+  details.sec>summary{list-style:none; cursor:pointer; padding:14px; font-weight:700; font-size:15.5px; display:flex; align-items:center; gap:8px}
+  details.sec>summary::-webkit-details-marker{display:none}
+  details.sec>summary::after{content:"＋"; margin-left:auto; color:var(--muted); font-weight:700}
+  details.sec[open]>summary::after{content:"−"}
+  details.sec>summary .cnt{font-size:11.5px; font-weight:600; color:var(--ok); background:var(--ok-soft); border-radius:999px; padding:1px 8px}
+  details.sec>summary .cnt.none{display:none}
+  .sec-body{padding:0 14px 6px}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+
+  .submitbar{position:fixed; left:0; right:0; bottom:0; z-index:30; background:linear-gradient(to top,var(--bg) 70%,rgba(241,243,246,0)); padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+  .submitbar .inner{max-width:560px; margin:0 auto}
+  .submitbar .note{font-size:11.5px; color:var(--muted); text-align:center; margin-top:5px}
+
+  .done{text-align:center; padding:26px 14px}
+  .done .big{font-size:20px; font-weight:800; color:var(--ok); margin-bottom:4px}
+  .kvs{margin:12px 0 0; padding:0; text-align:left; font-size:14px}
+  .kvs div{display:flex; gap:8px; padding:5px 0; border-bottom:1px solid var(--line)}
+  .kvs .k{width:8.5em; color:var(--muted); flex:none}
+  .kvs .v{word-break:break-word}
+
+  .pickmeta{font-size:12.5px; color:var(--muted)}
+  .empty{padding:14px 4px; color:var(--muted); font-size:14px}
+  .spin{display:inline-block; width:14px; height:14px; border:2px solid #fff; border-top-color:transparent; border-radius:50%; animation:sp .7s linear infinite; vertical-align:-2px; margin-right:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="ttl">顧客エビデンス<small>1分入力</small></div>
+  <span id="modeBadge" class="badge" hidden>テスト版</span>
+</header>
+
+<main>
+  <!-- ======== 選ぶ ======== -->
+  <section id="pickView">
+    <div class="card">
+      <h1>だれの話？</h1>
+      <p class="sub">お名前の一部（2文字以上）か No. で検索します。</p>
+      <div class="search-wrap">
+        <span class="search-ico">🔍</span>
+        <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="例: 山田" aria-label="お客様名で検索">
+      </div>
+      <div id="qStatus" class="hint" style="margin-top:6px"></div>
+      <ul id="results" class="results"></ul>
+    </div>
+    <div class="card">
+      <button type="button" id="newBtn" class="btn ghost">＋ 新規のお客様を追加する</button>
+      <p class="hint" style="margin-top:8px">シートに無いお客様はこちら。既存のお客様は上の検索から選ぶと、今の内容が入った状態で開きます。</p>
+    </div>
+  </section>
+
+  <!-- ======== 入力 ======== -->
+  <section id="formView" hidden>
+    <div class="card" style="padding-bottom:6px">
+      <button type="button" id="backBtn" class="btn link">← 選び直す</button>
+      <h1 id="formTitle">新規のお客様</h1>
+      <p class="sub" id="formSub">必須は お名前・販売タイプ・担当者 の3つだけ。あとは空欄でOKです。</p>
+    </div>
+
+    <!-- 必須・基本 -->
+    <div class="card">
+      <div class="frow">
+        <label class="flabel" for="f_name">お客様名 <span class="req">必須</span></label>
+        <input id="f_name" type="text" autocomplete="off" placeholder="例: 山田 太郎">
+      </div>
+
+      <div class="frow">
+        <div class="flabel">販売タイプ <span class="req">必須</span></div>
+        <div class="chips types" id="f_type" role="group" aria-label="販売タイプ">
+          <button type="button" data-v="A"><b>A</b><span>当社売主</span></button>
+          <button type="button" data-v="B"><b>B</b><span>他社売主</span></button>
+          <button type="button" data-v="C"><b>C</b><span>アシスト</span></button>
+          <button type="button" data-v="投資"><b>投資</b><span>投資</span></button>
+        </div>
+        <p class="hint" style="margin:6px 0 0">A＝当社が売主／B＝他社が売主・当社仲介／C＝住まいのアシストが売主</p>
+      </div>
+
+      <div class="frow">
+        <label class="flabel" for="f_staff">担当者 <span class="req">必須</span></label>
+        <select id="f_staff"></select>
+        <div class="other-wrap" id="w_staff_other" hidden>
+          <input id="f_staff_other" type="text" autocomplete="off" placeholder="担当者の名前を入力">
+        </div>
+      </div>
+
+      <div class="frow">
+        <label class="flabel" for="f_companion">同行者 <span class="opt">任意</span></label>
+        <select id="f_companion"></select>
+        <div class="other-wrap" id="w_companion_other" hidden>
+          <input id="f_companion_other" type="text" autocomplete="off" placeholder="同行者の名前を入力">
+        </div>
+      </div>
+
+      <div class="frow">
+        <label class="flabel" for="f_phone">電話番号 <span class="opt">任意</span></label>
+        <input id="f_phone" type="tel" inputmode="tel" autocomplete="off" placeholder="090-1234-5678">
+      </div>
+
+      <div class="frow" style="margin-bottom:4px">
+        <label class="flabel" for="f_address">住所 <span class="opt">任意</span></label>
+        <input id="f_address" type="text" autocomplete="off" placeholder="例: 水戸市元吉田町">
+      </div>
+    </div>
+
+    <!-- お金 -->
+    <details class="sec" id="secMoney">
+      <summary>💰 金額（万円）<span class="cnt none" id="cntMoney"></span></summary>
+      <div class="sec-body">
+        <div class="frow">
+          <label class="flabel" for="f_deposit">預金額 <span class="opt">任意</span></label>
+          <div class="unit-wrap"><input id="f_deposit" type="number" inputmode="decimal" step="1" min="0" placeholder="例: 500"><span class="unit">万円</span></div>
+          <div class="yen-hint" id="hint_deposit"></div>
+        </div>
+        <div class="frow">
+          <label class="flabel" for="f_insurance">保険積立額 <span class="opt">任意</span></label>
+          <div class="unit-wrap"><input id="f_insurance" type="number" inputmode="decimal" step="1" min="0" placeholder="例: 100"><span class="unit">万円</span></div>
+          <div class="yen-hint" id="hint_insurance"></div>
+        </div>
+        <div class="frow">
+          <label class="flabel" for="f_otherAsset">その他金融資産額 <span class="opt">任意</span></label>
+          <div class="unit-wrap"><input id="f_otherAsset" type="number" inputmode="decimal" step="1" min="0" placeholder="例: 50"><span class="unit">万円</span></div>
+          <div class="yen-hint" id="hint_otherAsset"></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 状況 -->
+    <details class="sec" id="secStatus">
+      <summary>📞 状況<span class="cnt none" id="cntStatus"></span></summary>
+      <div class="sec-body">
+        <div class="frow">
+          <div class="flabel">確認状況 <span class="opt">任意</span></div>
+          <div class="chips" id="f_confirm" role="group">
+            <button type="button" data-v="未確認">未確認</button>
+            <button type="button" data-v="確認中">確認中</button>
+            <button type="button" data-v="確認できていない">確認できていない</button>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="flabel">連絡状況 <span class="opt">任意</span></div>
+          <div class="chips" id="f_contact" role="group">
+            <button type="button" data-v="未確認">未確認</button>
+            <button type="button" data-v="連絡取れた">連絡取れた</button>
+            <button type="button" data-v="連絡取れていない">連絡取れていない</button>
+            <button type="button" data-v="未連絡">未連絡</button>
+          </div>
+        </div>
+        <div class="frow">
+          <div class="flabel">連絡可否 <span class="opt">任意</span></div>
+          <div class="chips" id="f_reachable" role="group">
+            <button type="button" data-v="未確認">未確認</button>
+            <button type="button" data-v="連絡可">連絡可</button>
+            <button type="button" data-v="連絡NG">連絡NG</button>
+            <button type="button" data-v="確認不可">確認不可</button>
+          </div>
+        </div>
+        <div class="frow" id="rowNgReason" hidden>
+          <label class="flabel" for="f_ngReason">連絡NG・確認不可の理由 <span class="opt">任意</span></label>
+          <div class="chips" id="f_ngReason_chips" style="margin-bottom:8px">
+            <button type="button" data-v="対象外">対象外</button>
+            <button type="button" data-v="依頼中">依頼中</button>
+            <button type="button" data-v="差戻し">差戻し</button>
+          </div>
+          <input id="f_ngReason" type="text" autocomplete="off" placeholder="理由を入力（上のボタンでもOK）">
+        </div>
+      </div>
+    </details>
+
+    <!-- メモ -->
+    <details class="sec" id="secMemo">
+      <summary>📝 メモ・その他<span class="cnt none" id="cntMemo"></span></summary>
+      <div class="sec-body">
+        <div class="frow">
+          <label class="flabel" for="f_memo">聞き取り・対応メモ <span class="opt">任意</span></label>
+          <textarea id="f_memo" rows="3" placeholder="例: 年収600万／勤務先 日立／貯金は手付金用に500万"></textarea>
+        </div>
+        <div class="frow">
+          <label class="flabel" for="f_ownership">物件所有（持ち家・投資物件） <span class="opt">任意</span></label>
+          <div class="chips" id="f_ownership_chips" style="margin-bottom:8px">
+            <button type="button" data-v="持ち家">持ち家</button>
+            <button type="button" data-v="投資物件">投資物件</button>
+            <button type="button" data-v="持ち家・投資物件">持ち家・投資物件</button>
+            <button type="button" data-v="なし">なし</button>
+            <button type="button" data-v="不明">不明</button>
+          </div>
+          <input id="f_ownership" type="text" autocomplete="off" placeholder="上のボタンで選ぶか、自由に入力">
+        </div>
+        <div class="frow">
+          <label class="flabel" for="f_docUrl">エビデンス資料・URL <span class="opt">任意</span></label>
+          <input id="f_docUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://drive.google.com/...">
+        </div>
+      </div>
+    </details>
+
+    <!-- 記録 -->
+    <div class="card">
+      <div class="grid2">
+        <div>
+          <label class="flabel" for="f_lastContact">最終連絡日</label>
+          <input id="f_lastContact" type="date">
+        </div>
+        <div>
+          <label class="flabel" for="f_editor">入力した人</label>
+          <select id="f_editor"></select>
+        </div>
+      </div>
+      <p class="hint" id="prevContact" style="margin-top:6px"></p>
+    </div>
+
+    <div id="formErr" class="err" hidden></div>
+  </section>
+
+  <!-- ======== 完了 ======== -->
+  <section id="doneView" hidden>
+    <div class="card done">
+      <div class="big">✅ 保存しました</div>
+      <div class="hint" id="doneMeta"></div>
+      <div class="kvs" id="doneKvs"></div>
+      <button type="button" id="againBtn" class="btn ghost" style="margin-top:16px">続けて入力する</button>
+    </div>
+  </section>
+</main>
+
+<div class="submitbar" id="submitBar" hidden>
+  <div class="inner">
+    <button type="button" id="saveBtn" class="btn primary">保存する</button>
+    <div class="note" id="saveNote"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+ * 顧客エビデンス 1分入力フォーム（v1.0・2027-01-02）
+ *  - 画面は静的な HTML。GAS Web アプリの API に text/plain JSON を POST する。
+ *  - 秘密情報・APIキーは入れていない（GAS の URL だけ）。
+ * ============================================================ */
+var GAS_API_URL = 'https://script.google.com/macros/s/AKfycbx7InA6MYjORlbb2MV4nNXG1g5oNCWEYU2CrQQ2BgptAR5q8_yOiynrM62r2DXpHNJ_/exec';
+
+/* 担当者・同行者・入力者の候補（今のメンバー → 既存データにだけ出てくる名前 の順） */
+var STAFF_CURRENT = ['武田勇成','嶺田勝','上田歩','坂本塁','小林駿','酒井海音','佐藤優樹','原雄司','菊池優心','犬塚淳宏','薮龍之介','長谷川徹','野谷滋','虻川真一','小久保亮子','長谷川光'];
+var STAFF_LEGACY = ['佐藤れいすけ','鈴木ゆうた','三浦一路','尾崎','柏尾','青木','青木龍馬','石井光静','嶋田勝','太田','佐藤輝','平野','川満正博'];
+
+var state = { view: 'pick', mode: 'new', rec: null, initial: null, busy: false, serverMode: 'test' };
+var $ = function (id) { return document.getElementById(id); };
+
+function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+function yenText(n) { var v = Number(n); if (!isFinite(v)) return ''; return v.toLocaleString('ja-JP') + '円'; }
+function todayISO() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+
+function api(body) {
+  var req = {};
+  for (var k in body) if (Object.prototype.hasOwnProperty.call(body, k)) req[k] = body[k];
+  try { req.key = localStorage.getItem('karte_key') || ''; } catch (e) {}
+  return fetch(GAS_API_URL, {
+    method: 'POST', credentials: 'omit',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(req)
+  }).then(function (r) {
+    return r.text().then(function (t) {
+      var d = null;
+      try { d = JSON.parse(t); } catch (e) { d = null; }
+      if (!d || typeof d !== 'object') throw new Error('サーバーの応答を読み取れませんでした（HTTP ' + r.status + '）');
+      return d;
+    });
+  });
+}
+
+/* ---------------- 選択肢の組み立て ---------------- */
+function fillSelect(sel, placeholder, allowOther) {
+  sel.innerHTML = '';
+  if (placeholder !== null) { var o0 = document.createElement('option'); o0.value = ''; o0.textContent = placeholder; sel.appendChild(o0); }
+  var g1 = document.createElement('optgroup'); g1.label = 'メンバー';
+  STAFF_CURRENT.forEach(function (n) { var o = document.createElement('option'); o.value = n; o.textContent = n; g1.appendChild(o); });
+  sel.appendChild(g1);
+  var g2 = document.createElement('optgroup'); g2.label = '既存データの名前';
+  STAFF_LEGACY.forEach(function (n) { var o = document.createElement('option'); o.value = n; o.textContent = n; g2.appendChild(o); });
+  sel.appendChild(g2);
+  if (allowOther !== false) { var oo = document.createElement('option'); oo.value = '__other'; oo.textContent = 'その他（自由入力）'; sel.appendChild(oo); }
+}
+
+function setSelectWithOther(sel, otherWrap, otherInput, value) {
+  var v = String(value || '').trim();
+  var found = false;
+  for (var i = 0; i < sel.options.length; i++) { if (sel.options[i].value === v && v !== '__other') { found = true; break; } }
+  if (!v) { sel.value = ''; otherWrap.hidden = true; otherInput.value = ''; return; }
+  if (found) { sel.value = v; otherWrap.hidden = true; otherInput.value = ''; }
+  else { sel.value = '__other'; otherWrap.hidden = false; otherInput.value = v; }
+}
+
+function getSelectValue(sel, otherWrap, otherInput) {
+  if (sel.value === '__other') return otherWrap.hidden ? '' : otherInput.value.trim();
+  return sel.value;
+}
+
+/* チップ（単一選択） */
+function chipValue(groupId) {
+  var b = $(groupId).querySelector('button[aria-pressed="true"]');
+  return b ? b.getAttribute('data-v') : '';
+}
+function setChip(groupId, v) {
+  var btns = $(groupId).querySelectorAll('button');
+  var hit = false;
+  for (var i = 0; i < btns.length; i++) {
+    var on = (btns[i].getAttribute('data-v') === v);
+    btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (on) hit = true;
+  }
+  return hit;
+}
+function bindChips(groupId, onChange) {
+  $(groupId).addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    var was = b.getAttribute('aria-pressed') === 'true';
+    setChip(groupId, was ? '' : b.getAttribute('data-v'));
+    if (onChange) onChange();
+  });
+}
+
+/* ---------------- 画面切り替え ---------------- */
+function show(view) {
+  state.view = view;
+  $('pickView').hidden = view !== 'pick';
+  $('formView').hidden = view !== 'form';
+  $('doneView').hidden = view !== 'done';
+  $('submitBar').hidden = view !== 'form';
+  window.scrollTo(0, 0);
+}
+
+/* ---------------- 起動 ---------------- */
+function boot() {
+  fillSelect($('f_staff'), '選択してください', true);
+  fillSelect($('f_companion'), 'なし', true);
+  fillSelect($('f_editor'), '選択してください', false);
+  try { var ed = localStorage.getItem('karte_editor') || ''; if (ed) $('f_editor').value = ed; } catch (e) {}
+
+  bindChips('f_type');
+  bindChips('f_confirm', updateCounts);
+  bindChips('f_contact', updateCounts);
+  bindChips('f_reachable', function () { toggleNg(); updateCounts(); });
+  bindChips('f_ngReason_chips', function () {
+    var v = chipValue('f_ngReason_chips'); if (v) $('f_ngReason').value = v;
+  });
+  bindChips('f_ownership_chips', function () {
+    var v = chipValue('f_ownership_chips'); if (v) $('f_ownership').value = v;
+  });
+
+  $('f_staff').addEventListener('change', function () { $('w_staff_other').hidden = ($('f_staff').value !== '__other'); updateCounts(); });
+  $('f_companion').addEventListener('change', function () { $('w_companion_other').hidden = ($('f_companion').value !== '__other'); updateCounts(); });
+  ['f_deposit', 'f_insurance', 'f_otherAsset'].forEach(function (id) { $(id).addEventListener('input', function () { moneyHint(id); updateCounts(); }); });
+
+  $('q').addEventListener('input', debounce(onSearchInput, 260));
+  $('newBtn').addEventListener('click', function () { openNew(); });
+  $('backBtn').addEventListener('click', function () { show('pick'); });
+  $('againBtn').addEventListener('click', function () { resetPick(); });
+  $('saveBtn').addEventListener('click', onSubmit);
+
+  api({ action: 'ping' }).then(function (r) {
+    if (r && r.ok) {
+      state.serverMode = r.mode || 'test';
+      var b = $('modeBadge');
+      b.hidden = false;
+      if (r.mode === 'live') { b.textContent = '本番'; b.className = 'badge live'; }
+      else { b.textContent = 'テスト版'; b.className = 'badge'; }
+      $('saveNote').textContent = (r.mode === 'live') ? ('保存先: ' + r.sheet) : ('※テスト版：' + r.sheet + ' に保存されます（本番シートには書き込みません）');
+    }
+  }).catch(function () { /* オフラインでも画面は使える */ });
+}
+
+function debounce(fn, ms) { var t = null; return function () { clearTimeout(t); t = setTimeout(fn, ms); }; }
+
+/* ---------------- 検索 ---------------- */
+function resetPick() {
+  $('q').value = ''; $('results').innerHTML = ''; $('qStatus').textContent = '';
+  show('pick');
+}
+
+var searchSeq = 0;
+function onSearchInput() {
+  var q = $('q').value.trim();
+  var ul = $('results');
+  ul.innerHTML = '';
+  if (q.length < 1) { $('qStatus').textContent = ''; return; }
+  var seq = ++searchSeq;
+  $('qStatus').textContent = '検索中…';
+  api({ action: 'search', q: q }).then(function (r) {
+    if (seq !== searchSeq) return;
+    if (!r.ok) { $('qStatus').textContent = r.error || '検索できませんでした'; return; }
+    var list = r.results || [];
+    $('qStatus').textContent = list.length ? (list.length + '件 見つかりました') : '見つかりませんでした。新規で追加できます。';
+    list.forEach(function (it) {
+      var li = document.createElement('li');
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = '<span class="no">No.' + esc(it.no) + '</span><span class="nm">' + esc(it.name) + '</span>' +
+        '<div class="meta">' + (it.type ? esc(it.type) + ' ・ ' : '') + (it.staff ? '担当 ' + esc(it.staff) : '担当 未設定') + '</div>';
+      b.addEventListener('click', function () { openExisting(it.row); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+  }).catch(function () { $('qStatus').textContent = '検索できませんでした（通信を確認してください）'; });
+}
+
+/* ---------------- フォームを開く ---------------- */
+function openNew() {
+  state.mode = 'new'; state.rec = null; state.initial = null;
+  $('formTitle').textContent = '新規のお客様';
+  $('formSub').textContent = '必須は お名前・販売タイプ・担当者 の3つだけ。あとは空欄でOKです。';
+  setFormValues({
+    name: '', type: '', staff: '', companion: '', phone: '', address: '',
+    deposit: '', insurance: '', otherAsset: '',
+    confirm: '', contact: '', reachable: '', ngReason: '',
+    memo: '', ownership: '', docUrl: '', lastContact: todayISO(),
+    editor: rememberEditor()
+  });
+  state.initial = readForm();
+  $('prevContact').textContent = '';
+  closeDetails();
+  hideErr();
+  $('saveBtn').textContent = '登録する';
+  show('form');
+  updateCounts();
+}
+
+function openExisting(row) {
+  $('qStatus').textContent = '読み込み中…';
+  api({ action: 'get', row: row }).then(function (r) {
+    if (!r.ok) { $('qStatus').textContent = r.error || '読み込めませんでした'; return; }
+    var rec = r.record;
+    state.mode = 'update'; state.rec = rec;
+    $('formTitle').textContent = rec.name ? (rec.name + ' 様（No.' + rec.no + '）を更新') : ('No.' + rec.no + ' を更新');
+    $('formSub').textContent = '今の内容が入っています。変えたいところだけ直して保存します（空にしても既存の値は消えません）。';
+    setFormValues({
+      name: rec.name, type: rec.type, staff: rec.staff, companion: rec.companion,
+      phone: rec.phone, address: rec.address,
+      deposit: rec.deposit === '' ? '' : String(Number(rec.deposit) / 10000),
+      insurance: rec.insurance === '' ? '' : String(Number(rec.insurance) / 10000),
+      otherAsset: rec.otherAsset === '' ? '' : String(Number(rec.otherAsset) / 10000),
+      confirm: rec.confirm, contact: rec.contact, reachable: rec.reachable, ngReason: rec.ngReason,
+      memo: rec.memo, ownership: rec.ownership, docUrl: rec.docUrl,
+      lastContact: todayISO(),
+      editor: rememberEditor()
+    });
+    state.initial = readForm();
+    $('prevContact').textContent = rec.lastContact ? ('前回の最終連絡日: ' + rec.lastContact + '（保存すると今日の日付に変わります）') : '前回の最終連絡日は未記入です。';
+    closeDetails();
+    hideErr();
+    $('saveBtn').textContent = '更新する';
+    show('form');
+    updateCounts();
+    $('qStatus').textContent = '';
+  }).catch(function () { $('qStatus').textContent = '読み込めませんでした（通信を確認してください）'; });
+}
+
+function closeDetails() {
+  ['secMoney', 'secStatus', 'secMemo'].forEach(function (id) { $(id).open = false; });
+}
+
+function rememberEditor() {
+  try { return localStorage.getItem('karte_editor') || ''; } catch (e) { return ''; }
+}
+
+function setFormValues(v) {
+  $('f_name').value = v.name || '';
+  setChip('f_type', v.type || '');
+  setSelectWithOther($('f_staff'), $('w_staff_other'), $('f_staff_other'), v.staff || '');
+  setSelectWithOther($('f_companion'), $('w_companion_other'), $('f_companion_other'), v.companion || '');
+  $('f_phone').value = v.phone || '';
+  $('f_address').value = v.address || '';
+  $('f_deposit').value = v.deposit === null || v.deposit === undefined ? '' : v.deposit;
+  $('f_insurance').value = v.insurance === null || v.insurance === undefined ? '' : v.insurance;
+  $('f_otherAsset').value = v.otherAsset === null || v.otherAsset === undefined ? '' : v.otherAsset;
+  setChip('f_confirm', v.confirm || '');
+  setChip('f_contact', v.contact || '');
+  setChip('f_reachable', v.reachable || '');
+  $('f_ngReason').value = v.ngReason || '';
+  setChip('f_ngReason_chips', '');
+  setChip('f_ownership_chips', '');
+  $('f_memo').value = v.memo || '';
+  $('f_ownership').value = v.ownership || '';
+  $('f_docUrl').value = v.docUrl || '';
+  $('f_lastContact').value = v.lastContact || todayISO();
+  var edSel = $('f_editor');
+  edSel.value = v.editor || '';
+  if (edSel.value !== (v.editor || '')) edSel.value = '';
+  toggleNg();
+  ['f_deposit', 'f_insurance', 'f_otherAsset'].forEach(moneyHint);
+  updateCounts();
+}
+
+function toggleNg() {
+  var r = chipValue('f_reachable');
+  $('rowNgReason').hidden = !(r === '連絡NG' || r === '確認不可');
+}
+
+function moneyHint(id) {
+  var raw = $(id).value.trim();
+  var hint = $('hint_' + id.replace(/^f_/, ''));
+  if (raw === '') { hint.textContent = ''; return; }
+  var man = Number(raw);
+  if (!isFinite(man) || man < 0) { hint.textContent = '数字で入れてください'; return; }
+  hint.textContent = '= ' + yenText(Math.round(man * 10000));
+}
+
+/* 画面の値を1つのオブジェクトに読む（金額は円の整数） */
+function readForm() {
+  function manToYen(raw) {
+    var s = String(raw).trim(); if (s === '') return '';
+    var n = Number(s); if (!isFinite(n)) return '';
+    return Math.round(n * 10000);
+  }
+  return {
+    name: $('f_name').value.trim(),
+    type: chipValue('f_type'),
+    staff: getSelectValue($('f_staff'), $('w_staff_other'), $('f_staff_other')),
+    companion: getSelectValue($('f_companion'), $('w_companion_other'), $('f_companion_other')),
+    phone: $('f_phone').value.trim(),
+    address: $('f_address').value.trim(),
+    deposit: manToYen($('f_deposit').value),
+    insurance: manToYen($('f_insurance').value),
+    otherAsset: manToYen($('f_otherAsset').value),
+    confirm: chipValue('f_confirm'),
+    contact: chipValue('f_contact'),
+    reachable: chipValue('f_reachable'),
+    ngReason: $('f_ngReason').value.trim(),
+    memo: $('f_memo').value.trim(),
+    ownership: $('f_ownership').value.trim(),
+    docUrl: $('f_docUrl').value.trim(),
+    lastContact: $('f_lastContact').value || todayISO(),
+    editor: ($('f_editor').value === '__other' ? '' : $('f_editor').value)
+  };
+}
+
+/* ---------------- 任意セクションの「入力済」件数 ---------------- */
+function updateCounts() {
+  if (state.view !== 'form') { /* まだ描画前でも数えるだけ */ }
+  var cur = readForm();
+  function count(list) { var n = 0; list.forEach(function (k) { if (cur[k] !== '' && cur[k] !== null && cur[k] !== undefined) n++; }); return n; }
+  setCount('cntMoney', count(['deposit', 'insurance', 'otherAsset']));
+  setCount('cntStatus', count(['confirm', 'contact', 'reachable', 'ngReason']));
+  setCount('cntMemo', count(['memo', 'ownership', 'docUrl']));
+}
+function setCount(id, n) { var el = $(id); if (!el) return; el.textContent = n ? (n + '件入力済') : ''; el.className = 'cnt' + (n ? '' : ' none'); }
+
+/* ---------------- 保存 ---------------- */
+function hideErr() { $('formErr').hidden = true; $('formErr').textContent = ''; }
+function showErr(msg) { $('formErr').hidden = false; $('formErr').textContent = msg; try { $('formErr').scrollIntoView({ block: 'center' }); } catch (e) {} }
+
+function onSubmit() {
+  if (state.busy) return;
+  var cur = readForm();
+  hideErr();
+
+  /* 必須チェック（画面側） */
+  var miss = [];
+  if (!cur.name) miss.push('お客様名');
+  if (!cur.type) miss.push('販売タイプ');
+  if (!cur.staff) miss.push('担当者');
+  if (!cur.editor) miss.push('入力した人');
+  if (miss.length) { showErr(miss.join('・') + 'を入れてください'); return; }
+
+  var values;
+  if (state.mode === 'update') {
+    /* 変更のあった項目＋必須項目だけを送る */
+    values = { name: cur.name, type: cur.type, staff: cur.staff, lastContact: cur.lastContact, editor: cur.editor };
+    var ini = state.initial || {};
+    ['companion', 'phone', 'address', 'deposit', 'insurance', 'otherAsset', 'confirm', 'contact', 'reachable', 'ngReason', 'memo', 'ownership', 'docUrl'].forEach(function (k) {
+      if (String(cur[k]) !== String(ini[k] === undefined ? '' : ini[k])) values[k] = cur[k];
+    });
+  } else {
+    values = cur;
+  }
+
+  try { localStorage.setItem('karte_editor', cur.editor); } catch (e) {}
+
+  state.busy = true;
+  $('saveBtn').disabled = true;
+  $('saveBtn').innerHTML = '<span class="spin"></span>保存中…';
+  var payload = { action: 'submit', mode: state.mode, values: values };
+  if (state.mode === 'update' && state.rec) { payload.row = state.rec.row; payload.no = state.rec.no; }
+  api(payload).then(function (r) {
+    state.busy = false; $('saveBtn').disabled = false;
+    $('saveBtn').textContent = state.mode === 'update' ? '更新する' : '登録する';
+    if (!r.ok) { showErr(r.error || '保存できませんでした'); return; }
+    showDone(r, cur);
+  }).catch(function (e) {
+    state.busy = false; $('saveBtn').disabled = false;
+    $('saveBtn').textContent = state.mode === 'update' ? '更新する' : '登録する';
+    showErr('保存できませんでした（通信を確認してください）: ' + (e && e.message ? e.message : e));
+  });
+}
+
+function showDone(r, cur) {
+  $('doneMeta').textContent = (r.mode === 'live' ? '本番シート' : 'テストタブ') + '「' + r.sheet + '」 ' + r.row + '行目 ・ No.' + r.no;
+  var rows = [];
+  rows.push(['お客様名', cur.name]);
+  rows.push(['販売タイプ', cur.type]);
+  rows.push(['担当者', cur.staff]);
+  if (cur.companion) rows.push(['同行者', cur.companion]);
+  if (cur.phone) rows.push(['電話番号', cur.phone]);
+  if (cur.address) rows.push(['住所', cur.address]);
+  if (cur.deposit !== '') rows.push(['預金額', yenText(cur.deposit)]);
+  if (cur.insurance !== '') rows.push(['保険積立額', yenText(cur.insurance)]);
+  if (cur.otherAsset !== '') rows.push(['その他金融資産額', yenText(cur.otherAsset)]);
+  rows.push(['確認状況', cur.confirm || '未確認']);
+  rows.push(['連絡状況', cur.contact || '未確認']);
+  rows.push(['連絡可否', cur.reachable || '未確認']);
+  if (cur.ngReason) rows.push(['理由', cur.ngReason]);
+  if (cur.memo) rows.push(['メモ', cur.memo]);
+  if (cur.ownership) rows.push(['物件所有', cur.ownership]);
+  if (cur.docUrl) rows.push(['資料URL', cur.docUrl]);
+  rows.push(['最終連絡日', cur.lastContact]);
+  rows.push(['入力した人', cur.editor]);
+  if (state.mode === 'update' && r.updated && r.updated.length) rows.push(['更新した列', r.updated.join(', ')]);
+  var html = '';
+  rows.forEach(function (kv) { html += '<div><div class="k">' + esc(kv[0]) + '</div><div class="v">' + esc(kv[1]) + '</div></div>'; });
+  $('doneKvs').innerHTML = html;
+  show('done');
+}
+
+/* ---------------- 起動 ---------------- */
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+</script>
+</body>
+</html>
