@@ -41,7 +41,7 @@
 
   /* 検索 */
   .search-wrap{position:relative}
-  input[type=search],input[type=text],input[type=tel],input[type=url],input[type=date],input[type=number],select,textarea{
+  input[type=search],input[type=text],input[type=tel],input[type=url],input[type=date],input[type=number],input[type=password],select,textarea{
     width:100%; font-size:16px; font-family:inherit; color:var(--ink); background:#fff;
     border:1.5px solid var(--line); border-radius:10px; padding:11px 12px; min-height:46px;
     -webkit-appearance:none; appearance:none;
@@ -116,8 +116,28 @@
 </header>
 
 <main>
+  <!-- ======== 起動時の確認 ======== -->
+  <section id="bootView">
+    <div class="card"><p class="hint" style="margin:0; text-align:center">確認中…</p></div>
+  </section>
+
+  <!-- ======== 合言葉 ======== -->
+  <section id="gateView" hidden>
+    <div class="card">
+      <h1>合言葉を入力</h1>
+      <p class="sub">社内で共有している合言葉を入れると、検索画面が開きます。</p>
+      <div class="frow">
+        <label class="flabel" for="gateKey">合言葉</label>
+        <input id="gateKey" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="合言葉を入力">
+      </div>
+      <div id="gateErr" class="err" hidden></div>
+      <button type="button" id="gateBtn" class="btn primary">開く</button>
+      <p class="hint" style="margin-top:8px">一度入れると、この端末では次から自動で開きます。</p>
+    </div>
+  </section>
+
   <!-- ======== 選ぶ ======== -->
-  <section id="pickView">
+  <section id="pickView" hidden>
     <div class="card">
       <h1>だれの話？</h1>
       <p class="sub">お名前の一部（2文字以上）か No. で検索します。</p>
@@ -335,7 +355,7 @@ function todayISO() { var d = new Date(); return d.getFullYear() + '-' + ('0' + 
 function api(body) {
   var req = {};
   for (var k in body) if (Object.prototype.hasOwnProperty.call(body, k)) req[k] = body[k];
-  try { req.key = localStorage.getItem('karte_key') || ''; } catch (e) {}
+  try { if (req.key === undefined) req.key = localStorage.getItem('karte_key') || ''; } catch (e) {}
   return fetch(GAS_API_URL, {
     method: 'POST', credentials: 'omit',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -404,11 +424,67 @@ function bindChips(groupId, onChange) {
 /* ---------------- 画面切り替え ---------------- */
 function show(view) {
   state.view = view;
+  $('bootView').hidden = true;
+  $('gateView').hidden = view !== 'gate';
   $('pickView').hidden = view !== 'pick';
   $('formView').hidden = view !== 'form';
   $('doneView').hidden = view !== 'done';
   $('submitBar').hidden = view !== 'form';
   window.scrollTo(0, 0);
+}
+
+/* ---------------- 合言葉ゲート ---------------- */
+function gateMsg(msg) {
+  var el = $('gateErr');
+  if (!msg) { el.hidden = true; el.textContent = ''; return; }
+  el.hidden = false; el.textContent = msg;
+}
+
+function askGate(msg) {
+  try { localStorage.removeItem('karte_key'); } catch (e) {}
+  $('gateKey').value = '';
+  $('gateBtn').disabled = false;
+  $('gateBtn').textContent = '開く';
+  gateMsg(msg || '');
+  show('gate');
+  try { $('gateKey').focus(); } catch (e) {}
+}
+
+function gateCheck() {
+  api({ action: 'search', q: '' }).then(function (r) {
+    if (r && r.code === 'key_required') { askGate(''); return; }
+    show('pick');
+  }).catch(function () {
+    /* 通信できないときも画面は開く（操作時にエラーを表示する） */
+    show('pick');
+  });
+}
+
+function submitGate() {
+  if (state.busy) return;
+  var k = $('gateKey').value.replace(/^[\s\u3000]+|[\s\u3000]+$/g, '');
+  if (!k) { gateMsg('合言葉を入れてください'); return; }
+  state.busy = true;
+  $('gateBtn').disabled = true;
+  $('gateBtn').innerHTML = '<span class="spin"></span>確認中…';
+  gateMsg('');
+  api({ action: 'search', q: '', key: k }).then(function (r) {
+    state.busy = false;
+    $('gateBtn').disabled = false;
+    $('gateBtn').textContent = '開く';
+    if (r && r.ok) {
+      try { localStorage.setItem('karte_key', k); } catch (e) {}
+      $('gateKey').value = '';
+      resetPick();
+      return;
+    }
+    gateMsg('合言葉が違います。もう一度確認してください。');
+  }).catch(function () {
+    state.busy = false;
+    $('gateBtn').disabled = false;
+    $('gateBtn').textContent = '開く';
+    gateMsg('確認できませんでした（通信を確認してください）');
+  });
 }
 
 /* ---------------- 起動 ---------------- */
@@ -438,6 +514,8 @@ function boot() {
   $('backBtn').addEventListener('click', function () { show('pick'); });
   $('againBtn').addEventListener('click', function () { resetPick(); });
   $('saveBtn').addEventListener('click', onSubmit);
+  $('gateBtn').addEventListener('click', submitGate);
+  $('gateKey').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); submitGate(); } });
 
   api({ action: 'ping' }).then(function (r) {
     if (r && r.ok) {
@@ -449,6 +527,8 @@ function boot() {
       $('saveNote').textContent = (r.mode === 'live') ? ('保存先: ' + r.sheet) : ('※テスト版：' + r.sheet + ' に保存されます（本番シートには書き込みません）');
     }
   }).catch(function () { /* オフラインでも画面は使える */ });
+
+  gateCheck();
 }
 
 function debounce(fn, ms) { var t = null; return function () { clearTimeout(t); t = setTimeout(fn, ms); }; }
@@ -469,7 +549,10 @@ function onSearchInput() {
   $('qStatus').textContent = '検索中…';
   api({ action: 'search', q: q }).then(function (r) {
     if (seq !== searchSeq) return;
-    if (!r.ok) { $('qStatus').textContent = r.error || '検索できませんでした'; return; }
+    if (!r.ok) {
+      if (r.code === 'key_required') { askGate('合言葉の確認が必要です。もう一度入れてください。'); return; }
+      $('qStatus').textContent = r.error || '検索できませんでした'; return;
+    }
     var list = r.results || [];
     $('qStatus').textContent = list.length ? (list.length + '件 見つかりました') : '見つかりませんでした。新規で追加できます。';
     list.forEach(function (it) {
@@ -508,7 +591,10 @@ function openNew() {
 function openExisting(row) {
   $('qStatus').textContent = '読み込み中…';
   api({ action: 'get', row: row }).then(function (r) {
-    if (!r.ok) { $('qStatus').textContent = r.error || '読み込めませんでした'; return; }
+    if (!r.ok) {
+      if (r.code === 'key_required') { $('qStatus').textContent = ''; askGate('合言葉の確認が必要です。もう一度入れてください。'); return; }
+      $('qStatus').textContent = r.error || '読み込めませんでした'; return;
+    }
     var rec = r.record;
     state.mode = 'update'; state.rec = rec;
     $('formTitle').textContent = rec.name ? (rec.name + ' 様（No.' + rec.no + '）を更新') : ('No.' + rec.no + ' を更新');
@@ -664,7 +750,10 @@ function onSubmit() {
   api(payload).then(function (r) {
     state.busy = false; $('saveBtn').disabled = false;
     $('saveBtn').textContent = state.mode === 'update' ? '更新する' : '登録する';
-    if (!r.ok) { showErr(r.error || '保存できませんでした'); return; }
+    if (!r.ok) {
+      if (r.code === 'key_required') { askGate('合言葉の確認が必要です。もう一度入れてから保存してください。'); return; }
+      showErr(r.error || '保存できませんでした'); return;
+    }
     showDone(r, cur);
   }).catch(function (e) {
     state.busy = false; $('saveBtn').disabled = false;
